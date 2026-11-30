@@ -1,3 +1,7 @@
+---
+
+## status: superseded by ADR-0015
+
 # Intention stays the domain term; Requester screens say "prayer request"
 
 Requesters think of what they leave as a prayer request ("pedido de oração" is what Brazilians are used to), while Intercessors pray for intentions. Intention stays the one domain term, in code, prompts, storage and docs. Only the copy shown to a Requester before and around submitting (submit screen, follow-up page) says "prayer request". Once it is published, the notice already names it an Intention, so the Requester learns the word for what they created; the Intercessor's screens keep "intention".

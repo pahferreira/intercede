@@ -14,7 +14,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ### UI designs
 
-Before building or changing a screen, read its board in the [Intercede Design artifact](https://claude.ai/artifact/GmiXXnWm8SmPG6p3jxa1dA): `<Screen>.dc.html` is mobile, `Desktop-<Screen>.dc.html` is desktop, and `project/ds/intercede/tokens.json` holds the tokens.
+Before building or changing a screen, read its board in the [Intercede Design artifact](https://claude.ai/artifact/GmiXXnWm8SmPG6p3jxa1dA): `<Screen>.dc.html` is mobile, `Desktop-<Screen>.dc.html` is desktop, and `project/ds/intercede/tokens.json` holds the tokens. The home page's boards (desktop and mobile) live in their own canvas, [Intercede home page](https://claude.ai/artifact/4NkbfCQR7X3aYRKJ2gixyd).
 
 ### Testing
 
