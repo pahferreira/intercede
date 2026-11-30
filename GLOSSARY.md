@@ -21,8 +21,8 @@ _Avoid_: User, account, anonymous user, session
 Receives Intentions from Requesters, decides whether they may be published, and owns their lifecycle.
 
 **Intention**:
-A cause a Requester leaves anonymously for others to pray for. Requesters know it as a prayer request ("pedido de oração"), which is how the screens they see word it.
-_Avoid_: Prayer request (outside Requester-facing copy), pray intention, post
+A cause a Requester leaves anonymously for others to pray for. Many Requesters think of it as a prayer request ("pedido de oração"); the home page teaches them that the Church calls it an intention.
+_Avoid_: Prayer request, pray intention, post
 
 **Moderation Verdict**:
 The decision, made before an Intention exists, of whether a submitted text may be published, with the reasons when it may not (spam, abuse, personal data, off-topic). A rejected text is never kept.
