@@ -6,6 +6,7 @@ import {
 	IconX,
 } from "@tabler/icons-react";
 import { useState } from "react";
+import { useOnline } from "../hooks/useOnline";
 import { useTurnstile } from "../hooks/useTurnstile";
 import { Button } from "../ui/Button";
 import { Hero } from "../ui/Hero";
@@ -83,6 +84,7 @@ function PublishedNotice(props: PublishedNoticeProps) {
 }
 
 type EntryFormProps = {
+	online: boolean;
 	onSend: (entry: string) => void;
 };
 
@@ -114,7 +116,9 @@ function EntryForm(props: EntryFormProps) {
 				<Button
 					variant="primary"
 					type="submit"
-					disabled={entry.length < minLength || text.length > maxLength}
+					disabled={
+						!props.online || entry.length < minLength || text.length > maxLength
+					}
 				>
 					<Trans>Start</Trans>
 				</Button>
@@ -124,6 +128,7 @@ function EntryForm(props: EntryFormProps) {
 }
 
 type ChatProps = {
+	online: boolean;
 	exchanges: Exchange[];
 	selected: ReadonlySet<string>;
 	composer?: Composer;
@@ -131,21 +136,25 @@ type ChatProps = {
 	commit: CommitControls;
 	onAnswer: (answer: string) => void;
 	onRefine: (refinement: string) => void;
+	onRetry: () => void;
 	onNewSearch: () => void;
 };
 
 const asParagraphs = (text: string) => text.split(/\n{2,}/).filter(Boolean);
 
 type ExchangeMessagesProps = {
+	online: boolean;
 	exchange: Exchange;
 	selected: ReadonlySet<string>;
 	onToggle: (intentionId: string, checked: boolean) => void;
+	onRetry: () => void;
 };
 
 function ExchangeMessages(props: ExchangeMessagesProps) {
 	const { t } = useLingui();
 	const exchange = props.exchange;
 	const paragraphs = asParagraphs(exchange.note);
+	const failed = exchange.status === "failed";
 
 	return (
 		<>
@@ -159,20 +168,20 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 				<EntryBubble text={exchange.clarification.answer} />
 			)}
 			{exchange.status === "searching" && <SearchingStatus />}
-			{paragraphs.length > 0 && (
+			{paragraphs.length > 0 && !failed && (
 				<AssistantReply
 					paragraphs={paragraphs}
 					streaming={exchange.status === "answering"}
 				/>
 			)}
-			{exchange.match === "fallback" && (
+			{exchange.match === "fallback" && !failed && (
 				<AssistantReply
 					paragraphs={[
 						t`I couldn't find a close match. These are still waiting for prayer:`,
 					]}
 				/>
 			)}
-			{exchange.match === "empty_catalog" && (
+			{exchange.match === "empty_catalog" && !failed && (
 				<p className="max-w-reply text-body-lg text-ivory">
 					<Trans>No intentions yet.</Trans>{" "}
 					<Link to="/" search={{ ask: true }}>
@@ -180,7 +189,7 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 					</Link>
 				</p>
 			)}
-			{exchange.suggestions.length > 0 && (
+			{exchange.suggestions.length > 0 && !failed && (
 				<ul aria-label={t`Suggestions`} className="flex flex-col gap-space-3">
 					{exchange.suggestions.map((suggestion) => (
 						<li key={suggestion.intentionId}>
@@ -196,10 +205,16 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 					))}
 				</ul>
 			)}
-			{exchange.status === "failed" && (
-				<StatusMessage tone="danger">
-					<Trans>Something went wrong. Please try again.</Trans>
-				</StatusMessage>
+			{failed && (
+				<div className="self-end">
+					<StatusMessage
+						tone="danger"
+						onRetry={props.onRetry}
+						retryDisabled={!props.online}
+					>
+						<Trans>Something went wrong.</Trans>
+					</StatusMessage>
+				</div>
 			)}
 		</>
 	);
@@ -217,9 +232,11 @@ function Chat(props: ChatProps) {
 					<ExchangeMessages
 						// biome-ignore lint/suspicious/noArrayIndexKey: exchanges are only ever appended
 						key={index}
+						online={props.online}
 						exchange={exchange}
 						selected={props.selected}
 						onToggle={props.onToggle}
+						onRetry={props.onRetry}
 					/>
 				))}
 				{props.commit.unavailable && (
@@ -232,13 +249,18 @@ function Chat(props: ChatProps) {
 				{props.selected.size > 0 && (
 					<div className="sticky bottom-space-4 flex flex-col items-center gap-space-2 pt-space-3">
 						{props.commit.failed && (
-							<StatusMessage tone="danger" onRetry={props.commit.retry}>
+							<StatusMessage
+								tone="danger"
+								onRetry={props.commit.retry}
+								retryDisabled={!props.online}
+							>
 								<Trans>Couldn't save your commitment.</Trans>
 							</StatusMessage>
 						)}
 						<Button
 							variant="primary"
 							size="lg"
+							disabled={!props.online}
 							loading={props.commit.pending}
 							loadingLabel={<Trans>Committing…</Trans>}
 							onClick={props.commit.commit}
@@ -268,6 +290,7 @@ function Chat(props: ChatProps) {
 								props.onAnswer(text);
 							}
 						}}
+						disabled={!props.online}
 						placeholder={
 							composer === Composer.Refine
 								? t`Tell me more, or refine your search…`
@@ -289,11 +312,13 @@ export function Pray() {
 	const { notice, copied, copy, dismiss } = usePrayRoute();
 	const turnstile = useTurnstile();
 	const chat = useChat({ turnstileToken: turnstile.token });
+	const online = useOnline();
 
 	return (
 		<>
 			{chat.exchanges.length > 0 ? (
 				<Chat
+					online={online}
 					exchanges={chat.exchanges}
 					selected={chat.selected}
 					composer={chat.composer}
@@ -301,6 +326,7 @@ export function Pray() {
 					commit={chat.commit}
 					onAnswer={chat.answer}
 					onRefine={chat.refine}
+					onRetry={chat.retry}
 					onNewSearch={chat.newSearch}
 				/>
 			) : (
@@ -314,7 +340,7 @@ export function Pray() {
 						/>
 					)}
 					<Hero />
-					<EntryForm onSend={chat.send} />
+					<EntryForm online={online} onSend={chat.send} />
 				</div>
 			)}
 			<div ref={turnstile.container} />

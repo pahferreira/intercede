@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useState } from "react";
+import { useOnline } from "../hooks/useOnline";
 import {
 	type RejectionReason,
 	useSubmissionIntention,
@@ -23,6 +24,7 @@ export function Submit() {
 		turnstileToken: turnstile.token,
 	});
 	const result = submission.data;
+	const online = useOnline();
 
 	const outsideLimits =
 		text.trim().length < minLength || text.length > maxLength;
@@ -98,7 +100,7 @@ export function Submit() {
 					<Button
 						variant="primary"
 						type="submit"
-						disabled={outsideLimits}
+						disabled={!online || outsideLimits}
 						loading={submission.isPending}
 						loadingLabel={<Trans>Submitting…</Trans>}
 					>

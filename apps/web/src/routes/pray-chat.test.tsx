@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import type { SearchEvent, Suggestion, SuggestionMatch } from "@intercede/api";
 import { fireEvent, screen } from "@testing-library/react";
+import { goOffline, goOnline } from "../../test/network";
 import {
 	controlledSearch,
 	renderAt,
@@ -259,31 +260,83 @@ test("the transcript is not kept: reopening the chat URL shows the Entry screen"
 	expect(screen.queryByRole("link", { name: labels.en.newSearch })).toBeNull();
 });
 
-test.each([
-	["en", "Something went wrong. Please try again."],
-	["pt-BR", "Algo deu errado. Tente novamente."],
-] as const)("in %s, a failed search says so", async (locale, message) => {
+const failedCopy = {
+	en: { message: "Something went wrong.", retry: "Retry" },
+	"pt-BR": { message: "Algo deu errado.", retry: "Tentar de novo" },
+} as const;
+
+const failedMidStream: SearchEvent[] = [
+	{ type: "status", data: { status: "searching" } },
+	{ type: "note_delta", data: { text: "Here are some " } },
+	{ type: "error", data: { reason: "internal" } },
+];
+
+test.each(["en", "pt-BR"] as const)(
+	"in %s, a search that fails mid-stream says so and offers Retry",
+	async (locale) => {
+		await sendEntry(locale, searchOf(failedMidStream));
+
+		expect(await screen.findByText(failedCopy[locale].message)).toBeDefined();
+		expect(
+			screen.getByRole("button", { name: failedCopy[locale].retry }),
+		).toBeDefined();
+		expect(screen.queryByRole("status")).toBeNull();
+	},
+);
+
+test("a stream that drops before it finishes counts as failed", async () => {
 	await sendEntry(
-		locale,
+		"en",
 		searchOf([
 			{ type: "status", data: { status: "searching" } },
-			{ type: "error", data: { reason: "internal" } },
+			{ type: "note_delta", data: { text: "Here are some " } },
 		]),
 	);
 
-	expect(await screen.findByText(message)).toBeDefined();
-	expect(screen.queryByRole("status")).toBeNull();
+	expect(await screen.findByText(failedCopy.en.message)).toBeDefined();
 });
 
-test("an Entry that fails Turnstile is not searched, and says so", async () => {
-	installTurnstile().passes = false;
-	const searches = searchesOf();
+test.each(["en", "pt-BR"] as const)(
+	"in %s, Retry after a mid-stream failure resends the same Entry with a fresh Turnstile token",
+	async (locale) => {
+		const searches = searchesOf(failedMidStream, answered([suggestion(1)]));
+		await sendEntry(locale, searches.search);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: failedCopy[locale].retry }),
+		);
+
+		expect(await screen.findByText("Intention number 1")).toBeDefined();
+		expect(screen.getAllByText(entry)).toHaveLength(1);
+		expect(screen.getByText("Here are some people to pray for.")).toBeDefined();
+		expect(screen.queryByText(failedCopy[locale].message)).toBeNull();
+		expect(
+			searches.requests.map(({ entry, turnstileToken, transcript }) => ({
+				entry,
+				turnstileToken,
+				transcript,
+			})),
+		).toEqual([
+			{ entry, turnstileToken: "turnstile-token-1", transcript: undefined },
+			{ entry, turnstileToken: "turnstile-token-2", transcript: undefined },
+		]);
+	},
+);
+
+test("an Entry that fails Turnstile is not searched, says so, and can be retried", async () => {
+	const turnstile = installTurnstile();
+	turnstile.passes = false;
+	const searches = searchesOf(answered([suggestion(1)]));
 	await sendEntry("en", searches.search);
 
-	expect(
-		await screen.findByText("Something went wrong. Please try again."),
-	).toBeDefined();
+	expect(await screen.findByText(failedCopy.en.message)).toBeDefined();
 	expect(searches.requests).toEqual([]);
+
+	turnstile.passes = true;
+	fireEvent.click(screen.getByRole("button", { name: failedCopy.en.retry }));
+
+	expect(await screen.findByText("Intention number 1")).toBeDefined();
+	expect(searches.requests.map(({ entry }) => entry)).toEqual([entry]);
 });
 
 test("a New search after the first gets a fresh Turnstile token", async () => {
@@ -525,3 +578,183 @@ test.each(["en", "pt-BR"] as const)(
 		expect(screen.queryByText("Intention number 3")).toBeNull();
 	},
 );
+
+function withoutVisitor(request: Parameters<Search>[0] | undefined) {
+	const { visitorId: _, ...rest } = request ?? { visitorId: "" };
+	return rest;
+}
+
+test("Retry after a failed Refinement resends it with the same transcript and does not use up a Refinement", async () => {
+	const searches = searchesOf(
+		signed(answered([suggestion(1)]), "signed-1"),
+		failedMidStream,
+		signed(answered([suggestion(2)]), "signed-2"),
+		answered([suggestion(3)]),
+	);
+	await sendEntry("en", searches.search);
+	await screen.findByText("Intention number 1");
+	await refine("en", "More about family");
+
+	fireEvent.click(
+		await screen.findByRole("button", { name: failedCopy.en.retry }),
+	);
+
+	expect(await screen.findByText("Intention number 2")).toBeDefined();
+	expect(screen.getAllByText("More about family")).toHaveLength(1);
+	expect(withoutVisitor(searches.requests[2])).toEqual(
+		withoutVisitor(searches.requests[1]),
+	);
+	expect(searches.requests[2]?.transcript?.turns).toHaveLength(1);
+	expect(events.filter((event) => event.event === "refinement_sent")).toEqual([
+		{ event: "refinement_sent", properties: { n: 1 } },
+	]);
+
+	await refine("en", "My cousin");
+
+	expect(await screen.findByText("Intention number 3")).toBeDefined();
+	expect(searches.requests[3]?.transcript?.turns).toHaveLength(2);
+	expect(
+		screen.getByRole("button", { name: labels.en.newSearch }),
+	).toBeDefined();
+});
+
+test("Retry after a failed answer to the Clarifying Question resends the same answer", async () => {
+	const searches = searchesOf(
+		asked,
+		failedMidStream,
+		answered([suggestion(1)]),
+	);
+	await sendEntry("en", searches.search, "pray");
+	await screen.findByText(question);
+	await answerQuestion("en", "My sister");
+
+	fireEvent.click(
+		await screen.findByRole("button", { name: failedCopy.en.retry }),
+	);
+
+	expect(await screen.findByText("Intention number 1")).toBeDefined();
+	expect(screen.getAllByText("My sister")).toHaveLength(1);
+	expect(withoutVisitor(searches.requests[2])).toEqual(
+		withoutVisitor(searches.requests[1]),
+	);
+	expect(searches.requests[2]?.clarification?.answer).toBe("My sister");
+});
+
+test("a stream that drops after its Suggestions hides them and clears their ticks, so I commit! cannot commit them", async () => {
+	const stream = controlledSearch();
+	const retried = searchOf(answered([suggestion(2)]));
+	let calls = 0;
+	const search: Search = (...args) => {
+		calls += 1;
+		return calls === 1 ? stream.search(...args) : retried(...args);
+	};
+	await sendEntry("en", search);
+	stream.send(
+		{ type: "status", data: { status: "searching" } },
+		{ type: "note_delta", data: { text: "Here are some " } },
+		{
+			type: "suggestions",
+			data: { match: "fallback", suggestions: [unattended(1)] },
+		},
+	);
+	fireEvent.click(
+		await screen.findByRole("checkbox", { name: labels.en.commit }),
+	);
+	expect(screen.getByRole("button", { name: "I commit!" })).toBeDefined();
+
+	stream.end();
+
+	expect(await screen.findByText(failedCopy.en.message)).toBeDefined();
+	expect(screen.queryByText("Intention number 1")).toBeNull();
+	expect(screen.queryByText(fallbackCopy.en.noMatch)).toBeNull();
+	expect(screen.queryByRole("button", { name: "I commit!" })).toBeNull();
+
+	fireEvent.click(screen.getByRole("button", { name: failedCopy.en.retry }));
+
+	expect(await screen.findByText("Intention number 2")).toBeDefined();
+	expect(
+		screen.getByRole<HTMLInputElement>("checkbox", { name: labels.en.commit })
+			.checked,
+	).toBe(false);
+	expect(screen.queryByRole("button", { name: "I commit!" })).toBeNull();
+});
+
+const offlineCopy = {
+	en: "You're offline. Sending and committing will come back when you reconnect.",
+	"pt-BR":
+		"Você está offline. Você poderá enviar e se comprometer de novo quando se reconectar.",
+} as const;
+
+test.each(["en", "pt-BR"] as const)(
+	"in %s, going offline shows a banner and disables Start until back online",
+	async (locale) => {
+		await renderAt("/pray", locale);
+		fireEvent.change(
+			await screen.findByRole("textbox", { name: labels[locale].entry }),
+			{ target: { value: entry } },
+		);
+		const start = () => {
+			return screen.getByRole<HTMLButtonElement>("button", {
+				name: labels[locale].start,
+			});
+		};
+
+		goOffline();
+
+		expect(await screen.findByText(offlineCopy[locale])).toBeDefined();
+		expect(start().disabled).toBe(true);
+
+		goOnline();
+
+		expect(screen.queryByText(offlineCopy[locale])).toBeNull();
+		expect(start().disabled).toBe(false);
+	},
+);
+
+test("offline, the composer, Retry and I commit! are disabled", async () => {
+	const searches = searchesOf(
+		signed(answered([suggestion(1)]), "signed-1"),
+		failedMidStream,
+	);
+	await sendEntry("en", searches.search);
+	fireEvent.click(
+		(
+			await screen.findAllByRole("checkbox", { name: labels.en.commit })
+		)[0] as HTMLInputElement,
+	);
+	await refine("en", "More about family");
+	await screen.findByText(failedCopy.en.message);
+
+	goOffline();
+
+	expect(await screen.findByText(offlineCopy.en)).toBeDefined();
+	expect(
+		screen.getByRole<HTMLButtonElement>("button", { name: failedCopy.en.retry })
+			.disabled,
+	).toBe(true);
+	expect(
+		screen.getByRole<HTMLButtonElement>("button", { name: "I commit!" })
+			.disabled,
+	).toBe(true);
+	fireEvent.click(screen.getByRole("button", { name: failedCopy.en.retry }));
+	expect(searches.requests).toHaveLength(2);
+});
+
+test("offline, the composer is disabled", async () => {
+	await sendEntry(
+		"en",
+		searchOf(signed(answered([suggestion(1)]), "signed-1")),
+	);
+	const composer = await screen.findByRole<HTMLTextAreaElement>("textbox", {
+		name: refineLabel.en,
+	});
+
+	goOffline();
+
+	expect(await screen.findByText(offlineCopy.en)).toBeDefined();
+	expect(composer.disabled).toBe(true);
+	expect(
+		screen.getByRole<HTMLButtonElement>("button", { name: labels.en.send })
+			.disabled,
+	).toBe(true);
+});

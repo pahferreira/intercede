@@ -69,6 +69,22 @@ const turnOf = ({
 	};
 };
 
+const continuationOf = (exchanges: Exchange[]): Continuation => {
+	const last = exchanges.at(-1);
+	const previous = exchanges.at(-2);
+	if (last?.clarification?.answer !== undefined) {
+		const { question, signature, answer } = last.clarification;
+		return { clarification: { question, signature, answer } };
+	}
+	if (previous?.signature === undefined) return {};
+	return {
+		transcript: {
+			turns: exchanges.slice(0, -1).map(turnOf),
+			signature: previous.signature,
+		},
+	};
+};
+
 type ChatOptions = {
 	turnstileToken: () => Promise<string>;
 };
@@ -119,10 +135,16 @@ export function useChat(options: ChatOptions) {
 		);
 	};
 
+	const fail = (shown: string[]) => {
+		deselect(shown);
+		update((current) => ({ ...current, status: "failed" }));
+	};
+
 	const stream = async (
 		entry: string,
 		{ clarification, transcript }: Continuation,
 		signal: AbortSignal,
+		shown: string[],
 	) => {
 		const turnstileToken =
 			clarification || transcript ? undefined : await options.turnstileToken();
@@ -134,6 +156,7 @@ export function useChat(options: ChatOptions) {
 		if (!response.ok || !response.body) {
 			throw new Error(`unexpected status ${response.status}`);
 		}
+		let finished = false;
 		for await (const event of readSearchEvents(response.body)) {
 			if (signal.aborted) return;
 			if (event.type === "note_delta") {
@@ -150,6 +173,7 @@ export function useChat(options: ChatOptions) {
 						fallback: match === "fallback",
 					});
 				}
+				shown.push(...suggestions.map(({ intentionId }) => intentionId));
 				update((current) => ({ ...current, match, suggestions, signature }));
 			} else if (event.type === "question") {
 				track("clarifying_question_shown", {});
@@ -159,12 +183,19 @@ export function useChat(options: ChatOptions) {
 					clarification: event.data,
 				}));
 			} else if (event.type === "done") {
+				finished = true;
 				update((current) => ({ ...current, status: "done" }));
 			} else if (event.type === "error") {
-				const status =
-					event.data.reason === "limit_reached" ? "limited" : "failed";
-				update((current) => ({ ...current, status }));
+				finished = true;
+				if (event.data.reason === "limit_reached") {
+					update((current) => ({ ...current, status: "limited" }));
+				} else {
+					fail(shown);
+				}
 			}
+		}
+		if (!finished && !signal.aborted) {
+			throw new Error("search stream ended early");
 		}
 	};
 
@@ -172,9 +203,10 @@ export function useChat(options: ChatOptions) {
 		const controller = new AbortController();
 		searching.current?.abort();
 		searching.current = controller;
-		stream(entry, continuation, controller.signal).catch(() => {
+		const shown: string[] = [];
+		stream(entry, continuation, controller.signal, shown).catch(() => {
 			if (controller.signal.aborted) return;
-			update((current) => ({ ...current, status: "failed" }));
+			fail(shown);
 		});
 	};
 
@@ -199,16 +231,24 @@ export function useChat(options: ChatOptions) {
 		run(last.entry, { clarification });
 	};
 
+	const retry = () => {
+		if (last?.status !== "failed") return;
+		const clarification =
+			last.clarification?.answer === undefined ? undefined : last.clarification;
+		update(() => ({
+			...opening(last.entry),
+			...(clarification && { clarification }),
+		}));
+		run(last.entry, continuationOf(exchanges));
+	};
+
 	const refine = (text: string) => {
 		if (last?.signature === undefined) return;
 		const refinement = text.trim();
 		track("refinement_sent", { n: exchanges.length });
-		const transcript = {
-			turns: exchanges.map(turnOf),
-			signature: last.signature,
-		};
-		setExchanges([...exchanges, opening(refinement)]);
-		run(refinement, { transcript });
+		const next = [...exchanges, opening(refinement)];
+		setExchanges(next);
+		run(refinement, continuationOf(next));
 	};
 
 	const composerFor = (
@@ -241,6 +281,7 @@ export function useChat(options: ChatOptions) {
 		send,
 		answer,
 		refine,
+		retry,
 		newSearch: () => navigate({ to: "/pray" }),
 		toggle,
 		commit,

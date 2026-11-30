@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { goOffline, goOnline } from "../../test/network";
 import { renderAt, type SubmitIntention } from "../../test/render";
 import { installTurnstile } from "../../test/turnstile";
 import { initAnalytics } from "../analytics";
@@ -90,6 +91,27 @@ test("Submit stays disabled until the text has 10 characters", async () => {
 		(screen.getByRole("button", { name: "Submit" }) as HTMLButtonElement)
 			.disabled,
 	).toBe(false);
+});
+
+test("offline, the banner shows and Submit is disabled until back online", async () => {
+	await renderAt("/", "en");
+	await write("For my brother's new job");
+	const submit = () => {
+		return screen.getByRole<HTMLButtonElement>("button", { name: "Submit" });
+	};
+
+	goOffline();
+
+	expect(
+		await screen.findByText(
+			"You're offline. Sending and committing will come back when you reconnect.",
+		),
+	).toBeDefined();
+	expect(submit().disabled).toBe(true);
+
+	goOnline();
+
+	expect(submit().disabled).toBe(false);
 });
 
 test("the text is locked while moderation runs", async () => {
