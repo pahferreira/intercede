@@ -21,11 +21,11 @@ msgstr "A place where you can share your faith around the world"
 msgid "Ask for prayer"
 msgstr "Ask for prayer"
 
-#: src/routes/pray.tsx:189
+#: src/routes/pray.tsx:188
 msgid "Be the first to ask for prayer"
 msgstr "Be the first to ask for prayer"
 
-#: src/routes/submit.tsx:64
+#: src/routes/submit.tsx:65
 msgid "Between {minLength} and {maxLength} characters."
 msgstr "Between {minLength} and {maxLength} characters."
 
@@ -37,7 +37,7 @@ msgstr "Commit to pray for this intention"
 msgid "Committed intentions"
 msgstr "Committed intentions"
 
-#: src/routes/pray.tsx:266
+#: src/routes/pray.tsx:265
 msgid "Committing…"
 msgstr "Committing…"
 
@@ -53,11 +53,11 @@ msgstr "Copy link"
 msgid "Couldn't load this prayer request."
 msgstr "Couldn't load this prayer request."
 
-#: src/routes/pray.tsx:258
+#: src/routes/pray.tsx:257
 msgid "Couldn't save your commitment."
 msgstr "Couldn't save your commitment."
 
-#: src/routes/submit.tsx:79
+#: src/routes/submit.tsx:80
 msgid "Couldn't verify, try again."
 msgstr "Couldn't verify, try again."
 
@@ -69,11 +69,11 @@ msgstr "Dismiss"
 msgid "Have a good prayer"
 msgstr "Have a good prayer"
 
-#: src/routes/pray.tsx:269
+#: src/routes/pray.tsx:268
 msgid "I commit!"
 msgstr "I commit!"
 
-#: src/routes/pray.tsx:181
+#: src/routes/pray.tsx:180
 msgid "I couldn't find a close match. These are still waiting for prayer:"
 msgstr "I couldn't find a close match. These are still waiting for prayer:"
 
@@ -81,7 +81,7 @@ msgstr "I couldn't find a close match. These are still waiting for prayer:"
 msgid "Intention {code}"
 msgstr "Intention {code}"
 
-#: src/routes/submit.tsx:33
+#: src/routes/submit.tsx:34
 msgid "Keep it respectful: leave out insults and offensive language."
 msgstr "Keep it respectful: leave out insults and offensive language."
 
@@ -93,7 +93,7 @@ msgstr "Keep this link to see how many people commit to pray for it."
 msgid "Language"
 msgstr "Language"
 
-#: src/routes/submit.tsx:34
+#: src/routes/submit.tsx:35
 msgid "Leave out links, ads and repeated text."
 msgstr "Leave out links, ads and repeated text."
 
@@ -105,13 +105,13 @@ msgstr "Link not found"
 msgid "Looking for intentions…"
 msgstr "Looking for intentions…"
 
-#: src/layout.tsx:21
+#: src/layout.tsx:23
 #: src/routes/committed.tsx:33
-#: src/routes/pray.tsx:277
+#: src/routes/pray.tsx:276
 msgid "New search"
 msgstr "New search"
 
-#: src/routes/pray.tsx:187
+#: src/routes/pray.tsx:186
 msgid "No intentions yet."
 msgstr "No intentions yet."
 
@@ -119,7 +119,15 @@ msgstr "No intentions yet."
 msgid "Not sent."
 msgstr "Not sent."
 
-#: src/routes/submit.tsx:98
+#: src/routes/home.tsx:11
+msgid "One candle lights another."
+msgstr "One candle lights another."
+
+#: src/routes/home.tsx:25
+msgid "Pray for an intention"
+msgstr "Pray for an intention"
+
+#: src/routes/submit.tsx:99
 msgid "Pray for Others"
 msgstr "Pray for Others"
 
@@ -148,9 +156,13 @@ msgstr "Send"
 msgid "Sending…"
 msgstr "Sending…"
 
-#: src/routes/submit.tsx:35
+#: src/routes/submit.tsx:36
 msgid "Share something you'd like others to pray for."
 msgstr "Share something you'd like others to pray for."
+
+#: src/routes/home.tsx:22
+msgid "Share your intention"
+msgstr "Share your intention"
 
 #: src/ui/SuggestionCard.tsx:89
 msgid "Show less"
@@ -160,43 +172,43 @@ msgstr "Show less"
 msgid "Show more"
 msgstr "Show more"
 
-#: src/routes/pray.tsx:245
+#: src/routes/pray.tsx:244
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Some of the intentions you chose are no longer available."
 
-#: src/routes/pray.tsx:216
+#: src/routes/pray.tsx:215
 msgid "Something went wrong."
 msgstr "Something went wrong."
 
-#: src/routes/submit.tsx:92
+#: src/routes/submit.tsx:93
 msgid "Something went wrong. Please try again."
 msgstr "Something went wrong. Please try again."
 
-#: src/routes/pray.tsx:125
+#: src/routes/pray.tsx:123
 msgid "Start"
 msgstr "Start"
 
-#: src/routes/submit.tsx:107
+#: src/routes/submit.tsx:108
 msgid "Submit"
 msgstr "Submit"
 
-#: src/routes/submit.tsx:53
+#: src/routes/submit.tsx:54
 msgid "Submit your prayer request"
 msgstr "Submit your prayer request"
 
-#: src/routes/submit.tsx:105
+#: src/routes/submit.tsx:106
 msgid "Submitting…"
 msgstr "Submitting…"
 
-#: src/routes/pray.tsx:194
+#: src/routes/pray.tsx:193
 msgid "Suggestions"
 msgstr "Suggestions"
 
-#: src/routes/pray.tsx:297
+#: src/routes/pray.tsx:296
 msgid "Tell me more, or refine your search…"
 msgstr "Tell me more, or refine your search…"
 
-#: src/routes/pray.tsx:298
+#: src/routes/pray.tsx:297
 msgid "Tell me more…"
 msgstr "Tell me more…"
 
@@ -204,11 +216,11 @@ msgstr "Tell me more…"
 msgid "This prayer request is no longer being suggested"
 msgstr "This prayer request is no longer being suggested"
 
-#: src/routes/submit.tsx:32
+#: src/routes/submit.tsx:33
 msgid "Use initials instead of full names, and leave out contact details."
 msgstr "Use initials instead of full names, and leave out contact details."
 
-#: src/routes/submit.tsx:71
+#: src/routes/submit.tsx:72
 msgid "We couldn't check your prayer request right now. Please try again in a moment."
 msgstr "We couldn't check your prayer request right now. Please try again in a moment."
 
@@ -220,27 +232,31 @@ msgstr "Welcome to"
 msgid "What would you like to pray for today?"
 msgstr "What would you like to pray for today?"
 
+#: src/routes/home.tsx:14
+msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
+msgstr "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
+
 #: src/routes/committed.tsx:12
 msgid "You committed to pray for these intentions:"
 msgstr "You committed to pray for these intentions:"
 
-#: src/layout.tsx:33
+#: src/layout.tsx:35
 msgid "You're offline. Sending and committing will come back when you reconnect."
 msgstr "You're offline. Sending and committing will come back when you reconnect."
 
-#: src/routes/submit.tsx:84
+#: src/routes/submit.tsx:85
 msgid "You've reached today's limit for prayer requests. Come back tomorrow, or skip to pray for others."
 msgstr "You've reached today's limit for prayer requests. Come back tomorrow, or skip to pray for others."
 
-#: src/routes/pray.tsx:302
+#: src/routes/pray.tsx:301
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 
 #: src/routes/follow-up.tsx:16
-#: src/routes/submit.tsx:56
+#: src/routes/submit.tsx:57
 msgid "Your prayer request"
 msgstr "Your prayer request"
 
-#: src/routes/submit.tsx:63
+#: src/routes/submit.tsx:64
 msgid "Your prayer request can't be published yet:"
 msgstr "Your prayer request can't be published yet:"

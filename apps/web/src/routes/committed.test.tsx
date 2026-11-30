@@ -3,7 +3,7 @@ import type { SearchEvent, Suggestion } from "@intercede/api";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { type Commit, renderAt, searchOf } from "../../test/render";
 import { initAnalytics } from "../analytics";
-import { rememberSubmitOrSkip, rememberSubmitted } from "../submit-gate";
+import { rememberSubmitted } from "../submit-gate";
 
 let events: { event: string; properties: unknown }[] = [];
 const posthog = {
@@ -270,16 +270,15 @@ test("New search on the confirmation opens an empty Entry screen", async () => {
 });
 
 test.each(["en", "pt-BR"] as const)(
-	"in %s, a Visitor who skipped submitting today is offered Ask for prayer",
+	"in %s, a Visitor who has not submitted today is offered Ask for prayer",
 	async (locale) => {
-		rememberSubmitOrSkip();
 		sessionStorage.setItem(
 			"intercede.commitments",
 			JSON.stringify([
 				{ intentionId: brotherJob.intentionId, text: brotherJob.text },
 			]),
 		);
-		await renderAt("/pray/committed", locale);
+		const { history } = await renderAt("/pray/committed", locale);
 
 		fireEvent.click(
 			await screen.findByRole("link", { name: labels[locale].ask }),
@@ -288,11 +287,11 @@ test.each(["en", "pt-BR"] as const)(
 		expect(
 			await screen.findByRole("button", { name: labels[locale].submit }),
 		).toBeDefined();
+		expect(history.location.pathname).toBe("/request-intention");
 	},
 );
 
 test("a Visitor who submitted an Intention today is not asked again", async () => {
-	rememberSubmitOrSkip();
 	rememberSubmitted();
 	await commitBoth();
 

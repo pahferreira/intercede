@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { renderAt } from "../test/render";
 
 test("language toggle marks the current language as pressed", async () => {
-	await renderAt("/", "pt-BR");
+	await renderAt("/request-intention", "pt-BR");
 	await screen.findByRole("heading", { name: "Envie seu pedido de oração" });
 
 	const group = screen.getByRole("group", { name: "Idioma" });
@@ -17,7 +17,7 @@ test("language toggle marks the current language as pressed", async () => {
 });
 
 test("language toggle switches the page language and remembers it", async () => {
-	await renderAt("/", "en");
+	await renderAt("/request-intention", "en");
 	await screen.findByRole("heading", { name: "Submit your prayer request" });
 	expect(
 		screen.getByRole("button", { name: "English", pressed: true }),
@@ -42,9 +42,13 @@ test("language toggle switches the page language and remembers it", async () => 
 	expect(localStorage.getItem("intercede.locale")).toBe("en");
 });
 
-test("header shows the Intercede mark", async () => {
+test("header shows the Intercede mark as a link home", async () => {
 	await renderAt("/pray", "en");
 
 	const header = await screen.findByRole("banner");
-	expect(within(header).getByRole("img", { name: "Intercede" })).toBeDefined();
+	expect(
+		within(header)
+			.getByRole("link", { name: "Intercede" })
+			.getAttribute("href"),
+	).toBe("/");
 });

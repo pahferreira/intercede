@@ -110,7 +110,7 @@ function EntryForm(props: EntryFormProps) {
 				maxLength={maxLength}
 			/>
 			<div className="flex items-center justify-between gap-space-3">
-				<Link to="/" search={{ ask: true }}>
+				<Link to="/request-intention">
 					<Trans>Ask for prayer</Trans>
 				</Link>
 				<Button
@@ -184,7 +184,7 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 			{exchange.match === "empty_catalog" && !failed && (
 				<p className="max-w-reply text-body-lg text-ivory">
 					<Trans>No intentions yet.</Trans>{" "}
-					<Link to="/" search={{ ask: true }}>
+					<Link to="/request-intention">
 						<Trans>Be the first to ask for prayer</Trans>
 					</Link>
 				</p>

@@ -30,7 +30,7 @@ const publishes: SubmitIntention = async () => {
 };
 
 async function publish(locale: "en" | "pt-BR", submit: string) {
-	const rendered = await renderAt("/", locale, publishes);
+	const rendered = await renderAt("/request-intention", locale, publishes);
 	fireEvent.change(await screen.findByRole("textbox"), {
 		target: { value: "For my brother's new job" },
 	});
