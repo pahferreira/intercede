@@ -154,6 +154,7 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 	const { t } = useLingui();
 	const exchange = props.exchange;
 	const paragraphs = asParagraphs(exchange.note);
+	const failed = exchange.status === "failed";
 
 	return (
 		<>
@@ -167,20 +168,20 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 				<EntryBubble text={exchange.clarification.answer} />
 			)}
 			{exchange.status === "searching" && <SearchingStatus />}
-			{paragraphs.length > 0 && exchange.status !== "failed" && (
+			{paragraphs.length > 0 && !failed && (
 				<AssistantReply
 					paragraphs={paragraphs}
 					streaming={exchange.status === "answering"}
 				/>
 			)}
-			{exchange.match === "fallback" && (
+			{exchange.match === "fallback" && !failed && (
 				<AssistantReply
 					paragraphs={[
 						t`I couldn't find a close match. These are still waiting for prayer:`,
 					]}
 				/>
 			)}
-			{exchange.match === "empty_catalog" && (
+			{exchange.match === "empty_catalog" && !failed && (
 				<p className="max-w-reply text-body-lg text-ivory">
 					<Trans>No intentions yet.</Trans>{" "}
 					<Link to="/" search={{ ask: true }}>
@@ -188,7 +189,7 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 					</Link>
 				</p>
 			)}
-			{exchange.suggestions.length > 0 && (
+			{exchange.suggestions.length > 0 && !failed && (
 				<ul aria-label={t`Suggestions`} className="flex flex-col gap-space-3">
 					{exchange.suggestions.map((suggestion) => (
 						<li key={suggestion.intentionId}>
@@ -204,7 +205,7 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 					))}
 				</ul>
 			)}
-			{exchange.status === "failed" && (
+			{failed && (
 				<div className="self-end">
 					<StatusMessage
 						tone="danger"

@@ -135,10 +135,16 @@ export function useChat(options: ChatOptions) {
 		);
 	};
 
+	const fail = (shown: string[]) => {
+		deselect(shown);
+		update((current) => ({ ...current, status: "failed" }));
+	};
+
 	const stream = async (
 		entry: string,
 		{ clarification, transcript }: Continuation,
 		signal: AbortSignal,
+		shown: string[],
 	) => {
 		const turnstileToken =
 			clarification || transcript ? undefined : await options.turnstileToken();
@@ -167,6 +173,7 @@ export function useChat(options: ChatOptions) {
 						fallback: match === "fallback",
 					});
 				}
+				shown.push(...suggestions.map(({ intentionId }) => intentionId));
 				update((current) => ({ ...current, match, suggestions, signature }));
 			} else if (event.type === "question") {
 				track("clarifying_question_shown", {});
@@ -180,9 +187,11 @@ export function useChat(options: ChatOptions) {
 				update((current) => ({ ...current, status: "done" }));
 			} else if (event.type === "error") {
 				finished = true;
-				const status =
-					event.data.reason === "limit_reached" ? "limited" : "failed";
-				update((current) => ({ ...current, status }));
+				if (event.data.reason === "limit_reached") {
+					update((current) => ({ ...current, status: "limited" }));
+				} else {
+					fail(shown);
+				}
 			}
 		}
 		if (!finished && !signal.aborted) {
@@ -194,9 +203,10 @@ export function useChat(options: ChatOptions) {
 		const controller = new AbortController();
 		searching.current?.abort();
 		searching.current = controller;
-		stream(entry, continuation, controller.signal).catch(() => {
+		const shown: string[] = [];
+		stream(entry, continuation, controller.signal, shown).catch(() => {
 			if (controller.signal.aborted) return;
-			update((current) => ({ ...current, status: "failed" }));
+			fail(shown);
 		});
 	};
 

@@ -640,6 +640,45 @@ test("Retry after a failed answer to the Clarifying Question resends the same an
 	expect(searches.requests[2]?.clarification?.answer).toBe("My sister");
 });
 
+test("a stream that drops after its Suggestions hides them and clears their ticks, so I commit! cannot commit them", async () => {
+	const stream = controlledSearch();
+	const retried = searchOf(answered([suggestion(2)]));
+	let calls = 0;
+	const search: Search = (...args) => {
+		calls += 1;
+		return calls === 1 ? stream.search(...args) : retried(...args);
+	};
+	await sendEntry("en", search);
+	stream.send(
+		{ type: "status", data: { status: "searching" } },
+		{ type: "note_delta", data: { text: "Here are some " } },
+		{
+			type: "suggestions",
+			data: { match: "fallback", suggestions: [unattended(1)] },
+		},
+	);
+	fireEvent.click(
+		await screen.findByRole("checkbox", { name: labels.en.commit }),
+	);
+	expect(screen.getByRole("button", { name: "I commit!" })).toBeDefined();
+
+	stream.end();
+
+	expect(await screen.findByText(failedCopy.en.message)).toBeDefined();
+	expect(screen.queryByText("Intention number 1")).toBeNull();
+	expect(screen.queryByText(fallbackCopy.en.noMatch)).toBeNull();
+	expect(screen.queryByRole("button", { name: "I commit!" })).toBeNull();
+
+	fireEvent.click(screen.getByRole("button", { name: failedCopy.en.retry }));
+
+	expect(await screen.findByText("Intention number 2")).toBeDefined();
+	expect(
+		screen.getByRole<HTMLInputElement>("checkbox", { name: labels.en.commit })
+			.checked,
+	).toBe(false);
+	expect(screen.queryByRole("button", { name: "I commit!" })).toBeNull();
+});
+
 const offlineCopy = {
 	en: "You're offline. Sending and committing will come back when you reconnect.",
 	"pt-BR":
