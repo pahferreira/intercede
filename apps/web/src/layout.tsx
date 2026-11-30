@@ -1,12 +1,15 @@
 import { Trans } from "@lingui/react/macro";
+import { IconWifiOff } from "@tabler/icons-react";
 import { Outlet, useSearch } from "@tanstack/react-router";
 import markOnDark from "./assets/logos/intercede-mark-on-dark.svg";
 import { isChatOpen } from "./chat";
+import { useOnline } from "./hooks/useOnline";
 import { LanguageToggle } from "./language-toggle";
 import { Link } from "./ui/Link";
 
 export function Layout() {
 	const chatOpen = useSearch({ strict: false, select: isChatOpen });
+	const online = useOnline();
 
 	return (
 		<div className="flex min-h-dvh flex-col px-space-4 pt-space-3 pb-space-5 md:px-space-5">
@@ -21,6 +24,18 @@ export function Layout() {
 					<LanguageToggle />
 				</div>
 			</header>
+			{!online && (
+				<p
+					role="status"
+					className="-mx-space-4 mt-space-3 flex items-center gap-space-2 bg-violet-sunken px-space-4 py-space-3 text-small text-notice md:-mx-space-5 md:justify-center md:px-space-5"
+				>
+					<IconWifiOff aria-hidden className="size-icon shrink-0" />
+					<Trans>
+						You're offline. Sending and committing will come back when you
+						reconnect.
+					</Trans>
+				</p>
+			)}
 			<main className="pt-space-5">
 				<Outlet />
 			</main>

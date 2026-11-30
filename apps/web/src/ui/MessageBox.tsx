@@ -8,13 +8,14 @@ type MessageBoxProps = {
 	onChange: (value: string) => void;
 	onSubmit: (text: string) => void;
 	placeholder: string;
+	disabled?: boolean;
 	disabledReason?: string;
 };
 
 export function MessageBox(props: MessageBoxProps) {
 	const { t } = useLingui();
 	const reasonId = useId();
-	const disabled = props.disabledReason !== undefined;
+	const disabled = props.disabled || props.disabledReason !== undefined;
 	const canSend = !disabled && props.value.trim() !== "";
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -47,7 +48,9 @@ export function MessageBox(props: MessageBoxProps) {
 				<textarea
 					rows={1}
 					aria-label={props.placeholder}
-					aria-describedby={disabled ? reasonId : undefined}
+					aria-describedby={
+						props.disabledReason !== undefined ? reasonId : undefined
+					}
 					placeholder={props.placeholder}
 					value={props.value}
 					disabled={disabled}
@@ -64,7 +67,7 @@ export function MessageBox(props: MessageBoxProps) {
 					<IconArrowUp aria-hidden />
 				</button>
 			</form>
-			{disabled && (
+			{props.disabledReason !== undefined && (
 				<p
 					id={reasonId}
 					className="mt-space-2 flex items-start gap-space-2 text-small text-notice"

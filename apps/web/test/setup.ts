@@ -17,6 +17,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	cleanup();
+	Reflect.deleteProperty(navigator, "onLine");
 	localStorage.clear();
 	sessionStorage.clear();
 });
