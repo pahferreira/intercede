@@ -10,6 +10,7 @@ Object.assign(globalThis, { TransformStream, WritableStream });
 Bun.plugin(await linguiPlugin());
 
 const { cleanup } = await import("@testing-library/react");
+const { onlineManager } = await import("@tanstack/react-query");
 
 beforeEach(() => {
 	installTurnstile();
@@ -18,6 +19,7 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	Reflect.deleteProperty(navigator, "onLine");
+	onlineManager.setOnline(true);
 	localStorage.clear();
 	sessionStorage.clear();
 });
