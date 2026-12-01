@@ -70,6 +70,8 @@
 	--candle-strip: 240px;
 	--candle-clearance: calc(var(--candle-strip) + var(--space-4));
 	--candle-inset: calc(var(--space-5) * 2 + var(--column-form));
+	--halo-band: 264px;
+	--halo-clearance: calc(var(--halo-band) + var(--space-4));
 	--column-form: 560px;
 	--page: 1440px;
 	--column-chat: 720px;
@@ -82,6 +84,12 @@
 	--shadow-flame: 0 6px 22px rgba(255, 182, 39, 0.28);
 	--shadow-candle: 0 0 14px 3px rgba(255, 182, 39, 0.55);
 	--shadow-candle-out: 0 0 0 0 rgba(255, 182, 39, 0);
+	--glow-flame: radial-gradient(
+		circle,
+		rgba(255, 182, 39, 0.28) 0%,
+		rgba(255, 182, 39, 0) 68%
+	);
+	--drop-shadow-flame: 0 0 12px rgba(255, 182, 39, 0.55);
 
 	--duration-fast: 120ms;
 	--duration-base: 200ms;
@@ -157,6 +165,19 @@
 	--spacing-candle-strip: var(--candle-strip);
 	--spacing-candle-clearance: var(--candle-clearance);
 	--spacing-candle-inset: var(--candle-inset);
+	--spacing-halo-band: var(--halo-band);
+	--spacing-halo-clearance: var(--halo-clearance);
+	--spacing-halo-x: 76%;
+	--spacing-halo-1: 95px;
+	--spacing-halo-2: 218px;
+	--spacing-halo-3: 340px;
+	--spacing-halo-wide-1: 202px;
+	--spacing-halo-wide-2: 461px;
+	--spacing-halo-wide-3: 720px;
+	--spacing-halo-glow: 96px;
+	--spacing-halo-glow-wide: 144px;
+	--spacing-halo-flame: 32px;
+	--spacing-halo-flame-wide: 48px;
 
 	--container-column-form: var(--column-form);
 	--container-column-chat: var(--column-chat);
@@ -173,6 +194,8 @@
 	--shadow-flame: var(--shadow-flame);
 	--shadow-candle: var(--shadow-candle);
 	--shadow-candle-out: var(--shadow-candle-out);
+
+	--drop-shadow-flame: var(--drop-shadow-flame);
 
 	--transition-duration-fast: var(--duration-fast);
 	--transition-duration-base: var(--duration-base);
@@ -321,6 +344,10 @@
 		box-shadow var(--duration-candle-glow) ease-out,
 		width var(--duration-candle-glow) ease-out,
 		height var(--duration-candle-glow) ease-out;
+}
+
+@utility bg-glow-flame {
+	background-image: var(--glow-flame);
 }
 
 @utility max-h-clamp-3 {
