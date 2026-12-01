@@ -8,6 +8,7 @@ type ButtonLinkProps = {
 	to: LinkProps["to"];
 	variant: Look["variant"];
 	size?: Look["size"];
+	onClick?: () => void;
 	children: ReactNode;
 };
 
@@ -15,6 +16,7 @@ export function ButtonLink(props: ButtonLinkProps) {
 	return (
 		<Link
 			to={props.to}
+			onClick={props.onClick}
 			className={buttonLook({
 				variant: props.variant,
 				size: props.size,

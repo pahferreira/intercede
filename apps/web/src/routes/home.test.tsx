@@ -58,7 +58,7 @@ test("viewing / is counted once as home_viewed with no properties", async () => 
 	expect(events).toEqual([{ event: "home_viewed", properties: {} }]);
 });
 
-test("opening the submit form from / counts the landing and the form separately", async () => {
+test("opening the submit form from / counts the landing, the door and the form separately", async () => {
 	await renderAt("/", "en");
 
 	fireEvent.click(await heroDoor(copy.en.request));
@@ -68,6 +68,7 @@ test("opening the submit form from / counts the landing and the form separately"
 	).toBeDefined();
 	expect(events.map(({ event }) => event)).toEqual([
 		"home_viewed",
+		"home_door_clicked",
 		"submit_viewed",
 	]);
 });
@@ -374,3 +375,35 @@ test("the header language toggle still switches the home page", async () => {
 	).toBeDefined();
 	expect(screen.getAllByText(copy["pt-BR"].tagline)[0]).toBeDefined();
 });
+
+test.each(
+	locales.flatMap((locale) =>
+		(["request", "pray"] as const).flatMap((door) =>
+			(["hero", "section", "closing"] as const).map((position, index) => ({
+				locale,
+				door,
+				position,
+				index,
+			})),
+		),
+	),
+)(
+	"in $locale, clicking the $door door in the $position counts home_door_clicked",
+	async ({ locale, door, position, index }) => {
+		await renderAt("/", locale);
+		const name = door === "request" ? copy[locale].request : copy[locale].pray;
+		await screen.findByRole("heading", { level: 1, name: "Intercede" });
+
+		fireEvent.click(
+			screen.getAllByRole("link", { name })[index] as HTMLElement,
+		);
+
+		expect(events).toContainEqual({
+			event: "home_door_clicked",
+			properties: { door, position },
+		});
+		expect(
+			events.filter(({ event }) => event === "home_door_clicked"),
+		).toHaveLength(1);
+	},
+);

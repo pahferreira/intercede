@@ -9,6 +9,10 @@ const rejectionReasons = [
 
 const events = {
 	home_viewed: {},
+	home_door_clicked: {
+		door: ["request", "pray"],
+		position: ["hero", "section", "closing"],
+	},
 	submit_viewed: {},
 	prayer_request_submitted: {},
 	prayer_request_rejected: { reason: rejectionReasons },
@@ -33,7 +37,7 @@ type PropValue<Kind> = Kind extends "count"
 			? Value
 			: never;
 
-type EventProps<E extends EventName> = {
+export type EventProps<E extends EventName> = {
 	[Key in keyof Events[E]]: PropValue<Events[E][Key]>;
 };
 
