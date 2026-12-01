@@ -1,8 +1,11 @@
 import { Trans } from "@lingui/react/macro";
 import markOnDark from "../assets/logos/intercede-mark-on-dark.svg";
 import { ButtonLink } from "../ui/ButtonLink";
+import { useHomeRoute } from "./useHomeRoute";
 
 export function Home() {
+	useHomeRoute();
+
 	return (
 		<section className="mx-auto flex w-full max-w-column-chat flex-col items-start gap-space-4 pt-space-4 pb-space-7 md:gap-space-5 md:pt-space-8">
 			<img src={markOnDark} alt="" className="mb-space-2 h-space-8" />

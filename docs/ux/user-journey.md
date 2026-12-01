@@ -106,7 +106,7 @@ Installable (manifest, icons) with no custom install prompt; only the browser's 
 
 No user text ever leaves in an event, through any channel:
 
-- **Funnel events** go through `track` and carry only counts and enums: `submit_viewed`, `prayer_request_submitted`, `prayer_request_rejected{reason}`, `entry_sent`, `clarifying_question_shown`, `refinement_sent{n}`, `suggestions_shown{count, fallback}`, `commit_clicked{count}`, `followup_link_copied`, `followup_viewed`.
+- **Funnel events** go through `track` and carry only counts and enums: `home_viewed`, `submit_viewed`, `prayer_request_submitted`, `prayer_request_rejected{reason}`, `entry_sent`, `clarifying_question_shown`, `refinement_sent{n}`, `suggestions_shown{count, fallback}`, `commit_clicked{count}`, `followup_link_copied`, `followup_viewed`.
 - **Page views and page leaves** are captured, including client-side route changes, so visitors, sessions, bounce rate and referrers are counted.
 - **Exceptions** are captured on the web and the API with their type and stack, never their message.
 - **URLs** in any event have the Intention Code replaced: `/intention/<code>` becomes `/intention/:code`.

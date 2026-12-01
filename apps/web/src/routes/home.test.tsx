@@ -1,6 +1,7 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { renderAt } from "../../test/render";
+import { initAnalytics } from "../analytics";
 import { rememberSubmitted } from "../submit-gate";
 
 const copy = {
@@ -25,6 +26,46 @@ const copy = {
 } as const;
 
 const locales = ["en", "pt-BR"] as const;
+
+let events: { event: string; properties: unknown }[] = [];
+const posthog = {
+	init: () => {},
+	capture: (event: string, properties: unknown) => {
+		events.push({ event, properties });
+	},
+};
+
+beforeEach(() => {
+	events = [];
+	initAnalytics("phc_test", posthog);
+});
+
+afterEach(() => {
+	initAnalytics(undefined, posthog);
+});
+
+test("viewing / is counted once as home_viewed with no properties", async () => {
+	await renderAt("/", "en");
+
+	expect(
+		await screen.findByRole("heading", { level: 1, name: "Intercede" }),
+	).toBeDefined();
+	expect(events).toEqual([{ event: "home_viewed", properties: {} }]);
+});
+
+test("opening the submit form from / counts the landing and the form separately", async () => {
+	await renderAt("/", "en");
+
+	fireEvent.click(await screen.findByRole("link", { name: copy.en.request }));
+
+	expect(
+		await screen.findByRole("heading", { name: copy.en.submitHeading }),
+	).toBeDefined();
+	expect(events.map(({ event }) => event)).toEqual([
+		"home_viewed",
+		"submit_viewed",
+	]);
+});
 
 test.each(locales)(
 	"in %s, / shows the home hero with both doors",
