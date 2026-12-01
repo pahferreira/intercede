@@ -112,7 +112,11 @@
 			}
 		},
 		{
-			"includes": ["apps/web/src/ui/**"],
+			"includes": [
+				"apps/web/src/ui/**",
+				"!apps/web/src/ui/**/use*.ts",
+				"!apps/web/src/ui/**/use*.tsx"
+			],
 			"plugins": ["./biome-plugins/ui-classname-clsx.grit"],
 			"linter": {
 				"rules": {
