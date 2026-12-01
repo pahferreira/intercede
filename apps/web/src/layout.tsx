@@ -13,7 +13,7 @@ export function Layout() {
 
 	return (
 		<div className="flex min-h-dvh flex-col px-space-4 pt-space-3 pb-space-5 md:px-space-5">
-			<header className="flex items-center justify-between gap-space-3">
+			<header className="flex h-header items-center justify-between gap-space-3">
 				<RouterLink to="/" className="rounded-sm">
 					<img src={markOnDark} alt="Intercede" className="h-control-md" />
 				</RouterLink>

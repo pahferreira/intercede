@@ -31,13 +31,13 @@ function Band(props: BandProps) {
 			aria-labelledby={props.labelledBy}
 			aria-label={props.label}
 			className={clsx(
-				"-mx-space-4 border-t-2 border-line md:-mx-space-5",
+				"-mx-space-4 flex min-h-viewport flex-col justify-center border-t-2 border-line md:-mx-space-5",
 				props.sunken && "bg-violet-sunken",
 			)}
 		>
 			<div
 				className={clsx(
-					"mx-auto max-w-page px-space-4 py-space-7 md:px-space-5 md:py-space-8",
+					"mx-auto w-full max-w-page px-space-4 py-space-7 md:px-space-5 md:py-space-8",
 					props.className,
 				)}
 			>
@@ -85,8 +85,8 @@ export function Home() {
 
 	return (
 		<>
-			<section className="-mx-space-4 md:-mx-space-5">
-				<div className="mx-auto flex max-w-page flex-col items-start gap-space-4 px-space-4 pt-space-4 pb-space-7 md:gap-space-5 md:px-space-5 md:pt-space-8 md:pb-space-8">
+			<section className="-mx-space-4 flex min-h-below-header flex-col justify-center md:-mx-space-5">
+				<div className="mx-auto flex w-full max-w-page flex-col items-start gap-space-4 px-space-4 pt-space-4 pb-space-7 md:gap-space-5 md:px-space-5 md:pt-space-8 md:pb-space-8">
 					<img src={markOnDark} alt="" className="mb-space-2 h-space-8" />
 					<h1 className="text-display md:text-display-xl">Intercede</h1>
 					<p className="text-heading text-ivory-muted md:text-title">
