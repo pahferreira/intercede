@@ -43,6 +43,14 @@ bun run eval:search
 
 Scores search relevance as recall@5: it embeds the fixture Catalog and Entries in `apps/api/evals/search-relevance/` with Titan on Bedrock, searches with each Entry's text as the query (skipping the agent's rewrite), ranks the results with the production ranking, and prints each Entry's score and the mean per Language. It costs money, so CI never runs it; it needs AWS credentials for Bedrock and the local Postgres, where it uses the `intercede_test` database and rolls its writes back.
 
+The last accepted result is committed as `apps/api/evals/search-relevance/baseline.json`: a fingerprint of the eval set (Catalog and Entries), recall per Language and overall, and each Entry's recall and ranked Intentions. Every run compares itself with it exactly, with no tolerance, and prints recall per scope as base → head, the Entries that got worse and better with their rankings before and after, a count of the unchanged ones, and a status line saying whether the baseline is fresh and whether recall dropped. If the eval set's fingerprint differs from the baseline's, the deltas are skipped.
+
+```sh
+bun run eval:search -- --update
+```
+
+Rewrites the baseline instead of comparing. A PR that changes search commits the new baseline, so its diff shows the effect on every Entry.
+
 ## Infrastructure
 
 Terraform lives in `infra/`. Start with `infra/bootstrap`, which a human applies once; see its README.
