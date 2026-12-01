@@ -4,7 +4,7 @@ import { renderAt } from "../test/render";
 
 test("language toggle marks the current language as pressed", async () => {
 	await renderAt("/request-intention", "pt-BR");
-	await screen.findByRole("heading", { name: "Compartilhe sua intenção" });
+	await screen.findByRole("textbox", { name: "Compartilhe sua intenção" });
 
 	const group = screen.getByRole("group", { name: "Idioma" });
 	expect(group).toBeDefined();
@@ -18,7 +18,7 @@ test("language toggle marks the current language as pressed", async () => {
 
 test("language toggle switches the page language and remembers it", async () => {
 	await renderAt("/request-intention", "en");
-	await screen.findByRole("heading", { name: "Share your intention" });
+	await screen.findByRole("textbox", { name: "Share your intention" });
 	expect(
 		screen.getByRole("button", { name: "English", pressed: true }),
 	).toBeDefined();
@@ -26,7 +26,7 @@ test("language toggle switches the page language and remembers it", async () => 
 	fireEvent.click(screen.getByRole("button", { name: "Português" }));
 
 	expect(
-		await screen.findByRole("heading", {
+		await screen.findByRole("textbox", {
 			name: "Compartilhe sua intenção",
 		}),
 	).toBeDefined();
@@ -35,7 +35,7 @@ test("language toggle switches the page language and remembers it", async () => 
 	fireEvent.click(screen.getByRole("button", { name: "English" }));
 
 	expect(
-		await screen.findByRole("heading", {
+		await screen.findByRole("textbox", {
 			name: "Share your intention",
 		}),
 	).toBeDefined();

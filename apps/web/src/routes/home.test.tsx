@@ -64,7 +64,7 @@ test("opening the submit form from / counts the landing and the form separately"
 	fireEvent.click(await heroDoor(copy.en.request));
 
 	expect(
-		await screen.findByRole("heading", { name: copy.en.submitHeading }),
+		await screen.findByRole("textbox", { name: copy.en.submitHeading }),
 	).toBeDefined();
 	expect(events.map(({ event }) => event)).toEqual([
 		"home_viewed",
@@ -117,7 +117,7 @@ test.each(locales)(
 		fireEvent.click(await heroDoor(copy[locale].request));
 
 		expect(
-			await screen.findByRole("heading", { name: copy[locale].submitHeading }),
+			await screen.findByRole("textbox", { name: copy[locale].submitHeading }),
 		).toBeDefined();
 		expect(history.location.pathname).toBe("/request-intention");
 	},

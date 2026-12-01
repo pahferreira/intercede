@@ -20,7 +20,7 @@ No locale prefix. The Intercede logo opens `/` on every screen. "Ask for prayer"
 
 Design: `Main`, `Submit-Rejected` · `Desktop-Submit`, `Desktop-Submit-Rejected`. The app shell (header, EN/PT segmented language toggle) follows `Main` and `Desktop-Submit` on every screen.
 
-Hero ("Welcome to Intercede", tagline), heading "Submit your prayer request", textarea (10–1000 characters), **Pray for Others** and **Submit**. The language toggle is visible.
+Laid out like `/pray`: Hero ("Welcome to Intercede", tagline), then the textarea (10–1000 characters) under its title "Share your intention", with **Pray for Others** on the left and **Submit** on the right. The language toggle is visible.
 
 - **Submitting:** Turnstile runs invisibly; the button shows a spinner and the textarea is locked while moderation runs (~1–3 s).
 - **Rejected:** the text stays in the textarea; the Moderation Verdict's reasons appear inline as actionable hints ("Use initials instead of full names"). The Requester edits and resubmits, or leaves for `/pray`.
