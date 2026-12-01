@@ -43,6 +43,22 @@ bun run eval:search
 
 Scores search relevance as recall@5: it embeds the fixture Catalog and Entries in `apps/api/evals/search-relevance/` with Titan on Bedrock, searches with each Entry's text as the query (skipping the agent's rewrite), ranks the results with the production ranking, and prints each Entry's score and the mean per Language. It costs money, so CI never runs it; it needs AWS credentials for Bedrock and the local Postgres, where it uses the `intercede_test` database and rolls its writes back.
 
+## Architecture
+
+### Infrastructure
+
+![Infrastructure diagram](docs/diagrams/infrastructure.png)
+
+The web app is a static SPA in S3. CloudFront serves it and sends `/api/*` to the `intercede-api` Lambda, so the app and the API share one origin. The API moderates and searches with Nova Lite and embeds with Titan, both on Bedrock, stores everything in Neon Postgres with pgvector, and checks Cloudflare Turnstile tokens. Every 5 minutes, EventBridge runs the `intercede-sweeper` Lambda, which drains the outbox into the Catalog. Details: [docs/diagrams/infrastructure.md](docs/diagrams/infrastructure.md).
+
+### Entities
+
+![Entity diagram](docs/diagrams/entities.png)
+
+Colours mark the owner: Intentions, Intercession or platform. A Visitor is an anonymous cookie id, not a table, and the link from a Requester to their Intentions is deliberately not stored. A published Intention reaches Intercession's Catalog through the outbox; Suggestions and Commitments point at the Catalog, and a Commitment needs a Suggestion from the last 24 hours. Details: [docs/diagrams/entity.md](docs/diagrams/entity.md).
+
+The API's internal design and the domain model are in [docs/diagrams/api-design.md](docs/diagrams/api-design.md) and [docs/diagrams/domain.md](docs/diagrams/domain.md).
+
 ## Infrastructure
 
 Terraform lives in `infra/`. Start with `infra/bootstrap`, which a human applies once; see its README.
