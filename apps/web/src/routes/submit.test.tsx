@@ -83,7 +83,9 @@ test.each([
 		await renderAt("/request-intention", locale);
 
 		expect(await screen.findByRole("textbox", { name: title })).toBeDefined();
-		expect(screen.getByText("Intercede")).toBeDefined();
+		expect(
+			screen.getByRole("heading", { level: 1, name: "Intercede" }),
+		).toBeDefined();
 		expect(screen.getByText(tagline)).toBeDefined();
 		expect(screen.getByRole("link", { name: prayForOthers })).toBeDefined();
 		expect(screen.getByRole("button", { name: submit })).toBeDefined();
