@@ -82,7 +82,7 @@ export function Submit() {
 					<p role="alert" className="text-small text-notice">
 						<Trans>
 							You've reached today's limit for intentions. Come back tomorrow,
-							or skip to pray for others.
+							or pray for others instead.
 						</Trans>
 					</p>
 				)}

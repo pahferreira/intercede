@@ -246,8 +246,8 @@ msgid "You're offline. Sending and committing will come back when you reconnect.
 msgstr "You're offline. Sending and committing will come back when you reconnect."
 
 #: src/routes/submit.tsx:83
-msgid "You've reached today's limit for intentions. Come back tomorrow, or skip to pray for others."
-msgstr "You've reached today's limit for intentions. Come back tomorrow, or skip to pray for others."
+msgid "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
+msgstr "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 
 #: src/routes/pray.tsx:301
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."

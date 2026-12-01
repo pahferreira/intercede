@@ -357,14 +357,14 @@ test.each([
 		"Submit",
 		"Pray for Others",
 		entryLabel,
-		"You've reached today's limit for intentions. Come back tomorrow, or skip to pray for others.",
+		"You've reached today's limit for intentions. Come back tomorrow, or pray for others instead.",
 	],
 	[
 		"pt-BR",
 		"Enviar",
 		"Rezar pelos Outros",
 		"Pelo que você quer interceder hoje?",
-		"Você atingiu o limite de intenções de hoje. Volte amanhã ou pule para rezar pelos outros.",
+		"Você atingiu o limite de intenções de hoje. Volte amanhã ou vá rezar pelos outros.",
 	],
 ] as const)(
 	"a reached submission limit in %s is shown inline and Skip still works",
