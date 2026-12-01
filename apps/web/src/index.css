@@ -72,6 +72,8 @@
 	--candle-inset: calc(var(--space-5) * 2 + var(--column-form));
 	--halo-band: 264px;
 	--halo-clearance: calc(var(--halo-band) + var(--space-4));
+	--halo-glow-wide: 144px;
+	--halo-x: max(76%, calc(var(--candle-inset) + var(--halo-glow-wide) / 2));
 	--column-form: 560px;
 	--page: 1440px;
 	--column-chat: 720px;
@@ -167,7 +169,7 @@
 	--spacing-candle-inset: var(--candle-inset);
 	--spacing-halo-band: var(--halo-band);
 	--spacing-halo-clearance: var(--halo-clearance);
-	--spacing-halo-x: 76%;
+	--inset-halo-x: var(--halo-x);
 	--spacing-halo-1: 95px;
 	--spacing-halo-2: 218px;
 	--spacing-halo-3: 340px;
@@ -175,7 +177,7 @@
 	--spacing-halo-wide-2: 461px;
 	--spacing-halo-wide-3: 720px;
 	--spacing-halo-glow: 96px;
-	--spacing-halo-glow-wide: 144px;
+	--spacing-halo-glow-wide: var(--halo-glow-wide);
 	--spacing-halo-flame: 32px;
 	--spacing-halo-flame-wide: 48px;
 
