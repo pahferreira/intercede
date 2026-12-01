@@ -417,7 +417,7 @@ export function DesignSystem() {
 					{textareaStates.map(({ name, ...state }) => (
 						<Token key={name} name={name}>
 							<TextareaDemo
-								label="Submit your prayer request"
+								label="Share your intention"
 								labelStyle="title"
 								placeholder="Share what you'd like others to pray for. No names needed."
 								hint="Anonymous. 10 to 1000 characters."

@@ -11,7 +11,7 @@ const copy = {
 			"Where faith is shared and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met.",
 		request: "Share your intention",
 		pray: "Pray for an intention",
-		submitHeading: "Submit your prayer request",
+		submitHeading: "Share your intention",
 		entry: "What would you like to pray for today?",
 	},
 	"pt-BR": {
@@ -20,7 +20,7 @@ const copy = {
 			"Onde a fé é compartilhada e as intenções são alcançadas. Um lugar para confiar seus pedidos mais íntimos e fazer a diferença nas intenções de quem você nunca conheceu.",
 		request: "Compartilhar sua intenção",
 		pray: "Rezar por uma intenção",
-		submitHeading: "Envie seu pedido de oração",
+		submitHeading: "Compartilhe sua intenção",
 		entry: "Pelo que você quer interceder hoje?",
 	},
 } as const;

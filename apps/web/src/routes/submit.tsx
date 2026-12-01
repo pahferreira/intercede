@@ -8,7 +8,6 @@ import {
 import { useTurnstile } from "../hooks/useTurnstile";
 import { Button } from "../ui/Button";
 import { ButtonLink } from "../ui/ButtonLink";
-import { Hero } from "../ui/Hero";
 import { Textarea } from "../ui/Textarea";
 import { useSubmitRoute } from "./useSubmitRoute";
 
@@ -42,7 +41,6 @@ export function Submit() {
 
 	return (
 		<div className="mx-auto flex w-full max-w-column-form flex-col gap-space-6 md:gap-space-7">
-			<Hero />
 			<form
 				className="flex flex-col gap-space-4"
 				onSubmit={(event) => {
@@ -51,17 +49,17 @@ export function Submit() {
 				}}
 			>
 				<h1 className="font-display text-title">
-					<Trans>Submit your prayer request</Trans>
+					<Trans context="submit heading">Share your intention</Trans>
 				</h1>
 				<Textarea
-					label={t`Your prayer request`}
+					label={t`Your intention`}
 					value={text}
 					onChange={setText}
 					minLength={minLength}
 					maxLength={maxLength}
 					hint={
 						moderationHints.length > 0
-							? t`Your prayer request can't be published yet:`
+							? t`Your intention can't be published yet:`
 							: t`Between ${minLength} and ${maxLength} characters.`
 					}
 					moderationHints={moderationHints}
@@ -70,8 +68,8 @@ export function Submit() {
 				{result?.status === "moderation_unavailable" && (
 					<p role="alert" className="text-small text-notice">
 						<Trans>
-							We couldn't check your prayer request right now. Please try again
-							in a moment.
+							We couldn't check your intention right now. Please try again in a
+							moment.
 						</Trans>
 					</p>
 				)}
@@ -83,8 +81,8 @@ export function Submit() {
 				{result?.status === "limit_reached" && (
 					<p role="alert" className="text-small text-notice">
 						<Trans>
-							You've reached today's limit for prayer requests. Come back
-							tomorrow, or skip to pray for others.
+							You've reached today's limit for intentions. Come back tomorrow,
+							or skip to pray for others.
 						</Trans>
 					</p>
 				)}
