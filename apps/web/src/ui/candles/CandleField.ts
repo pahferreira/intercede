@@ -55,6 +55,12 @@ export const fieldLayouts = {
 
 export const firstDelay = 900;
 
+const candlePitch = 90;
+
+export function wideColumns(boxWidth: number) {
+	return Math.max(fieldLayouts.wide.cols, Math.round(boxWidth / candlePitch));
+}
+
 const move = 1400;
 const reach = 0.82;
 const nearest = 3;

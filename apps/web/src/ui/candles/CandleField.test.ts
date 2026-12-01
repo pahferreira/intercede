@@ -6,6 +6,7 @@ import {
 	createField,
 	fieldLayouts,
 	firstDelay,
+	wideColumns,
 } from "./CandleField";
 
 const first = () => 0;
@@ -105,4 +106,27 @@ test("once every candle is lit, they rest, then all but one go out", () => {
 	expect(litCount(dimmed.field)).toBe(1);
 
 	expect(litCount(advance(dimmed.field, first).field)).toBe(1);
+});
+
+test("the wide field keeps its six columns until its box outgrows them", () => {
+	expect(wideColumns(0)).toBe(6);
+	expect(wideColumns(144)).toBe(6);
+	expect(wideColumns(540)).toBe(6);
+});
+
+test("the wide field gains a column for about every 90px of box", () => {
+	expect(wideColumns(656)).toBe(7);
+	expect(wideColumns(816)).toBe(9);
+	expect(wideColumns(1296)).toBe(14);
+});
+
+test("a wider field adds candles and keeps them all inside its box", () => {
+	const six = candlesOf(createField(fieldLayouts.wide));
+	const nine = candlesOf(createField({ ...fieldLayouts.wide, cols: 9 }));
+
+	expect(nine.length).toBeGreaterThan(six.length);
+	for (const candle of nine) {
+		expect(candle.x).toBeGreaterThan(0);
+		expect(candle.x).toBeLessThan(100);
+	}
 });
