@@ -299,6 +299,11 @@
 	max-height: 3lh;
 }
 
+@utility min-h-viewport {
+	min-height: 100vh;
+	min-height: 100svh;
+}
+
 @utility animate-delay-* {
 	animation-delay: --value(--animation-delay-*);
 }
