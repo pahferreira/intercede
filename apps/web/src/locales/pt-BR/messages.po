@@ -14,7 +14,7 @@ msgstr "(abre o original em vatican.va)"
 #. placeholder {0}: props.commitments
 #: src/ui/IntentionCard.tsx:27
 msgid "{0, plural, one {<0><1># person</1> committed to pray for this</0>} other {<2><3># people</3> committed to pray for this</2>}}"
-msgstr "{0, plural, =0 {<2><3># pessoas</3> se comprometeram a rezar por este pedido</2>} one {<0><1># pessoa</1> se comprometeu a rezar por este pedido</0>} other {<2><3># pessoas</3> se comprometeram a rezar por este pedido</2>}}"
+msgstr "{0, plural, =0 {<2><3># pessoas</3> se comprometeram a rezar por esta intenção</2>} one {<0><1># pessoa</1> se comprometeu a rezar por esta intenção</0>} other {<2><3># pessoas</3> se comprometeram a rezar por esta intenção</2>}}"
 
 #: src/routes/home.tsx:293
 msgid "<0>Anonymous:</0> no one knows who asked or who prayed."
@@ -85,7 +85,7 @@ msgstr "Pedir oração"
 msgid "Be the first to ask for prayer"
 msgstr "Seja a primeira pessoa a pedir oração"
 
-#: src/routes/submit.tsx:65
+#: src/routes/submit.tsx:63
 msgid "Between {minLength} and {maxLength} characters."
 msgstr "Entre {minLength} e {maxLength} caracteres."
 
@@ -118,14 +118,14 @@ msgid "Copy link"
 msgstr "Copiar link"
 
 #: src/routes/follow-up.tsx:33
-msgid "Couldn't load this prayer request."
-msgstr "Não foi possível carregar este pedido de oração."
+msgid "Couldn't load this intention."
+msgstr "Não foi possível carregar esta intenção."
 
 #: src/routes/pray.tsx:257
 msgid "Couldn't save your commitment."
 msgstr "Não foi possível salvar seu compromisso."
 
-#: src/routes/submit.tsx:80
+#: src/routes/submit.tsx:78
 msgid "Couldn't verify, try again."
 msgstr "Não foi possível verificar. Tente novamente."
 
@@ -165,7 +165,7 @@ msgstr "O Intercede une quem precisa de oração a quem deseja rezar por alguém
 msgid "James 5:16"
 msgstr "Tg 5,16"
 
-#: src/routes/submit.tsx:34
+#: src/routes/submit.tsx:33
 msgid "Keep it respectful: leave out insults and offensive language."
 msgstr "Mantenha o respeito: não use insultos nem linguagem ofensiva."
 
@@ -177,7 +177,7 @@ msgstr "Guarde este link para ver quantas pessoas se comprometem a rezar pela su
 msgid "Language"
 msgstr "Idioma"
 
-#: src/routes/submit.tsx:35
+#: src/routes/submit.tsx:34
 msgid "Leave out links, ads and repeated text."
 msgstr "Não inclua links, anúncios nem texto repetido."
 
@@ -226,7 +226,7 @@ msgstr "Motivação"
 msgid "Pray for an intention"
 msgstr "Rezar por uma intenção"
 
-#: src/routes/submit.tsx:99
+#: src/routes/submit.tsx:97
 msgid "Pray for Others"
 msgstr "Rezar pelos Outros"
 
@@ -259,7 +259,7 @@ msgstr "Enviar"
 msgid "Sending…"
 msgstr "Enviando…"
 
-#: src/routes/submit.tsx:36
+#: src/routes/submit.tsx:35
 msgid "Share something you'd like others to pray for."
 msgstr "Compartilhe algo pelo qual você gostaria que outras pessoas orassem."
 
@@ -272,6 +272,11 @@ msgstr "Partilhe o que está no seu coração hoje, pelo que você deseja <0>int
 #: src/routes/home.tsx:327
 msgid "Share your intention"
 msgstr "Compartilhar sua intenção"
+
+#: src/routes/submit.tsx:52
+msgctxt "submit heading"
+msgid "Share your intention"
+msgstr "Compartilhe sua intenção"
 
 #: src/ui/SuggestionCard.tsx:89
 msgid "Show less"
@@ -293,7 +298,7 @@ msgstr "Algumas das intenções que você escolheu não estão mais disponíveis
 msgid "Something went wrong."
 msgstr "Algo deu errado."
 
-#: src/routes/submit.tsx:93
+#: src/routes/submit.tsx:91
 msgid "Something went wrong. Please try again."
 msgstr "Algo deu errado. Tente novamente."
 
@@ -301,15 +306,11 @@ msgstr "Algo deu errado. Tente novamente."
 msgid "Start"
 msgstr "Começar"
 
-#: src/routes/submit.tsx:108
+#: src/routes/submit.tsx:106
 msgid "Submit"
 msgstr "Enviar"
 
-#: src/routes/submit.tsx:54
-msgid "Submit your prayer request"
-msgstr "Envie seu pedido de oração"
-
-#: src/routes/submit.tsx:106
+#: src/routes/submit.tsx:104
 msgid "Submitting…"
 msgstr "Enviando…"
 
@@ -326,10 +327,10 @@ msgid "Tell me more…"
 msgstr "Conte-me mais…"
 
 #: src/ui/IntentionCard.tsx:44
-msgid "This prayer request is no longer being suggested"
-msgstr "Este pedido não está mais sendo sugerido"
+msgid "This intention is no longer being suggested"
+msgstr "Esta intenção não está mais sendo sugerida"
 
-#: src/routes/submit.tsx:33
+#: src/routes/submit.tsx:32
 msgid "Use initials instead of full names, and leave out contact details."
 msgstr "Use iniciais em vez de nomes completos e não inclua dados de contato."
 
@@ -337,9 +338,9 @@ msgstr "Use iniciais em vez de nomes completos e não inclua dados de contato."
 msgid "Want to pray for someone?"
 msgstr "Quer rezar por alguém?"
 
-#: src/routes/submit.tsx:72
-msgid "We couldn't check your prayer request right now. Please try again in a moment."
-msgstr "Não conseguimos verificar seu pedido agora. Tente novamente em instantes."
+#: src/routes/submit.tsx:70
+msgid "We couldn't check your intention right now. Please try again in a moment."
+msgstr "Não conseguimos verificar sua intenção agora. Tente novamente em instantes."
 
 #: src/ui/Hero.tsx:7
 msgid "Welcome to"
@@ -369,19 +370,19 @@ msgstr "Você se comprometeu a rezar por estas intenções:"
 msgid "You're offline. Sending and committing will come back when you reconnect."
 msgstr "Você está offline. Você poderá enviar e se comprometer de novo quando se reconectar."
 
-#: src/routes/submit.tsx:85
-msgid "You've reached today's limit for prayer requests. Come back tomorrow, or skip to pray for others."
-msgstr "Você atingiu o limite de pedidos de oração de hoje. Volte amanhã ou pule para rezar pelos outros."
+#: src/routes/submit.tsx:83
+msgid "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
+msgstr "Você atingiu o limite de intenções de hoje. Volte amanhã ou vá rezar pelos outros."
 
 #: src/routes/pray.tsx:301
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "Você já buscou bastante hoje. Volte mais tarde. Enquanto isso, as intenções com que você se comprometeu esperam pela sua oração."
 
 #: src/routes/follow-up.tsx:16
-#: src/routes/submit.tsx:57
-msgid "Your prayer request"
-msgstr "Seu pedido de oração"
+#: src/routes/submit.tsx:55
+msgid "Your intention"
+msgstr "Sua intenção"
 
-#: src/routes/submit.tsx:64
-msgid "Your prayer request can't be published yet:"
-msgstr "Seu pedido ainda não pode ser publicado:"
+#: src/routes/submit.tsx:62
+msgid "Your intention can't be published yet:"
+msgstr "Sua intenção ainda não pode ser publicada:"
