@@ -55,7 +55,7 @@ test("the Submit screen is shown and counted as viewed", async () => {
 	await renderAt("/request-intention", "en");
 
 	expect(
-		await screen.findByRole("heading", {
+		await screen.findByRole("textbox", {
 			name: "Share your intention",
 		}),
 	).toBeDefined();
@@ -65,29 +65,28 @@ test("the Submit screen is shown and counted as viewed", async () => {
 test.each([
 	{
 		locale: "en",
-		heading: "Share your intention",
-		field: "Your intention",
-		welcome: "Welcome to",
+		title: "Share your intention",
+		tagline: "A place where you can share your faith around the world",
 		prayForOthers: "Pray for Others",
 		submit: "Submit",
 	},
 	{
 		locale: "pt-BR",
-		heading: "Compartilhe sua intenção",
-		field: "Sua intenção",
-		welcome: "Bem-vindo ao",
+		title: "Compartilhe sua intenção",
+		tagline: "Um lugar para compartilhar sua fé com o mundo todo",
 		prayForOthers: "Rezar pelos Outros",
 		submit: "Enviar",
 	},
 ] as const)(
-	"in $locale, the Submit screen opens at its title with no welcome block",
-	async ({ locale, heading, field, welcome, prayForOthers, submit }) => {
+	"in $locale, the Submit screen opens like /pray: the Intercede hero, then its title on the field",
+	async ({ locale, title, tagline, prayForOthers, submit }) => {
 		await renderAt("/request-intention", locale);
 
-		const headings = await screen.findAllByRole("heading", { level: 1 });
-		expect(headings.map((element) => element.textContent)).toEqual([heading]);
-		expect(screen.getByRole("textbox", { name: field })).toBeDefined();
-		expect(screen.queryByText(welcome)).toBeNull();
+		expect(await screen.findByRole("textbox", { name: title })).toBeDefined();
+		expect(
+			screen.getByRole("heading", { level: 1, name: "Intercede" }),
+		).toBeDefined();
+		expect(screen.getByText(tagline)).toBeDefined();
 		expect(screen.getByRole("link", { name: prayForOthers })).toBeDefined();
 		expect(screen.getByRole("button", { name: submit })).toBeDefined();
 	},
@@ -284,7 +283,7 @@ test.each([
 
 		fireEvent.click(await screen.findByRole("link", { name: ask }));
 
-		expect(await screen.findByRole("heading", { name: heading })).toBeDefined();
+		expect(await screen.findByRole("textbox", { name: heading })).toBeDefined();
 		expect(history.location.pathname).toBe("/request-intention");
 	},
 );
@@ -299,7 +298,7 @@ test("after a submit, /request-intention still shows the form", async () => {
 	await renderAt("/request-intention", "en");
 
 	expect(
-		await screen.findByRole("heading", { name: "Share your intention" }),
+		await screen.findByRole("textbox", { name: "Share your intention" }),
 	).toBeDefined();
 });
 
