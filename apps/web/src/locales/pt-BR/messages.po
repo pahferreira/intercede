@@ -7,7 +7,7 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
 
-#: src/routes/home.tsx:164
+#: src/routes/home.tsx:189
 msgid "(opens the original on vatican.va)"
 msgstr "(abre o original em vatican.va)"
 
@@ -16,63 +16,59 @@ msgstr "(abre o original em vatican.va)"
 msgid "{0, plural, one {<0><1># person</1> committed to pray for this</0>} other {<2><3># people</3> committed to pray for this</2>}}"
 msgstr "{0, plural, =0 {<2><3># pessoas</3> se comprometeram a rezar por esta intenção</2>} one {<0><1># pessoa</1> se comprometeu a rezar por esta intenção</0>} other {<2><3># pessoas</3> se comprometeram a rezar por esta intenção</2>}}"
 
-#: src/routes/home.tsx:293
+#: src/routes/home.tsx:328
 msgid "<0>Anonymous:</0> no one knows who asked or who prayed."
 msgstr "<0>Anônimo:</0> ninguém sabe quem pediu nem quem rezou."
 
-#: src/routes/home.tsx:299
+#: src/routes/home.tsx:334
 msgid "<0>Checked:</0> every intention is checked automatically before it is published."
 msgstr "<0>Verificado:</0> cada intenção é verificada automaticamente antes de ser publicada."
 
-#: src/routes/home.tsx:257
+#: src/routes/home.tsx:287
 msgid "<0>Commit to pray</0> for the ones that touch your heart."
 msgstr "<0>Comprometa-se a rezar</0> pelas que tocarem seu coração."
 
-#: src/routes/home.tsx:279
+#: src/routes/home.tsx:314
 msgid "<0>Independent:</0> Intercede is an independent Catholic lay initiative, not linked to any parish or diocese. These are not Mass intentions."
 msgstr "<0>Independente:</0> o Intercede é uma iniciativa leiga católica, sem vínculo com paróquia ou diocese. Não são intenções de Missa."
 
-#: src/routes/home.tsx:214
+#: src/routes/home.tsx:239
 msgid "<0>It's checked, then published</0> for intercessors, to keep every intention private and its wording appropriate."
 msgstr "<0>Ela é verificada e publicada</0> para os intercessores. Garantindo privacidade e linguagem adequada para cada intenção."
 
-#: src/routes/home.tsx:218
+#: src/routes/home.tsx:243
 msgid "<0>Keep your private link</0> and see how many people have committed to pray for it."
 msgstr "<0>Guarde seu link privado</0> e veja quantas pessoas se comprometeram a rezar por ela."
 
-#: src/routes/home.tsx:288
+#: src/routes/home.tsx:323
 msgid "<0>No account:</0> you don't need to sign up."
 msgstr "<0>Sem contas:</0> você não precisa se cadastrar."
 
-#: src/routes/home.tsx:305
+#: src/routes/home.tsx:340
 msgid "<0>Nothing kept:</0> what you type when looking for intentions is not stored."
 msgstr "<0>Nada guardado:</0> o que você escreve ao procurar intenções não é armazenado."
 
-#: src/routes/home.tsx:332
-msgid "<0>Pray for one another</0>… The fervent prayer of a righteous person is very powerful."
-msgstr "..e <0>orai uns pelos outros</0>, para serdes salvo; porque a oração fervorosa do justo pode muito."
-
-#: src/routes/home.tsx:254
+#: src/routes/home.tsx:284
 msgid "<0>Receive intentions</0> from people who need prayer."
 msgstr "<0>Receba intenções</0> de pessoas que precisam de oração."
 
-#: src/routes/home.tsx:251
+#: src/routes/home.tsx:281
 msgid "<0>Say what you want to pray for</0> today."
 msgstr "<0>Diga pelo que você quer rezar</0> hoje."
 
-#: src/routes/home.tsx:210
+#: src/routes/home.tsx:235
 msgid "<0>Write your intention</0> without saying who you are. Use initials instead of names."
 msgstr "<0>Escreva sua intenção</0> sem se identificar. Use iniciais no lugar de nomes."
 
-#: src/routes/home.tsx:318
+#: src/routes/home.tsx:353
 msgid "1 Timothy 2:1-2"
 msgstr "1Tm 2,1-2"
 
-#: src/ui/Hero.tsx:11
+#: src/ui/Hero.tsx:13
 msgid "A place where you can share your faith around the world"
 msgstr "Um lugar para compartilhar sua fé com o mundo todo"
 
-#: src/routes/home.tsx:134
+#: src/routes/home.tsx:158
 msgid "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
 msgstr "Como uma vela que acende a outra, que a sua <0>oração sincera</0> incendeie o mundo de amor, e faça de nós, Igreja, \"um só coração e uma só alma\" <1>(At 4,32)</1>."
 
@@ -89,11 +85,11 @@ msgstr "Seja a primeira pessoa a pedir oração"
 msgid "Between {minLength} and {maxLength} characters."
 msgstr "Entre {minLength} e {maxLength} caracteres."
 
-#: src/routes/home.tsx:161
+#: src/routes/home.tsx:186
 msgid "Catechism of the Catholic Church, §2635"
 msgstr "Catecismo da Igreja Católica, §2635"
 
-#: src/routes/home.tsx:314
+#: src/routes/home.tsx:349
 msgid "Closing"
 msgstr "Fechamento"
 
@@ -133,7 +129,7 @@ msgstr "Não foi possível verificar. Tente novamente."
 msgid "Dismiss"
 msgstr "Fechar"
 
-#: src/routes/home.tsx:319
+#: src/routes/home.tsx:354
 msgid "First of all, then, I ask that supplications, prayers, petitions, and thanksgivings be offered for <0>everyone</0>, for kings and for all in authority, that we may lead a quiet and tranquil life in all devotion and dignity."
 msgstr "Recomendo-te, pois, antes de tudo, que se façam súplicas, orações, petições e ações de graças por <0>todos os homens</0>, pelos reis e por todos os que estão constituídos em dignidade, para que levemos uma vida sossegada e tranquila, em toda piedade e honestidade."
 
@@ -141,7 +137,7 @@ msgstr "Recomendo-te, pois, antes de tudo, que se façam súplicas, orações, p
 msgid "Have a good prayer"
 msgstr "Tenha uma boa oração"
 
-#: src/routes/home.tsx:156
+#: src/routes/home.tsx:181
 msgid "https://www.vatican.va/archive/ENG0015/__P98.HTM"
 msgstr "https://www.vatican.va/archive/cathechism_po/index_new/p4s1cap1_2566-2649_po.html"
 
@@ -157,11 +153,11 @@ msgstr "Não encontrei nada muito próximo. Estas intenções ainda esperam por 
 msgid "Intention {code}"
 msgstr "Intenção {code}"
 
-#: src/routes/home.tsx:181
+#: src/routes/home.tsx:206
 msgid "Intercede brings together those who need prayer and those who want to pray for someone. No names, no sign-up, nothing in return: only prayer, with purpose, freely offered, so that no intention is left without someone to pray for it."
 msgstr "O Intercede une quem precisa de oração a quem deseja rezar por alguém. Sem nomes, sem cadastro, sem nada em troca: só oração, com propósito, oferecida de graça, para que nenhuma intenção fique sem alguém que reze por ela."
 
-#: src/routes/home.tsx:331
+#: src/routes/home.tsx:371
 msgid "James 5:16"
 msgstr "Tg 5,16"
 
@@ -189,11 +185,11 @@ msgstr "Link não encontrado"
 msgid "Looking for intentions…"
 msgstr "Procurando intenções…"
 
-#: src/routes/home.tsx:197
+#: src/routes/home.tsx:222
 msgid "Need prayer?"
 msgstr "Precisa de oração?"
 
-#: src/layout.tsx:23
+#: src/layout.tsx:24
 #: src/routes/committed.tsx:33
 #: src/routes/pray.tsx:276
 msgid "New search"
@@ -207,22 +203,22 @@ msgstr "Ainda não há intenções."
 msgid "Not sent."
 msgstr "Não enviada."
 
-#: src/routes/home.tsx:93
-#: src/routes/home.tsx:350
+#: src/routes/home.tsx:106
+#: src/routes/home.tsx:396
 msgid "One candle lights another."
 msgstr "Uma vela acende a outra."
 
-#: src/routes/home.tsx:150
+#: src/routes/home.tsx:175
 msgid "Our mission"
 msgstr "Missão"
 
-#: src/routes/home.tsx:120
+#: src/routes/home.tsx:144
 msgid "Our motivation"
 msgstr "Motivação"
 
-#: src/routes/home.tsx:108
-#: src/routes/home.tsx:265
-#: src/routes/home.tsx:338
+#: src/routes/home.tsx:131
+#: src/routes/home.tsx:300
+#: src/routes/home.tsx:384
 msgid "Pray for an intention"
 msgstr "Rezar por uma intenção"
 
@@ -247,7 +243,7 @@ msgstr "Publicado em {published}"
 msgid "Retry"
 msgstr "Tentar de novo"
 
-#: src/routes/home.tsx:124
+#: src/routes/home.tsx:148
 msgid "Saint Francis of Assisi saw a brother in every person and in all of creation. Praying for someone you have never met is living that brotherhood as a <0>pure gift</0>: you don't know who you are praying for, and no one owes you anything in return. Prayer is a gift, not an exchange of favors. Through it we reach heaven, and bring it down to earth."
 msgstr "São Francisco de Assis via em cada pessoa, e em toda a criação, um irmão. Rezar por alguém que você nunca conheceu é viver essa fraternidade na <0>gratuidade plena</0>: você não sabe por quem reza, e ninguém lhe deve nada em troca. A oração é dom, não troca de favores. Por ela tocamos o céu, e o trazemos para a Terra."
 
@@ -263,13 +259,13 @@ msgstr "Enviando…"
 msgid "Share something you'd like others to pray for."
 msgstr "Compartilhe algo pelo qual você gostaria que outras pessoas orassem."
 
-#: src/routes/home.tsx:241
+#: src/routes/home.tsx:271
 msgid "Share what's on your heart today and what you want to <0>intercede for</0>, and receive the intentions of people who need prayer."
 msgstr "Partilhe o que está no seu coração hoje, pelo que você deseja <0>interceder</0> e receba intenções de pessoas que precisam de oração."
 
-#: src/routes/home.tsx:105
-#: src/routes/home.tsx:227
-#: src/routes/home.tsx:327
+#: src/routes/home.tsx:123
+#: src/routes/home.tsx:257
+#: src/routes/home.tsx:367
 msgid "Share your intention"
 msgstr "Compartilhar sua intenção"
 
@@ -286,7 +282,7 @@ msgstr "Mostrar menos"
 msgid "Show more"
 msgstr "Mostrar mais"
 
-#: src/routes/home.tsx:169
+#: src/routes/home.tsx:194
 msgid "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
 msgstr "Interceder, pedir em favor de outro, desde Abraão, é próprio de um <0>coração que está em consonância com a misericórdia de Deus</0>. No tempo da Igreja, a intercessão cristã participa da de Cristo; é a expressão da comunhão dos santos. Na intercessão, aquele que ora 'não procura seus próprios interesses, mas pensa sobretudo nos dos outros' (Fl 2,4) e reza por aqueles que lhe fazem mal."
 
@@ -326,6 +322,10 @@ msgstr "Conte-me mais ou refine sua busca…"
 msgid "Tell me more…"
 msgstr "Conte-me mais…"
 
+#: src/routes/home.tsx:372
+msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
+msgstr "Confessem mutuamente os próprios pecados e <0>rezem uns pelos outros</0>, para serem curados. A oração do justo, feita com insistência, tem muita força."
+
 #: src/ui/IntentionCard.tsx:44
 msgid "This intention is no longer being suggested"
 msgstr "Esta intenção não está mais sendo sugerida"
@@ -334,7 +334,7 @@ msgstr "Esta intenção não está mais sendo sugerida"
 msgid "Use initials instead of full names, and leave out contact details."
 msgstr "Use iniciais em vez de nomes completos e não inclua dados de contato."
 
-#: src/routes/home.tsx:238
+#: src/routes/home.tsx:268
 msgid "Want to pray for someone?"
 msgstr "Quer rezar por alguém?"
 
@@ -350,15 +350,15 @@ msgstr "Bem-vindo ao"
 msgid "What would you like to pray for today?"
 msgstr "Pelo que você quer interceder hoje?"
 
-#: src/routes/home.tsx:96
+#: src/routes/home.tsx:109
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Onde <0>a fé é compartilhada</0> e as intenções são alcançadas. Um lugar para confiar seus pedidos mais íntimos e fazer a diferença nas intenções de quem você nunca conheceu."
 
-#: src/routes/home.tsx:276
+#: src/routes/home.tsx:311
 msgid "Why you can trust it"
 msgstr "Confiança"
 
-#: src/routes/home.tsx:200
+#: src/routes/home.tsx:225
 msgid "Write your <0>intention</0> and entrust it to God, knowing that others can intercede for you. In the Church, a prayer request is called an intention."
 msgstr "Escreva sua <0>intenção</0> e confie a Deus na certeza de que outros podem interceder por você. Na Igreja, um pedido de oração se chama intenção."
 
@@ -366,7 +366,7 @@ msgstr "Escreva sua <0>intenção</0> e confie a Deus na certeza de que outros p
 msgid "You committed to pray for these intentions:"
 msgstr "Você se comprometeu a rezar por estas intenções:"
 
-#: src/layout.tsx:35
+#: src/layout.tsx:37
 msgid "You're offline. Sending and committing will come back when you reconnect."
 msgstr "Você está offline. Você poderá enviar e se comprometer de novo quando se reconectar."
 

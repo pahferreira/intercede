@@ -169,7 +169,7 @@ const page = {
 			"Share what's on your heart today and what you want to intercede for, and receive the intentions of people who need prayer.",
 			"Independent: Intercede is an independent Catholic lay initiative, not linked to any parish or diocese. These are not Mass intentions.",
 			"First of all, then, I ask that supplications, prayers, petitions, and thanksgivings be offered for everyone, for kings and for all in authority, that we may lead a quiet and tranquil life in all devotion and dignity.",
-			"Pray for one another… The fervent prayer of a righteous person is very powerful.",
+			"Therefore, confess your sins to one another and pray for one another, that you may be healed. The fervent prayer of a righteous person is very powerful.",
 		],
 		askSteps: [
 			"Write your intention without saying who you are. Use initials instead of names.",
@@ -211,7 +211,7 @@ const page = {
 			"Partilhe o que está no seu coração hoje, pelo que você deseja interceder e receba intenções de pessoas que precisam de oração.",
 			"Independente: o Intercede é uma iniciativa leiga católica, sem vínculo com paróquia ou diocese. Não são intenções de Missa.",
 			"Recomendo-te, pois, antes de tudo, que se façam súplicas, orações, petições e ações de graças por todos os homens, pelos reis e por todos os que estão constituídos em dignidade, para que levemos uma vida sossegada e tranquila, em toda piedade e honestidade.",
-			"..e orai uns pelos outros, para serdes salvo; porque a oração fervorosa do justo pode muito.",
+			"Confessem mutuamente os próprios pecados e rezem uns pelos outros, para serem curados. A oração do justo, feita com insistência, tem muita força.",
 		],
 		askSteps: [
 			"Escreva sua intenção sem se identificar. Use iniciais no lugar de nomes.",
