@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import {
 	advance,
 	type CandleField,
@@ -24,11 +31,13 @@ const useMediaQuery = (query: string) => {
 };
 
 const useWidth = () => {
-	const [element, setElement] = useState<HTMLElement | null>(null);
-	const [width, setWidth] = useState(0);
+	const ref = useRef<HTMLDivElement>(null);
+	const [width, setWidth] = useState<number | null>(null);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
+		const element = ref.current;
 		if (!element) return;
+		setWidth(element.getBoundingClientRect().width);
 		const observer = new ResizeObserver(([entry]) => {
 			if (entry) setWidth(entry.contentRect.width);
 		});
@@ -36,22 +45,26 @@ const useWidth = () => {
 		return () => {
 			observer.disconnect();
 		};
-	}, [element]);
+	}, []);
 
-	return [setElement, width] as const;
+	return [ref, width] as const;
 };
 
 export function useCandles() {
 	const wide = useMediaQuery("(min-width: 768px)");
 	const still = useMediaQuery("(prefers-reduced-motion: reduce)");
 	const [box, width] = useWidth();
-	const cols = wideColumns(width);
+	const cols = width === null ? null : wideColumns(width);
 	const layout = useMemo(() => {
-		return wide ? { ...fieldLayouts.wide, cols } : fieldLayouts.narrow;
+		if (!wide) return fieldLayouts.narrow;
+		return cols === null ? null : { ...fieldLayouts.wide, cols };
 	}, [wide, cols]);
-	const [field, setField] = useState<CandleField>(() => createField(layout));
+	const [field, setField] = useState<CandleField | null>(() => {
+		return layout && createField(layout);
+	});
 
 	useEffect(() => {
+		if (!layout) return;
 		let current = createField(layout);
 		setField(current);
 		if (still) return;
@@ -68,5 +81,5 @@ export function useCandles() {
 		};
 	}, [layout, still]);
 
-	return { box, candles: candlesOf(field) };
+	return { box, candles: field ? candlesOf(field) : [] };
 }
