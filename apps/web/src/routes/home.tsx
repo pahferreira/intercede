@@ -10,6 +10,7 @@ import { Link as RouterLink } from "@tanstack/react-router";
 import { clsx } from "clsx";
 import type { PropsWithChildren, ReactNode } from "react";
 import markOnDark from "../assets/logos/intercede-mark-on-dark.svg";
+import { Candles } from "../candles";
 import { OtherLanguageLink } from "../language-toggle";
 import { ButtonLink } from "../ui/ButtonLink";
 import { linkLook } from "../ui/Link";
@@ -21,6 +22,7 @@ type BandProps = {
 	labelledBy?: string;
 	label?: string;
 	sunken?: boolean;
+	backdrop?: ReactNode;
 	className?: string;
 	children: ReactNode;
 };
@@ -33,11 +35,14 @@ function Band(props: BandProps) {
 			className={clsx(
 				"-mx-space-4 flex min-h-viewport flex-col justify-center border-t-2 border-line md:-mx-space-5",
 				props.sunken && "bg-violet-sunken",
+				props.backdrop && "relative overflow-hidden",
 			)}
 		>
+			{props.backdrop}
 			<div
 				className={clsx(
 					"mx-auto w-full max-w-page px-space-4 py-space-7 md:px-space-5 md:py-space-8",
+					props.backdrop && "relative",
 					props.className,
 				)}
 			>
@@ -154,7 +159,8 @@ export function Home() {
 			<Band
 				labelledBy="home-mission"
 				sunken
-				className="flex flex-col gap-space-4 md:gap-space-5"
+				backdrop={<Candles />}
+				className="flex flex-col gap-space-4 pt-candle-clearance md:gap-space-5"
 			>
 				<h2 id="home-mission" className="text-heading">
 					<Trans>Our mission</Trans>

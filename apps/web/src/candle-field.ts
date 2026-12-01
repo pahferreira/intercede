@@ -1,4 +1,4 @@
-export type FieldLayout = {
+type FieldLayout = {
 	cols: number;
 	rows: number;
 	skip: number;
@@ -8,7 +8,8 @@ export type FieldLayout = {
 	seed: number;
 };
 
-export type Candle = {
+type Candle = {
+	id: number;
 	x: number;
 	y: number;
 	lit: boolean;
@@ -32,7 +33,7 @@ export type CandleField = {
 	phase: Phase;
 };
 
-export type Step = { field: CandleField; delay: number };
+type Step = { field: CandleField; delay: number };
 
 export const fieldLayouts = {
 	narrow: {
@@ -138,6 +139,7 @@ export function candlesOf(field: CandleField): Candle[] {
 		const carrying = index === field.carrier;
 		const at = carrying && away ? reachingPoint(field, phase.target) : home;
 		return {
+			id: index,
 			x: at.x,
 			y: at.y,
 			lit: field.lit[index] ?? false,

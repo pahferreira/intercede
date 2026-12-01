@@ -57,8 +57,8 @@ test("the first candle is lit nearest where the layout starts it", () => {
 	const candles = candlesOf(field);
 	const lit = candles.find((candle) => candle.lit);
 
-	expect(lit).toBeDefined();
-	expect(Math.min(...candles.map(distance))).toBe(distance(lit ?? candles[0]));
+	if (!lit) throw new Error("no candle is lit");
+	expect(Math.min(...candles.map(distance))).toBe(distance(lit));
 	expect(firstDelay).toBe(900);
 });
 
@@ -81,7 +81,9 @@ test("the lit candle reaches toward the nearest unlit one, lights it, and return
 	const returning = advance(lighting.field, first);
 	const returned = candlesOf(returning.field);
 	expect(returning.delay).toBe(2100);
-	expect(returned[carrier]).toEqual({ ...before[carrier], moving: true });
+	const home = before[carrier];
+	if (!home) throw new Error("no candle carries the flame");
+	expect(returned[carrier]).toEqual({ ...home, moving: true });
 	expect(litCount(returning.field)).toBe(2);
 });
 
