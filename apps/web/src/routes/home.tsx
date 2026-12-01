@@ -38,7 +38,11 @@ function Band(props: BandProps) {
 				props.backdrop && "relative overflow-hidden",
 			)}
 		>
-			{props.backdrop}
+			{props.backdrop && (
+				<div className="absolute inset-0 mx-auto max-w-page">
+					{props.backdrop}
+				</div>
+			)}
 			<div
 				className={clsx(
 					"mx-auto w-full max-w-page px-space-4 py-space-7 md:px-space-5 md:py-space-8",
