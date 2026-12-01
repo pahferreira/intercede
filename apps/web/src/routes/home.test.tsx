@@ -181,16 +181,10 @@ const page = {
 			"Commit to pray for the ones that touch your heart.",
 		],
 		trust: [
-			["No account", "You don't need to sign up."],
-			["Anonymous", "No one knows who asked or who prayed."],
-			[
-				"Checked",
-				"Every intention is checked automatically before it is published.",
-			],
-			[
-				"Nothing kept",
-				"What you type when looking for intentions is not stored.",
-			],
+			"No account: you don't need to sign up.",
+			"Anonymous: no one knows who asked or who prayed.",
+			"Checked: every intention is checked automatically before it is published.",
+			"Nothing kept: what you type when looking for intentions is not stored.",
 		],
 		citations: [
 			"Catechism of the Catholic Church, §2635",
@@ -229,16 +223,10 @@ const page = {
 			"Comprometa-se a rezar pelas que tocarem seu coração.",
 		],
 		trust: [
-			["Sem contas", "Você não precisa se cadastrar."],
-			["Anônimo", "Ninguém sabe quem pediu nem quem rezou."],
-			[
-				"Verificado",
-				"Cada intenção é verificada automaticamente antes de ser publicada.",
-			],
-			[
-				"Nada guardado",
-				"O que você escreve ao procurar intenções não é armazenado.",
-			],
+			"Sem contas: você não precisa se cadastrar.",
+			"Anônimo: ninguém sabe quem pediu nem quem rezou.",
+			"Verificado: cada intenção é verificada automaticamente antes de ser publicada.",
+			"Nada guardado: o que você escreve ao procurar intenções não é armazenado.",
 		],
 		citations: ["Catecismo da Igreja Católica, §2635", "1Tm 2,1-2", "Tg 5,16"],
 		otherLanguage: "Read in English",
@@ -291,10 +279,14 @@ test.each(locales)(
 		).toEqual(
 			page[locale].praySteps.map((step, index) => `${index + 1}${step}`),
 		);
-		for (const [label, body] of page[locale].trust) {
-			expect(screen.getByText(label)).toBeDefined();
-			expect(screen.getByText(body)).toBeDefined();
-		}
+		const trust = screen.getByRole("region", {
+			name: page[locale].sections[4],
+		});
+		expect(
+			within(trust)
+				.getAllByRole("listitem")
+				.map((item) => item.textContent),
+		).toEqual([...page[locale].trust]);
 		for (const citation of page[locale].citations) {
 			expect(screen.getByText(citation)).toBeDefined();
 		}

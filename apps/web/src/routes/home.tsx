@@ -55,9 +55,16 @@ function Lead(props: PropsWithChildren) {
 	return <strong className="text-ivory">{props.children}</strong>;
 }
 
+function TrustLabel(props: PropsWithChildren) {
+	return (
+		<strong className="mb-space-1 block text-label text-ivory md:mb-space-3">
+			{props.children}
+		</strong>
+	);
+}
+
 type TrustItemProps = {
 	icon: Icon;
-	label: ReactNode;
 	children: ReactNode;
 };
 
@@ -67,10 +74,7 @@ function TrustItem(props: TrustItemProps) {
 			<span className="flex size-control-md shrink-0 items-center justify-center rounded-md bg-violet-raised md:border-2 md:border-line">
 				<props.icon aria-hidden className="size-icon" />
 			</span>
-			<span className="flex flex-col gap-space-1 md:gap-space-3">
-				<span className="text-label">{props.label}</span>
-				<span className="text-ivory-muted">{props.children}</span>
-			</span>
+			<span className="text-ivory-muted">{props.children}</span>
 		</li>
 	);
 }
@@ -120,10 +124,10 @@ export function Home() {
 						<Trans>
 							Saint Francis of Assisi saw a brother in every person and in all
 							of creation. Praying for someone you have never met is living that
-							brotherhood as a <strong>pure gift</strong>: you don't know who
-							you are praying for, and no one owes you anything in return.
-							Prayer is a gift, not an exchange of favors. Through it we reach
-							heaven, and bring it down to earth.
+							brotherhood as a <em>pure gift</em>: you don't know who you are
+							praying for, and no one owes you anything in return. Prayer is a
+							gift, not an exchange of favors. Through it we reach heaven, and
+							bring it down to earth.
 						</Trans>
 					</p>
 					<p>
@@ -280,20 +284,27 @@ export function Home() {
 					</p>
 				</div>
 				<ul className="mt-space-2 flex flex-col md:mt-0 md:grid md:flex-2 md:grid-cols-2 md:gap-space-4">
-					<TrustItem icon={IconUserOff} label={<Trans>No account</Trans>}>
-						<Trans>You don't need to sign up.</Trans>
-					</TrustItem>
-					<TrustItem icon={IconEyeOff} label={<Trans>Anonymous</Trans>}>
-						<Trans>No one knows who asked or who prayed.</Trans>
-					</TrustItem>
-					<TrustItem icon={IconShieldCheck} label={<Trans>Checked</Trans>}>
+					<TrustItem icon={IconUserOff}>
 						<Trans>
-							Every intention is checked automatically before it is published.
+							<TrustLabel>No account:</TrustLabel> you don't need to sign up.
 						</Trans>
 					</TrustItem>
-					<TrustItem icon={IconDatabaseOff} label={<Trans>Nothing kept</Trans>}>
+					<TrustItem icon={IconEyeOff}>
 						<Trans>
-							What you type when looking for intentions is not stored.
+							<TrustLabel>Anonymous:</TrustLabel> no one knows who asked or who
+							prayed.
+						</Trans>
+					</TrustItem>
+					<TrustItem icon={IconShieldCheck}>
+						<Trans>
+							<TrustLabel>Checked:</TrustLabel> every intention is checked
+							automatically before it is published.
+						</Trans>
+					</TrustItem>
+					<TrustItem icon={IconDatabaseOff}>
+						<Trans>
+							<TrustLabel>Nothing kept:</TrustLabel> what you type when looking
+							for intentions is not stored.
 						</Trans>
 					</TrustItem>
 				</ul>
