@@ -4,8 +4,10 @@ import {
 	buildBaseline,
 	type ComparisonInput,
 	compareWithBaseline,
+	type EntryResult,
 	fingerprintEvalSet,
 	GateStatus,
+	parseBaseline,
 } from "./compare";
 import type { CatalogIntention, EvalEntry } from "./evaluate";
 
@@ -53,7 +55,7 @@ const local = (head: Baseline): ComparisonInput => {
 const withEntry = (
 	from: Baseline,
 	key: string,
-	score: { recall: number; ranked: string[] },
+	score: EntryResult,
 	recall: Baseline["recall"],
 ): Baseline => {
 	return { ...from, entries: { ...from.entries, [key]: score }, recall };
@@ -84,6 +86,39 @@ describe("buildBaseline", () => {
 				"pt: saúde": { recall: 1, ranked: ["pt-saude"] },
 			},
 		});
+	});
+
+	test("rejects two Entries with the same Language and text", () => {
+		const entry = { text: "a new job", language: "en" as const, recall: 1 };
+		expect(() =>
+			buildBaseline(
+				{
+					entries: [
+						{ ...entry, ranked: ["en-job"] },
+						{ ...entry, ranked: [] },
+					],
+					recall: { en: 1, pt: 1, overall: 1 },
+				},
+				fingerprint,
+			),
+		).toThrow("Duplicate eval Entry: en: a new job");
+	});
+});
+
+describe("parseBaseline", () => {
+	test("reads a baseline written as JSON", () => {
+		expect(parseBaseline(JSON.stringify(baseline))).toEqual(baseline);
+	});
+
+	test("rejects a baseline left with merge conflict markers", () => {
+		expect(() => parseBaseline("<<<<<<< HEAD\n{}")).toThrow();
+	});
+
+	test("rejects a baseline missing a scope's recall", () => {
+		const { overall: _, ...recall } = baseline.recall;
+		expect(() =>
+			parseBaseline(JSON.stringify({ ...baseline, recall })),
+		).toThrow();
 	});
 });
 

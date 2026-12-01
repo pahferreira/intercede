@@ -1,18 +1,35 @@
 import { createHash } from "node:crypto";
-import { type Language, languages } from "../../src/intentions";
+import { z } from "zod";
+import { languages } from "../../src/intentions";
 import type { EvalSet, RelevanceReport } from "./evaluate";
 
-type Scope = Language | "overall";
+const scopes = [...languages, "overall"] as const;
 
-const scopes: Scope[] = [...languages, "overall"];
+type Scope = (typeof scopes)[number];
 
-type EntryResult = { recall: number; ranked: string[] };
+const entryResultSchema = z.object({
+	recall: z.number(),
+	ranked: z.array(z.string()),
+});
 
-export type Baseline = {
-	fingerprint: string;
-	recall: Record<Scope, number>;
-	entries: Record<string, EntryResult>;
+const baselineSchema = z.object({
+	fingerprint: z.string(),
+	recall: z.record(z.enum(scopes), z.number()),
+	entries: z.record(z.string(), entryResultSchema),
+});
+
+export type EntryResult = z.infer<typeof entryResultSchema>;
+
+export type Baseline = z.infer<typeof baselineSchema>;
+
+export const parseBaseline = (json: string): Baseline => {
+	return baselineSchema.parse(JSON.parse(json));
 };
+
+export const Freshness = {
+	Fresh: "fresh",
+	Stale: "stale",
+} as const;
 
 export const GateStatus = {
 	Passed: "passed",
@@ -30,7 +47,7 @@ type Gate =
 	| { status: typeof GateStatus.NoBase };
 
 type Verdict = {
-	freshness: "fresh" | "stale";
+	freshness: (typeof Freshness)[keyof typeof Freshness];
 	gate: Gate;
 	mixedChange: boolean;
 	failed: boolean;
@@ -58,19 +75,26 @@ export const fingerprintEvalSet = ({ catalog, entries }: EvalSet) => {
 	return createHash("sha256").update(canonical).digest("hex");
 };
 
+type EntryScore = RelevanceReport["entries"][number];
+
+const entryKey = ({ language, text }: EntryScore) => `${language}: ${text}`;
+
 export const buildBaseline = (
 	report: RelevanceReport,
 	fingerprint: string,
 ): Baseline => {
+	const keys = report.entries.map(entryKey);
+	const duplicate = keys.find((key, index) => keys.indexOf(key) !== index);
+	if (duplicate) throw new Error(`Duplicate eval Entry: ${duplicate}`);
 	return {
 		fingerprint,
 		recall: Object.fromEntries(
 			scopes.map((scope) => [scope, report.recall[scope]]),
 		) as Record<Scope, number>,
 		entries: Object.fromEntries(
-			report.entries.map(({ text, language, recall, ranked }) => [
-				`${language}: ${text}`,
-				{ recall, ranked },
+			report.entries.map((entry) => [
+				entryKey(entry),
+				{ recall: entry.recall, ranked: entry.ranked },
 			]),
 		),
 	};
@@ -105,7 +129,7 @@ const delta = (from: number, to: number) => {
 	return to > from ? `+${points}` : `−${points.slice(1)}`;
 };
 
-const recallTable = (head: Baseline, base: Baseline | null) => {
+export const recallTable = (head: Baseline, base: Baseline | null) => {
 	const rows = scopes.map((scope) => {
 		const now = head.recall[scope];
 		const cell = base
@@ -180,21 +204,25 @@ const gateLine = (gate: Gate) => {
 
 export const compareWithBaseline = (input: ComparisonInput) => {
 	const { head, committed, base, mixedChange, acceptRegression } = input;
-	const freshness: Verdict["freshness"] =
-		committed && sameBaseline(head, committed) ? "fresh" : "stale";
+	const freshness =
+		committed && sameBaseline(head, committed)
+			? Freshness.Fresh
+			: Freshness.Stale;
 	const gate = judgeGate(head, base, acceptRegression);
 	const verdict: Verdict = {
 		freshness,
 		gate,
 		mixedChange,
 		failed:
-			freshness === "stale" || gate.status === GateStatus.Failed || mixedChange,
+			freshness === Freshness.Stale ||
+			gate.status === GateStatus.Failed ||
+			mixedChange,
 	};
 
 	const comparable =
 		gate.status !== GateStatus.EvalSetChanged && base ? base : null;
 	const freshnessLine =
-		freshness === "fresh"
+		freshness === Freshness.Fresh
 			? "Baseline: fresh"
 			: `Baseline: stale, run ${updateCommand}`;
 	const sections = [

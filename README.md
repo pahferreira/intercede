@@ -49,7 +49,7 @@ The last accepted result is committed as `apps/api/evals/search-relevance/baseli
 bun run eval:search -- --update
 ```
 
-Rewrites the baseline instead of comparing. A PR that changes search commits the new baseline, so its diff shows the effect on every Entry.
+Rewrites the baseline instead of comparing, and prints the recall per scope it wrote. A PR that changes search commits the new baseline, so its diff shows the effect on every Entry.
 
 ## Infrastructure
 
