@@ -85,7 +85,7 @@ export function Home() {
 
 	return (
 		<>
-			<section className="-mx-space-4 flex min-h-viewport flex-col justify-center md:-mx-space-5">
+			<section className="-mx-space-4 flex min-h-below-header flex-col justify-center md:-mx-space-5">
 				<div className="mx-auto flex w-full max-w-page flex-col items-start gap-space-4 px-space-4 pt-space-4 pb-space-7 md:gap-space-5 md:px-space-5 md:pt-space-8 md:pb-space-8">
 					<img src={markOnDark} alt="" className="mb-space-2 h-space-8" />
 					<h1 className="text-display md:text-display-xl">Intercede</h1>
