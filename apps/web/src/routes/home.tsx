@@ -370,8 +370,9 @@ export function Home() {
 				<div className="flex flex-col gap-space-5 md:flex-1 md:items-start md:justify-between">
 					<Quote citation={<Trans>James 5:16</Trans>}>
 						<Trans>
-							<Emphasis>Pray for one another</Emphasis>… The fervent prayer of a
-							righteous person is very powerful.
+							Therefore, confess your sins to one another and{" "}
+							<Emphasis>pray for one another</Emphasis>, that you may be healed.
+							The fervent prayer of a righteous person is very powerful.
 						</Trans>
 					</Quote>
 					<ButtonLink
