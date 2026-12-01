@@ -22,7 +22,7 @@ export type EvalEntry = {
 	relevant: string[];
 };
 
-type EvalSet = { catalog: CatalogIntention[]; entries: EvalEntry[] };
+export type EvalSet = { catalog: CatalogIntention[]; entries: EvalEntry[] };
 
 type EntryScore = {
 	text: string;
@@ -31,7 +31,7 @@ type EntryScore = {
 	ranked: string[];
 };
 
-type RelevanceReport = {
+export type RelevanceReport = {
 	entries: EntryScore[];
 	recall: Record<Language | "overall", number>;
 };
