@@ -13,7 +13,7 @@ export function FollowUp() {
 			{intention && (
 				<>
 					<h1 className="font-display text-heading">
-						<Trans>Your prayer request</Trans>
+						<Trans>Your intention</Trans>
 					</h1>
 					<IntentionCard
 						text={intention.text}
@@ -30,7 +30,7 @@ export function FollowUp() {
 			)}
 			{failed && (
 				<StatusMessage tone="danger" onRetry={retry}>
-					{t`Couldn't load this prayer request.`}
+					{t`Couldn't load this intention.`}
 				</StatusMessage>
 			)}
 			<nav>
