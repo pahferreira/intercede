@@ -9,7 +9,7 @@ const preferMotion = (preference: "reduce" | "no-preference") => {
 
 const candleLayer = async () => {
 	const mission = await screen.findByRole("region", { name: "Our mission" });
-	const layer = mission.querySelector(":scope > [aria-hidden='true']");
+	const layer = mission.querySelector(":scope > div > [aria-hidden='true']");
 	if (!layer) throw new Error("the mission band has no hidden candle layer");
 	return layer;
 };
