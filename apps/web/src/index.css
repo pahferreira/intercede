@@ -145,6 +145,7 @@
 	--container-column-form: var(--column-form);
 	--container-column-chat: var(--column-chat);
 	--container-reply: 640px;
+	--container-page: 1120px;
 
 	--radius-sm: var(--radius-sm);
 	--radius-md: var(--radius-md);
