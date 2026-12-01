@@ -7,7 +7,7 @@ export function Candles() {
 	return (
 		<div
 			aria-hidden="true"
-			className="pointer-events-none absolute inset-x-0 top-0 h-candle-strip md:bottom-0 md:h-auto"
+			className="pointer-events-none absolute inset-x-0 top-0 h-candle-strip md:bottom-0 md:left-candle-inset md:h-auto"
 		>
 			{candles.map((candle) => (
 				<span

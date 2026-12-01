@@ -2,7 +2,6 @@ type FieldLayout = {
 	cols: number;
 	rows: number;
 	skip: number;
-	avoid: readonly [number, number, number, number] | null;
 	aspect: number;
 	start: readonly [number, number];
 	seed: number;
@@ -40,18 +39,16 @@ export const fieldLayouts = {
 		cols: 9,
 		rows: 4,
 		skip: 0.12,
-		avoid: null,
 		aspect: 1.6,
 		start: [20, 50],
 		seed: 23,
 	},
 	wide: {
-		cols: 16,
+		cols: 6,
 		rows: 7,
 		skip: 0.18,
-		avoid: [7, 55, 10, 92],
-		aspect: 2,
-		start: [80, 50],
+		aspect: 0.75,
+		start: [60, 50],
 		seed: 23,
 	},
 } as const satisfies Record<string, FieldLayout>;
@@ -73,12 +70,6 @@ const seeded = (seed: number) => {
 	};
 };
 
-const inside = (avoid: FieldLayout["avoid"], x: number, y: number) => {
-	if (!avoid) return false;
-	const [left, right, top, bottom] = avoid;
-	return x > left && x < right && y > top && y < bottom;
-};
-
 const layOut = (layout: FieldLayout) => {
 	const random = seeded(layout.seed);
 	const homes: Point[] = [];
@@ -86,7 +77,6 @@ const layOut = (layout: FieldLayout) => {
 		for (let col = 0; col < layout.cols; col++) {
 			const x = ((col + 0.2 + random() * 0.6) / layout.cols) * 100;
 			const y = ((row + 0.2 + random() * 0.6) / layout.rows) * 100;
-			if (inside(layout.avoid, x, y)) continue;
 			if (random() < layout.skip) continue;
 			homes.push({ x, y });
 		}

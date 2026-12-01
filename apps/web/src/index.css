@@ -69,7 +69,14 @@
 	--candle-lit: 9px;
 	--candle-strip: 240px;
 	--candle-clearance: calc(var(--candle-strip) + var(--space-4));
+	--candle-inset: calc(
+		max(0px, (100% - var(--page)) / 2) +
+		var(--space-5) *
+		2 +
+		var(--column-form)
+	);
 	--column-form: 560px;
+	--page: 1120px;
 	--column-chat: 720px;
 
 	--shadow-sm: 0 1px 2px rgba(14, 8, 26, 0.32), 0 2px 6px rgba(14, 8, 26, 0.24);
@@ -154,11 +161,12 @@
 	--spacing-candle-lit: var(--candle-lit);
 	--spacing-candle-strip: var(--candle-strip);
 	--spacing-candle-clearance: var(--candle-clearance);
+	--spacing-candle-inset: var(--candle-inset);
 
 	--container-column-form: var(--column-form);
 	--container-column-chat: var(--column-chat);
 	--container-reply: 640px;
-	--container-page: 1120px;
+	--container-page: var(--page);
 
 	--radius-sm: var(--radius-sm);
 	--radius-md: var(--radius-md);

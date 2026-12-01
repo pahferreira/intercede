@@ -37,17 +37,6 @@ test("the field is laid out the same way every time", () => {
 	);
 });
 
-test("the wide field keeps its candles clear of the text column", () => {
-	const candles = candlesOf(createField(fieldLayouts.wide));
-
-	expect(
-		candles.filter(
-			(candle) =>
-				candle.x > 7 && candle.x < 55 && candle.y > 10 && candle.y < 92,
-		),
-	).toEqual([]);
-});
-
 test("the first candle is lit nearest where the layout starts it", () => {
 	const field = createField(fieldLayouts.narrow);
 	const [x, y] = fieldLayouts.narrow.start;
