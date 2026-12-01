@@ -80,7 +80,7 @@ function TrustItem(props: TrustItemProps) {
 }
 
 export function Home() {
-	useHomeRoute();
+	const { doorClicked } = useHomeRoute();
 	const { t } = useLingui();
 
 	return (
@@ -101,10 +101,20 @@ export function Home() {
 						</Trans>
 					</p>
 					<div className="flex w-full flex-col gap-space-3 md:w-auto md:flex-row">
-						<ButtonLink to="/request-intention" variant="secondary" size="lg">
+						<ButtonLink
+							to="/request-intention"
+							variant="secondary"
+							size="lg"
+							onClick={doorClicked({ door: "request", position: "hero" })}
+						>
 							<Trans>Share your intention</Trans>
 						</ButtonLink>
-						<ButtonLink to="/pray" variant="secondary" size="lg">
+						<ButtonLink
+							to="/pray"
+							variant="secondary"
+							size="lg"
+							onClick={doorClicked({ door: "pray", position: "hero" })}
+						>
 							<Trans>Pray for an intention</Trans>
 						</ButtonLink>
 					</div>
@@ -223,7 +233,12 @@ export function Home() {
 					/>
 				</div>
 				<div className="flex flex-col md:items-start md:self-start">
-					<ButtonLink to="/request-intention" variant="primary" size="lg">
+					<ButtonLink
+						to="/request-intention"
+						variant="primary"
+						size="lg"
+						onClick={doorClicked({ door: "request", position: "section" })}
+					>
 						<Trans>Share your intention</Trans>
 					</ButtonLink>
 				</div>
@@ -261,7 +276,12 @@ export function Home() {
 					/>
 				</div>
 				<div className="flex flex-col md:items-start md:self-start">
-					<ButtonLink to="/pray" variant="primary" size="lg">
+					<ButtonLink
+						to="/pray"
+						variant="primary"
+						size="lg"
+						onClick={doorClicked({ door: "pray", position: "section" })}
+					>
 						<Trans>Pray for an intention</Trans>
 					</ButtonLink>
 				</div>
@@ -323,7 +343,12 @@ export function Home() {
 							tranquil life in all devotion and dignity.
 						</Trans>
 					</Quote>
-					<ButtonLink to="/request-intention" variant="secondary" size="lg">
+					<ButtonLink
+						to="/request-intention"
+						variant="secondary"
+						size="lg"
+						onClick={doorClicked({ door: "request", position: "closing" })}
+					>
 						<Trans>Share your intention</Trans>
 					</ButtonLink>
 				</div>
@@ -334,7 +359,12 @@ export function Home() {
 							righteous person is very powerful.
 						</Trans>
 					</Quote>
-					<ButtonLink to="/pray" variant="secondary" size="lg">
+					<ButtonLink
+						to="/pray"
+						variant="secondary"
+						size="lg"
+						onClick={doorClicked({ door: "pray", position: "closing" })}
+					>
 						<Trans>Pray for an intention</Trans>
 					</ButtonLink>
 				</div>

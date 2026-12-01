@@ -179,3 +179,27 @@ test("events reach a client whose capture depends on its own instance", () => {
 
 	expect(client.captured).toEqual(["entry_sent"]);
 });
+
+test("a home door click carries only its door and position", () => {
+	const posthog = fakePostHog();
+	initAnalytics("phc_test", posthog.client);
+
+	const leaky = {
+		door: "pray",
+		position: "closing",
+		href: "/pray",
+	} as const;
+	track("home_door_clicked", leaky);
+	track("home_door_clicked", {
+		door: "submit" as "request",
+		position: "footer" as "hero",
+	});
+
+	expect(posthog.captured).toEqual([
+		{
+			event: "home_door_clicked",
+			properties: { door: "pray", position: "closing" },
+		},
+		{ event: "home_door_clicked", properties: {} },
+	]);
+});
