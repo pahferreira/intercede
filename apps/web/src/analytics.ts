@@ -8,8 +8,8 @@ const rejectionReasons = [
 ] as const;
 
 const events = {
+	home_viewed: {},
 	submit_viewed: {},
-	submit_skipped: {},
 	prayer_request_submitted: {},
 	prayer_request_rejected: { reason: rejectionReasons },
 	entry_sent: {},

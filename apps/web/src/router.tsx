@@ -11,9 +11,9 @@ import { rememberedCommitments } from "./commitments";
 import { Layout } from "./layout";
 import { Committed } from "./routes/committed";
 import { FollowUp } from "./routes/follow-up";
+import { Home } from "./routes/home";
 import { Pray } from "./routes/pray";
 import { Submit } from "./routes/submit";
-import { submittedOrSkippedRecently } from "./submit-gate";
 
 export type RouterContext = {
 	client: ApiClient;
@@ -23,16 +23,15 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
 	component: Layout,
 });
 
-const submitRoute = createRoute({
+const homeRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/",
-	validateSearch: (search): { ask?: true } =>
-		search.ask === true || search.ask === "true" ? { ask: true } : {},
-	beforeLoad: ({ search }) => {
-		if (!search.ask && submittedOrSkippedRecently()) {
-			throw redirect({ to: "/pray" });
-		}
-	},
+	component: Home,
+});
+
+const submitRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/request-intention",
 	component: Submit,
 });
 
@@ -75,6 +74,7 @@ const devRoutes = import.meta.env.DEV
 	: [];
 
 const routeTree = rootRoute.addChildren([
+	homeRoute,
 	submitRoute,
 	prayRoute,
 	committedRoute,

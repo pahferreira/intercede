@@ -6,27 +6,28 @@ The brief for the visual design sessions. It fixes flows, states, rules and copy
 
 ## Routes
 
-| Route              | Screen                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------- |
-| `/`                | Submit screen, or redirect to `/pray` if this browser submitted or skipped in the last 24 h |
-| `/pray`            | Entry screen, which becomes the fullscreen chat after the first Entry                       |
-| `/pray/committed`  | Commitment confirmation                                                                     |
-| `/intention/:code` | Follow-up page for a Requester                                                              |
+| Route                | Screen                                                                |
+| -------------------- | --------------------------------------------------------------------- |
+| `/`                  | Home page, always, whatever this browser did before                   |
+| `/request-intention` | Submit screen                                                         |
+| `/pray`              | Entry screen, which becomes the fullscreen chat after the first Entry |
+| `/pray/committed`    | Commitment confirmation                                               |
+| `/intention/:code`   | Follow-up page for a Requester                                        |
 
-No locale prefix. "Ask for prayer" always opens the submit screen, even within the 24 h window.
+No locale prefix. The Intercede logo opens `/` on every screen. "Ask for prayer" always opens `/request-intention`.
 
-## 1. Submit screen (`/`) — [wireframe](wireframes/01-submit.png)
+## 1. Submit screen (`/request-intention`) — [wireframe](wireframes/01-submit.png)
 
 Design: `Main`, `Submit-Rejected` · `Desktop-Submit`, `Desktop-Submit-Rejected`. The app shell (header, EN/PT segmented language toggle) follows `Main` and `Desktop-Submit` on every screen.
 
-Hero ("Welcome to Intercede", tagline), heading "Submit your prayer request", textarea (10–1000 characters), **Skip** and **Submit**. The language toggle is visible.
+Hero ("Welcome to Intercede", tagline), heading "Submit your prayer request", textarea (10–1000 characters), **Pray for Others** and **Submit**. The language toggle is visible.
 
 - **Submitting:** Turnstile runs invisibly; the button shows a spinner and the textarea is locked while moderation runs (~1–3 s).
-- **Rejected:** the text stays in the textarea; the Moderation Verdict's reasons appear inline as actionable hints ("Use initials instead of full names"). The Requester edits and resubmits, or skips.
+- **Rejected:** the text stays in the textarea; the Moderation Verdict's reasons appear inline as actionable hints ("Use initials instead of full names"). The Requester edits and resubmits, or leaves for `/pray`.
 - **Published:** go to `/pray` with the success confirmation (see 2).
-- **Skip:** go to `/pray`; remember the skip for 24 h.
+- **Pray for Others:** a plain link to `/pray`; nothing is remembered or counted.
 - **Moderation unavailable (503):** "We couldn't check your prayer request right now. Please try again in a moment." Text kept.
-- **Submission limit reached (3/day):** inline message; Skip still available.
+- **Submission limit reached (3/day):** inline message; Pray for Others still available.
 - **Turnstile failed:** inline "Couldn't verify, try again". Text kept.
 
 ## 2. Entry screen (`/pray`) — [wireframe](wireframes/02-entry.png)
@@ -64,7 +65,7 @@ Up to 5 Suggestion cards appear in the thread under the note.
 
 Design: `Committed` · `Desktop-Committed`.
 
-"You committed to pray for these intentions:", the committed Intentions as full-text cards, and "Have a good prayer". Two quiet actions: **New search**, and **Ask for prayer** (only if this Visitor skipped submitting today). The committed cards are kept in `sessionStorage` so a refresh does not lose them.
+"You committed to pray for these intentions:", the committed Intentions as full-text cards, and "Have a good prayer". Two quiet actions: **New search**, and **Ask for prayer** (hidden if this Visitor submitted an Intention in the last 24 h). The committed cards are kept in `sessionStorage` so a refresh does not lose them.
 
 ## 6. Follow-up page (`/intention/:code`)
 
@@ -84,7 +85,7 @@ The Intention text, its publication date, and "**N people committed to pray for 
 
 - The chat transcript lives in memory only: refresh or a new tab starts over at the Entry screen. Nothing the Intercessor writes is kept in browser storage.
 - The browser back button inside the chat goes to the Entry screen, not to a previous turn.
-- `localStorage`: UI language, submitted/skipped timestamp, Intention Codes. `sessionStorage`: committed cards only.
+- `localStorage`: UI language, submitted timestamp, Intention Codes. `sessionStorage`: committed cards only.
 
 ### Errors and limits
 
@@ -105,7 +106,7 @@ Installable (manifest, icons) with no custom install prompt; only the browser's 
 
 No user text ever leaves in an event, through any channel:
 
-- **Funnel events** go through `track` and carry only counts and enums: `submit_viewed`, `submit_skipped`, `prayer_request_submitted`, `prayer_request_rejected{reason}`, `entry_sent`, `clarifying_question_shown`, `refinement_sent{n}`, `suggestions_shown{count, fallback}`, `commit_clicked{count}`, `followup_link_copied`, `followup_viewed`.
+- **Funnel events** go through `track` and carry only counts and enums: `home_viewed`, `submit_viewed`, `prayer_request_submitted`, `prayer_request_rejected{reason}`, `entry_sent`, `clarifying_question_shown`, `refinement_sent{n}`, `suggestions_shown{count, fallback}`, `commit_clicked{count}`, `followup_link_copied`, `followup_viewed`.
 - **Page views and page leaves** are captured, including client-side route changes, so visitors, sessions, bounce rate and referrers are counted.
 - **Exceptions** are captured on the web and the API with their type and stack, never their message.
 - **URLs** in any event have the Intention Code replaced: `/intention/<code>` becomes `/intention/:code`.

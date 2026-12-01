@@ -19,6 +19,27 @@ const sizes = {
 	lg: "h-control-lg px-space-6",
 } as const;
 
+type ButtonLookOptions = {
+	variant: keyof typeof variants;
+	size?: keyof typeof sizes;
+	block?: boolean;
+	interactive: boolean;
+};
+
+export function buttonLook(options: ButtonLookOptions) {
+	const { size = "md" } = options;
+	return clsx(
+		"inline-grid items-center justify-items-center rounded-md border-2 text-label whitespace-nowrap select-none transition",
+		variants[options.variant].base,
+		sizes[size],
+		options.block && "w-full",
+		options.interactive && [
+			"cursor-pointer motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0",
+			variants[options.variant].interactive,
+		],
+	);
+}
+
 const stacked = "col-start-1 row-start-1 flex items-center gap-space-2";
 
 type ButtonProps = {
@@ -36,7 +57,7 @@ type ButtonProps = {
 );
 
 export function Button(props: ButtonProps) {
-	const { size = "md", type = "button" } = props;
+	const { type = "button" } = props;
 	const interactive = !props.disabled && !props.loading;
 
 	return (
@@ -53,14 +74,12 @@ export function Button(props: ButtonProps) {
 				props.onClick?.(event);
 			}}
 			className={clsx(
-				"inline-grid items-center justify-items-center rounded-md border-2 text-label whitespace-nowrap select-none transition",
-				variants[props.variant].base,
-				sizes[size],
-				props.block && "w-full",
-				interactive && [
-					"cursor-pointer motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0",
-					variants[props.variant].interactive,
-				],
+				buttonLook({
+					variant: props.variant,
+					size: props.size,
+					block: props.block,
+					interactive,
+				}),
 				props.disabled && "cursor-not-allowed opacity-40 shadow-none",
 				props.loading && !props.disabled && "cursor-progress",
 			)}

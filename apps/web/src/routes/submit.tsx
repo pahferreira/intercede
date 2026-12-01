@@ -7,6 +7,7 @@ import {
 } from "../hooks/useSubmissionIntention";
 import { useTurnstile } from "../hooks/useTurnstile";
 import { Button } from "../ui/Button";
+import { ButtonLink } from "../ui/ButtonLink";
 import { Hero } from "../ui/Hero";
 import { Textarea } from "../ui/Textarea";
 import { useSubmitRoute } from "./useSubmitRoute";
@@ -17,7 +18,7 @@ const maxLength = 1000;
 export function Submit() {
 	const { t } = useLingui();
 	const [text, setText] = useState("");
-	const { onPublished, skip } = useSubmitRoute();
+	const { onPublished } = useSubmitRoute();
 	const turnstile = useTurnstile();
 	const submission = useSubmissionIntention({
 		onPublished,
@@ -94,9 +95,9 @@ export function Submit() {
 				)}
 				<div ref={turnstile.container} />
 				<div className="flex justify-end gap-space-3">
-					<Button variant="secondary" onClick={skip}>
+					<ButtonLink to="/pray" variant="secondary">
 						<Trans>Pray for Others</Trans>
-					</Button>
+					</ButtonLink>
 					<Button
 						variant="primary"
 						type="submit"
