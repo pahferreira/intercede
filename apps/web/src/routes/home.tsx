@@ -12,6 +12,7 @@ import type { PropsWithChildren, ReactNode } from "react";
 import markOnDark from "../assets/logos/intercede-mark-on-dark.svg";
 import { OtherLanguageLink } from "../language-toggle";
 import { ButtonLink } from "../ui/ButtonLink";
+import { CandleHalo } from "../ui/CandleHalo";
 import { Candles } from "../ui/candles/Candles";
 import { linkLook } from "../ui/Link";
 import { Quote } from "../ui/Quote";
@@ -23,6 +24,7 @@ type BandProps = {
 	label?: string;
 	sunken?: boolean;
 	backdrop?: ReactNode;
+	ornament?: ReactNode;
 	className?: string;
 	children: ReactNode;
 };
@@ -35,7 +37,7 @@ function Band(props: BandProps) {
 			className={clsx(
 				"-mx-space-4 flex min-h-viewport flex-col justify-center border-t-2 border-line md:-mx-space-5",
 				props.sunken && "bg-violet-sunken",
-				props.backdrop && "relative overflow-hidden",
+				(props.backdrop || props.ornament) && "relative overflow-hidden",
 			)}
 		>
 			{props.backdrop && (
@@ -47,9 +49,11 @@ function Band(props: BandProps) {
 				className={clsx(
 					"mx-auto w-full max-w-page px-space-4 py-space-7 md:px-space-5 md:py-space-8",
 					props.backdrop && "relative",
+					props.ornament && "relative isolate",
 					props.className,
 				)}
 			>
+				{props.ornament}
 				{props.children}
 			</div>
 		</section>
@@ -133,7 +137,8 @@ export function Home() {
 			<Band
 				labelledBy="home-motivation"
 				sunken
-				className="flex flex-col gap-space-4 md:gap-space-5"
+				ornament={<CandleHalo />}
+				className="flex flex-col gap-space-4 pt-halo-clearance md:gap-space-5"
 			>
 				<h2 id="home-motivation" className="text-heading">
 					<Trans>Our motivation</Trans>
