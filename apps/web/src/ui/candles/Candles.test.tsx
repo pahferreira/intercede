@@ -1,6 +1,6 @@
 import { afterEach, expect, jest, test } from "bun:test";
 import { act, screen } from "@testing-library/react";
-import { renderAt } from "../../test/render";
+import { renderAt } from "../../../test/render";
 
 const preferMotion = (preference: "reduce" | "no-preference") => {
 	Reflect.get(window, "happyDOM").settings.device.prefersReducedMotion =

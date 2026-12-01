@@ -6,7 +6,7 @@ import {
 	createField,
 	fieldLayouts,
 	firstDelay,
-} from "./candle-field";
+} from "./CandleField";
 
 const useMediaQuery = (query: string) => {
 	return useSyncExternalStore(
