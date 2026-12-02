@@ -164,6 +164,16 @@ run "eval_role_is_assumable_from_pull_requests_only" {
   command = apply
 
   assert {
+    condition     = length(jsondecode(aws_iam_role.eval.assume_role_policy).Statement) == 1
+    error_message = "The eval role must have a single trust statement."
+  }
+
+  assert {
+    condition     = keys(jsondecode(aws_iam_role.eval.assume_role_policy).Statement[0].Condition) == ["StringEquals"]
+    error_message = "The eval role's trust must use only exact StringEquals conditions."
+  }
+
+  assert {
     condition     = jsondecode(aws_iam_role.eval.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:pahferreira@28626385/intercede@1457058709:pull_request"
     error_message = "The eval role must trust only pull requests of pahferreira/intercede."
   }

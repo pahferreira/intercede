@@ -16,6 +16,7 @@ The repository uses GitHub's immutable OIDC subject, so tokens name the owner an
 - Name every IAM role and policy `intercede-*`, and set `permissions_boundary` on each role to `workload_permissions_boundary_arn`. Otherwise `apply` is denied.
 - Don't set `environment:` on jobs that assume these roles: it changes the OIDC subject to `repo:pahferreira@28626385/intercede@1457058709:environment:<name>`, which neither role trusts.
 - Never use the `pull_request_target` trigger: it runs with the `main` subject and could assume the apply role.
+- Never give a `pull_request_target` job `id-token: write`: it runs for pull requests, including from forks, and its token can carry the `pull_request` subject the plan and eval roles trust.
 - The plan role is read-only, but that includes Lambda configuration, so PR workflows can read the function's environment (ADR-0010 secrets). Only trusted collaborators should be able to push branches.
 
 ## Apply once, locally
@@ -29,7 +30,7 @@ terraform apply
 terraform output
 ```
 
-Record `state_bucket_name`, `plan_role_arn`, `apply_role_arn` and `workload_permissions_boundary_arn` for CI and the prod stack.
+Record `state_bucket_name`, `plan_role_arn`, `apply_role_arn`, `workload_permissions_boundary_arn` and `eval_role_arn` for CI and the prod stack.
 
 Workflows read the eval role's ARN from the `AWS_EVAL_ROLE_ARN` repository variable. It is a variable, not a secret, since an ARN grants nothing on its own. Set it after each apply that creates or renames the role:
 
@@ -38,6 +39,8 @@ gh variable set AWS_EVAL_ROLE_ARN -R pahferreira/intercede --body "$(terraform o
 ```
 
 Or set it under Settings → Secrets and variables → Actions → Variables.
+
+The eval workflow (#133) must configure AWS credentials with `aws-region: us-east-1`, since the role only allows the Titan model ARN in `us-east-1`.
 
 This stack keeps its state locally in `terraform.tfstate`, which is gitignored. Keep it somewhere safe; if it is lost, `terraform import` the resources before changing them. The bucket has `prevent_destroy`.
 
