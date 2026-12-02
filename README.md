@@ -51,7 +51,7 @@ bun run eval:search -- --update
 
 Rewrites the baseline instead of comparing, and prints the recall per scope it wrote. A PR that changes search commits the new baseline, so its diff shows the effect on every Entry.
 
-In CI, the `search-eval` job runs the eval on PRs that touch the Intercession module, the API's migrations, the search relevance eval or the CI files; it's skipped on fork PRs. It reaches Bedrock through the `AWS_EVAL_ROLE_ARN` role, compares the run with the committed baseline and with the PR base's baseline, and posts the comparison as a sticky PR comment. It fails when:
+In CI, the `search-eval` job runs the eval on PRs that touch the Intercession or Intentions modules, the database client, the API's migrations or dependencies, the search relevance eval or the CI files; it's skipped on fork PRs. It reaches Bedrock through the `AWS_EVAL_ROLE_ARN` role, compares the run with the committed baseline and with the PR base's baseline, and posts the comparison as a sticky PR comment. It fails when:
 
 - the committed baseline is stale;
 - recall drops overall or in any Language against the base, unless the PR has the `eval:accept-regression` label, which the comment then reports as overridden (add the label, then re-run the job);

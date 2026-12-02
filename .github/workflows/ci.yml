@@ -70,8 +70,13 @@ jobs:
             search-code: &search-code
               - *ci
               - apps/api/src/intercession/**
+              - apps/api/src/intentions/**
+              - apps/api/src/platform/database.ts
+              - apps/api/test/database.ts
               - apps/api/drizzle/**
               - apps/api/drizzle.config.ts
+              - apps/api/package.json
+              - bun.lock
             search-eval:
               - *search-code
               - apps/api/evals/search-relevance/**
@@ -221,9 +226,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if [ -f "$COMMENT_FILE" ]; then
-            .github/scripts/upsert-pr-comment.sh "$PR_NUMBER" "<!-- intercede-search-eval -->" "$COMMENT_FILE"
+          if [ ! -f "$COMMENT_FILE" ]; then
+            printf '### Search relevance\n\nThe eval did not run. See the job log.\n' > "$COMMENT_FILE"
           fi
+          .github/scripts/upsert-pr-comment.sh "$PR_NUMBER" "<!-- intercede-search-eval -->" "$COMMENT_FILE"
 
   terraform-checks:
     needs: changes
