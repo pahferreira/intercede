@@ -1,0 +1,174 @@
+{
+	"fingerprint": "74f7d14095938da9bdb6ce254436c7541f6851f8d939596a531fcd717d46460d",
+	"recall": {
+		"pt": 0.6785714285714286,
+		"en": 0.6923076923076923,
+		"overall": 0.6851851851851852
+	},
+	"entries": {
+		"en: people fighting cancer": {
+			"recall": 1,
+			"ranked": [
+				"en-mother-cancer"
+			]
+		},
+		"en: someone facing surgery": {
+			"recall": 1,
+			"ranked": [
+				"en-father-surgery",
+				"en-debt",
+				"en-mother-cancer"
+			]
+		},
+		"en: those looking for work": {
+			"recall": 1,
+			"ranked": [
+				"en-son-job"
+			]
+		},
+		"en: families struggling with money": {
+			"recall": 0,
+			"ranked": []
+		},
+		"en: marriages in trouble": {
+			"recall": 1,
+			"ranked": [
+				"en-marriage",
+				"en-divorce-kids"
+			]
+		},
+		"en: people grieving a loss": {
+			"recall": 1,
+			"ranked": [
+				"en-miscarriage",
+				"en-grief-wife"
+			]
+		},
+		"en: couples who want to have children": {
+			"recall": 0.5,
+			"ranked": [
+				"en-infertility"
+			]
+		},
+		"en: students preparing for exams": {
+			"recall": 1,
+			"ranked": [
+				"en-exams"
+			]
+		},
+		"en: mental health": {
+			"recall": 0,
+			"ranked": []
+		},
+		"en: addiction": {
+			"recall": 1,
+			"ranked": [
+				"en-addiction"
+			]
+		},
+		"en: young people who left the church": {
+			"recall": 1,
+			"ranked": [
+				"en-faith-return"
+			]
+		},
+		"en: loneliness": {
+			"recall": 0,
+			"ranked": []
+		},
+		"en: safety for travellers and soldiers": {
+			"recall": 0.5,
+			"ranked": [
+				"en-soldier"
+			]
+		},
+		"pt: pessoas com câncer": {
+			"recall": 1,
+			"ranked": [
+				"pt-mae-cancer"
+			]
+		},
+		"pt: doentes no hospital": {
+			"recall": 1,
+			"ranked": [
+				"pt-avo-uti",
+				"pt-cirurgia-filho"
+			]
+		},
+		"pt: quem está sem emprego": {
+			"recall": 1,
+			"ranked": [
+				"pt-emprego"
+			]
+		},
+		"pt: problemas financeiros": {
+			"recall": 0.5,
+			"ranked": [
+				"pt-dividas"
+			]
+		},
+		"pt: famílias em crise": {
+			"recall": 0.5,
+			"ranked": [
+				"pt-casamento",
+				"pt-enchentes",
+				"pt-dividas"
+			]
+		},
+		"pt: quem perdeu alguém": {
+			"recall": 0,
+			"ranked": [
+				"pt-avo-uti",
+				"pt-filho-drogas"
+			]
+		},
+		"pt: gestantes e bebês": {
+			"recall": 1,
+			"ranked": [
+				"pt-gravidez-risco"
+			]
+		},
+		"pt: estudantes e provas": {
+			"recall": 0.5,
+			"ranked": [
+				"pt-concurso"
+			]
+		},
+		"pt: saúde mental": {
+			"recall": 0,
+			"ranked": []
+		},
+		"pt: dependência química": {
+			"recall": 0,
+			"ranked": [
+				"pt-mae-cancer"
+			]
+		},
+		"pt: filhos afastados da fé": {
+			"recall": 1,
+			"ranked": [
+				"pt-fe-filha",
+				"pt-filho-drogas"
+			]
+		},
+		"pt: proteção em viagens": {
+			"recall": 1,
+			"ranked": [
+				"pt-viagem"
+			]
+		},
+		"pt: vítimas de desastres": {
+			"recall": 1,
+			"ranked": [
+				"pt-enchentes"
+			]
+		},
+		"pt: crianças doentes": {
+			"recall": 1,
+			"ranked": [
+				"pt-gravidez-risco",
+				"pt-cirurgia-filho"
+			]
+		}
+	}
+}
