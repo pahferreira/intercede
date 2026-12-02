@@ -7,6 +7,7 @@ locals {
   pull_request_subject = "${local.repository_subject}:pull_request"
   managed_iam_prefix   = "intercede-"
   read_only_policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+  eval_embedding_model = "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
 }
 
 data "aws_caller_identity" "current" {}
@@ -137,6 +138,37 @@ resource "aws_iam_role_policy_attachment" "apply_read_only" {
 resource "aws_iam_role_policy_attachment" "apply_power_user" {
   role       = aws_iam_role.apply.name
   policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
+}
+
+resource "aws_iam_role" "eval" {
+  name = "github-actions-intercede-search-eval"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = data.aws_iam_openid_connect_provider.github.arn }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "${local.github_oidc_host}:aud" = local.oidc_audience
+          "${local.github_oidc_host}:sub" = local.pull_request_subject
+        }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "eval_bedrock" {
+  name = "titan-embeddings"
+  role = aws_iam_role.eval.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "bedrock:InvokeModel"
+      Resource = local.eval_embedding_model
+    }]
+  })
 }
 
 resource "aws_iam_policy" "workload_boundary" {

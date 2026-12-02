@@ -6,9 +6,10 @@ One-time stack that the rest of `infra/` depends on. It creates, in `us-east-1`:
 - No GitHub Actions OIDC provider. An account holds only one provider per URL, and this account shares it with other projects, so the stack looks it up rather than owning it. It must already exist and accept the `sts.amazonaws.com` audience; on a fresh account, create it once by hand first.
 - `github-actions-intercede-plan`: assumable from `pahferreira/intercede` on `main` and on pull requests. Read-only, plus writing `*.tflock` lock files in the state bucket.
 - `github-actions-intercede-apply`: assumable only from `main`. Power-user access, IAM limited to roles and policies named `intercede-*`, and no changes to the state bucket's configuration.
+- `github-actions-intercede-search-eval`: assumable only from pull requests. It may only call `bedrock:InvokeModel` on Titan Text Embeddings v2 (`amazon.titan-embed-text-v2:0` in `us-east-1`), so CI can run the search relevance eval and nothing else.
 - `github-actions-intercede-workload-boundary`: the permissions boundary every role the apply role creates must carry. It blocks IAM and role chaining, so a workload role can never grant more than the apply role already has.
 
-The repository uses GitHub's immutable OIDC subject, so tokens name the owner and repository by id as well as by name: `repo:pahferreira@28626385/intercede@1457058709:<context>`. Both roles trust only that form, so a renamed or recreated repository with the same name can't assume them. Check the prefix with `gh api repos/pahferreira/intercede/actions/oidc/customization/sub`.
+The repository uses GitHub's immutable OIDC subject, so tokens name the owner and repository by id as well as by name: `repo:pahferreira@28626385/intercede@1457058709:<context>`. All three roles trust only that form, so a renamed or recreated repository with the same name can't assume them. Check the prefix with `gh api repos/pahferreira/intercede/actions/oidc/customization/sub`.
 
 ## Rules for the stacks CI applies
 
@@ -29,6 +30,14 @@ terraform output
 ```
 
 Record `state_bucket_name`, `plan_role_arn`, `apply_role_arn` and `workload_permissions_boundary_arn` for CI and the prod stack.
+
+Workflows read the eval role's ARN from the `AWS_EVAL_ROLE_ARN` repository variable. It is a variable, not a secret, since an ARN grants nothing on its own. Set it after each apply that creates or renames the role:
+
+```sh
+gh variable set AWS_EVAL_ROLE_ARN -R pahferreira/intercede --body "$(terraform output -raw eval_role_arn)"
+```
+
+Or set it under Settings → Secrets and variables → Actions → Variables.
 
 This stack keeps its state locally in `terraform.tfstate`, which is gitignored. Keep it somewhere safe; if it is lost, `terraform import` the resources before changing them. The bucket has `prevent_destroy`.
 
