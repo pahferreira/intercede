@@ -13,13 +13,14 @@ import {
 	buildBaseline,
 	compareWithBaseline,
 	fingerprintEvalSet,
+	parseBaseBaseline,
 	parseBaseline,
 	recallTable,
 } from "./compare";
 import { entries } from "./entries";
 import { evaluateSearchRelevance } from "./evaluate";
 
-const evalDirectory = new URL(".", import.meta.url).pathname;
+const evalDirectory = import.meta.dir;
 const baselineFile = Bun.file(new URL("baseline.json", import.meta.url));
 const update = process.argv.includes("--update");
 const ci = process.argv.includes("--ci");
@@ -41,7 +42,11 @@ const readBaseBaseline = async (sha: string): Promise<Baseline | null> => {
 		.cwd(evalDirectory)
 		.nothrow()
 		.quiet();
-	return shown.exitCode === 0 ? parseBaseline(shown.text()) : null;
+	if (shown.exitCode !== 0) return null;
+	const parsed = parseBaseBaseline(shown.text());
+	if (!parsed)
+		console.error("The base baseline is unreadable, checking freshness only.");
+	return parsed;
 };
 
 const committed =

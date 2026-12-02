@@ -55,10 +55,10 @@ In CI, the `search-eval` job runs the eval on PRs that touch the Intercession or
 
 - the committed baseline is stale;
 - recall drops overall or in any Language against the base, unless the PR has the `eval:accept-regression` label, which the comment then reports as overridden (add the label, then re-run the job);
-- the PR changes the eval set (Catalog or Entries) and search code together;
+- the PR changes the eval set (Catalog or Entries) together with search logic (the Intercession or Intentions modules, the database client or the migrations);
 - the eval still fails after one retry, for example when Bedrock is down.
 
-When the base has no baseline yet, it checks freshness only.
+When the base has no baseline yet, or its baseline can't be read in the current format, it checks freshness only.
 
 ## Architecture
 

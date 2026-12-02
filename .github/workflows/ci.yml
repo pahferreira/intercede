@@ -27,7 +27,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       typescript: ${{ steps.filter.outputs.typescript }}
       search-eval: ${{ steps.filter.outputs.search-eval }}
-      search-code: ${{ steps.filter.outputs.search-code }}
+      search-logic: ${{ steps.filter.outputs.search-logic }}
       eval-set: ${{ steps.filter.outputs.eval-set }}
       postgres-image: ${{ steps.postgres.outputs.image }}
     steps:
@@ -67,14 +67,16 @@ jobs:
               - apps/api/**
               - apps/web/**
               - .dependency-cruiser.cjs
-            search-code: &search-code
-              - *ci
+            search-logic: &search-logic
               - apps/api/src/intercession/**
               - apps/api/src/intentions/**
               - apps/api/src/platform/database.ts
               - apps/api/test/database.ts
               - apps/api/drizzle/**
               - apps/api/drizzle.config.ts
+            search-code: &search-code
+              - *ci
+              - *search-logic
               - apps/api/package.json
               - bun.lock
             search-eval:
@@ -216,7 +218,7 @@ jobs:
         env:
           DATABASE_URL: postgres://intercede:intercede@localhost:5432/intercede
           EVAL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          EVAL_MIXED_CHANGE: ${{ needs.changes.outputs.eval-set == 'true' && needs.changes.outputs.search-code == 'true' }}
+          EVAL_MIXED_CHANGE: ${{ needs.changes.outputs.eval-set == 'true' && needs.changes.outputs.search-logic == 'true' }}
           EVAL_ACCEPT_REGRESSION: ${{ steps.label.outputs.accept-regression }}
           EVAL_COMMENT_FILE: ${{ env.COMMENT_FILE }}
         run: bun run eval:search -- --ci
