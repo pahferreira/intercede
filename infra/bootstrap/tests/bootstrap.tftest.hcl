@@ -159,3 +159,56 @@ run "apply_role_can_only_manage_roles_inside_the_workload_boundary" {
     error_message = "The apply role must not remove the workload boundary."
   }
 }
+
+run "eval_role_is_assumable_from_pull_requests_only" {
+  command = apply
+
+  assert {
+    condition     = length(jsondecode(aws_iam_role.eval.assume_role_policy).Statement) == 1
+    error_message = "The eval role must have a single trust statement."
+  }
+
+  assert {
+    condition     = keys(jsondecode(aws_iam_role.eval.assume_role_policy).Statement[0].Condition) == ["StringEquals"]
+    error_message = "The eval role's trust must use only exact StringEquals conditions."
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_role.eval.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:pahferreira@28626385/intercede@1457058709:pull_request"
+    error_message = "The eval role must trust only pull requests of pahferreira/intercede."
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_role.eval.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:aud"] == "sts.amazonaws.com"
+    error_message = "The eval role must require the STS audience."
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_role.eval.assume_role_policy).Statement[0].Principal.Federated == "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+    error_message = "The eval role must trust the existing provider's ARN."
+  }
+}
+
+run "eval_role_can_only_embed_with_titan" {
+  command = apply
+
+  assert {
+    condition     = length(jsondecode(aws_iam_role_policy.eval_bedrock.policy).Statement) == 1
+    error_message = "The eval role must have a single permission statement."
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.eval_bedrock.policy).Statement[0].Effect == "Allow" && jsondecode(aws_iam_role_policy.eval_bedrock.policy).Statement[0].Action == "bedrock:InvokeModel"
+    error_message = "The eval role may only invoke models."
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.eval_bedrock.policy).Statement[0].Resource == "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+    error_message = "The eval role may only invoke the Titan embedding model."
+  }
+
+  assert {
+    condition     = output.eval_role_arn == aws_iam_role.eval.arn
+    error_message = "The eval role's ARN must be a bootstrap output."
+  }
+}
