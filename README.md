@@ -41,7 +41,7 @@ Tests need the local Postgres (`docker compose up -d --wait`). They create and m
 bun run eval:search
 ```
 
-Scores search relevance as recall@5: it embeds the fixture Catalog and Entries in `apps/api/evals/search-relevance/` with Titan on Bedrock, searches with each Entry's text as the query (skipping the agent's rewrite), ranks the results with the production ranking, and prints each Entry's score and the mean per Language. It costs money, so CI never runs it; it needs AWS credentials for Bedrock and the local Postgres, where it uses the `intercede_test` database and rolls its writes back.
+Scores search relevance as recall@5: it embeds the fixture Catalog and Entries in `apps/api/evals/search-relevance/` with Titan on Bedrock, searches with each Entry's text as the query (skipping the agent's rewrite), ranks the results with the production ranking, and prints each Entry's score and the mean per Language. It costs money, so CI runs it only on PRs that touch search (see below); locally it needs AWS credentials for Bedrock and the local Postgres, where it uses the `intercede_test` database and rolls its writes back.
 
 The last accepted result is committed as `apps/api/evals/search-relevance/baseline.json`: a fingerprint of the eval set (Catalog and Entries), recall per Language and overall, and each Entry's recall and ranked Intentions. Every run compares itself with it exactly, with no tolerance, and prints recall per scope as base → head, the Entries that got worse and better with their rankings before and after, a count of the unchanged ones, and a status line saying whether the baseline is fresh and whether recall dropped. If the eval set's fingerprint differs from the baseline's, the deltas are skipped.
 
@@ -50,6 +50,15 @@ bun run eval:search -- --update
 ```
 
 Rewrites the baseline instead of comparing, and prints the recall per scope it wrote. A PR that changes search commits the new baseline, so its diff shows the effect on every Entry.
+
+In CI, the `search-eval` job runs the eval on PRs that touch the Intercession module, the API's migrations, the search relevance eval or the CI files; it's skipped on fork PRs. It reaches Bedrock through the `AWS_EVAL_ROLE_ARN` role, compares the run with the committed baseline and with the PR base's baseline, and posts the comparison as a sticky PR comment. It fails when:
+
+- the committed baseline is stale;
+- recall drops overall or in any Language against the base, unless the PR has the `eval:accept-regression` label, which the comment then reports as overridden (add the label, then re-run the job);
+- the PR changes the eval set (Catalog or Entries) and search code together;
+- the eval still fails after one retry, for example when Bedrock is down.
+
+When the base has no baseline yet, it checks freshness only.
 
 ## Architecture
 
