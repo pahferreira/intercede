@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { track } from "../analytics";
 import { type PublishedIntention, rememberPublished } from "../follow-ups";
-import { rememberSubmitOrSkip, rememberSubmitted } from "../submit-gate";
+import { rememberSubmitted } from "../submit-gate";
 
 export function useSubmitRoute() {
 	const navigate = useNavigate();
@@ -14,21 +14,11 @@ export function useSubmitRoute() {
 		track("submit_viewed", {});
 	}, []);
 
-	const leave = () => {
-		rememberSubmitOrSkip();
-		return navigate({ to: "/pray" });
-	};
-
 	const onPublished = (intention: PublishedIntention) => {
 		rememberPublished(intention);
 		rememberSubmitted();
-		return leave();
+		return navigate({ to: "/pray" });
 	};
 
-	const skip = () => {
-		track("submit_skipped", {});
-		return leave();
-	};
-
-	return { onPublished, skip };
+	return { onPublished };
 }

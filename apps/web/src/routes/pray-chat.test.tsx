@@ -193,7 +193,7 @@ test.each(["en", "pt-BR"] as const)(
 			screen
 				.getByRole("link", { name: fallbackCopy[locale].askForPrayer })
 				.getAttribute("href"),
-		).toBe("/?ask=true");
+		).toBe("/request-intention");
 	},
 );
 

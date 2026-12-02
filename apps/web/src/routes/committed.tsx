@@ -33,7 +33,7 @@ export function Committed() {
 					<Trans>New search</Trans>
 				</Link>
 				{canAskForPrayer && (
-					<Link to="/" search={{ ask: true }}>
+					<Link to="/request-intention">
 						<Trans>Ask for prayer</Trans>
 					</Link>
 				)}

@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { IconWifiOff } from "@tabler/icons-react";
-import { Outlet, useSearch } from "@tanstack/react-router";
+import { Outlet, Link as RouterLink, useSearch } from "@tanstack/react-router";
 import markOnDark from "./assets/logos/intercede-mark-on-dark.svg";
 import { isChatOpen } from "./chat";
 import { useOnline } from "./hooks/useOnline";
@@ -13,15 +13,19 @@ export function Layout() {
 
 	return (
 		<div className="flex min-h-dvh flex-col px-space-4 pt-space-3 pb-space-5 md:px-space-5">
-			<header className="flex items-center justify-between gap-space-3">
-				<img src={markOnDark} alt="Intercede" className="h-control-md" />
-				<div className="flex items-center gap-space-4">
-					{chatOpen && (
-						<Link to="/pray">
-							<Trans>New search</Trans>
-						</Link>
-					)}
-					<LanguageToggle />
+			<header className="-mx-space-4 md:-mx-space-5">
+				<div className="mx-auto flex h-header w-full max-w-page items-center justify-between gap-space-3 px-space-4 md:px-space-5">
+					<RouterLink to="/" className="rounded-sm">
+						<img src={markOnDark} alt="Intercede" className="h-control-md" />
+					</RouterLink>
+					<div className="flex items-center gap-space-4">
+						{chatOpen && (
+							<Link to="/pray">
+								<Trans>New search</Trans>
+							</Link>
+						)}
+						<LanguageToggle />
+					</div>
 				</div>
 			</header>
 			{!online && (

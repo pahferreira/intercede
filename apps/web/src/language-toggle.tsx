@@ -1,10 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import { type Locale, locales, switchLocale } from "./i18n";
+import { linkLook } from "./ui/Link";
 
-const languages: Record<Locale, { name: string; short: string }> = {
-	en: { name: "English", short: "EN" },
-	"pt-BR": { name: "Português", short: "PT" },
-};
+const languages: Record<Locale, { name: string; short: string; read: string }> =
+	{
+		en: { name: "English", short: "EN", read: "Read in English" },
+		"pt-BR": { name: "Português", short: "PT", read: "Ler em português" },
+	};
 
 export function LanguageToggle() {
 	const { i18n, t } = useLingui();
@@ -32,5 +34,21 @@ export function LanguageToggle() {
 				);
 			})}
 		</fieldset>
+	);
+}
+
+export function OtherLanguageLink() {
+	const { i18n } = useLingui();
+	const other = locales.find((locale) => locale !== i18n.locale) ?? locales[0];
+
+	return (
+		<button
+			type="button"
+			lang={other}
+			onClick={() => switchLocale(other)}
+			className={`cursor-pointer ${linkLook}`}
+		>
+			{languages[other].read}
+		</button>
 	);
 }

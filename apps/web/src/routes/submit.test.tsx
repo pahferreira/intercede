@@ -52,33 +52,48 @@ async function write(text: string) {
 }
 
 test("the Submit screen is shown and counted as viewed", async () => {
-	await renderAt("/", "en");
+	await renderAt("/request-intention", "en");
 
 	expect(
-		await screen.findByRole("heading", {
-			name: "Submit your prayer request",
+		await screen.findByRole("textbox", {
+			name: "Share your intention",
 		}),
 	).toBeDefined();
-	expect(screen.getByText("Welcome to")).toBeDefined();
 	expect(eventNames()).toEqual(["submit_viewed"]);
 });
 
-test("the Submit screen is shown in Portuguese", async () => {
-	await renderAt("/", "pt-BR");
+test.each([
+	{
+		locale: "en",
+		title: "Share your intention",
+		tagline: "A place where you can share your faith around the world",
+		prayForOthers: "Pray for Others",
+		submit: "Submit",
+	},
+	{
+		locale: "pt-BR",
+		title: "Compartilhe sua intenção",
+		tagline: "Um lugar para compartilhar sua fé com o mundo todo",
+		prayForOthers: "Rezar pelos Outros",
+		submit: "Enviar",
+	},
+] as const)(
+	"in $locale, the Submit screen opens like /pray: the Intercede hero, then its title on the field",
+	async ({ locale, title, tagline, prayForOthers, submit }) => {
+		await renderAt("/request-intention", locale);
 
-	expect(
-		await screen.findByRole("heading", {
-			name: "Envie seu pedido de oração",
-		}),
-	).toBeDefined();
-	expect(
-		screen.getByRole("button", { name: "Rezar pelos Outros" }),
-	).toBeDefined();
-	expect(screen.getByRole("button", { name: "Enviar" })).toBeDefined();
-});
+		expect(await screen.findByRole("textbox", { name: title })).toBeDefined();
+		expect(
+			screen.getByRole("heading", { level: 1, name: "Intercede" }),
+		).toBeDefined();
+		expect(screen.getByText(tagline)).toBeDefined();
+		expect(screen.getByRole("link", { name: prayForOthers })).toBeDefined();
+		expect(screen.getByRole("button", { name: submit })).toBeDefined();
+	},
+);
 
 test("Submit stays disabled until the text has 10 characters", async () => {
-	await renderAt("/", "en");
+	await renderAt("/request-intention", "en");
 
 	await write("   too short   ");
 	expect(
@@ -94,7 +109,7 @@ test("Submit stays disabled until the text has 10 characters", async () => {
 });
 
 test("offline, the banner shows and Submit is disabled until back online", async () => {
-	await renderAt("/", "en");
+	await renderAt("/request-intention", "en");
 	await write("For my brother's new job");
 	const submit = () => {
 		return screen.getByRole<HTMLButtonElement>("button", { name: "Submit" });
@@ -116,7 +131,7 @@ test("offline, the banner shows and Submit is disabled until back online", async
 
 test("the text is locked while moderation runs", async () => {
 	const moderation = Promise.withResolvers<void>();
-	await renderAt("/", "en", async () => {
+	await renderAt("/request-intention", "en", async () => {
 		await moderation.promise;
 		return { ok: true, value: published };
 	});
@@ -136,10 +151,14 @@ test("the text is locked while moderation runs", async () => {
 
 test("a published Intention goes to /pray and is counted", async () => {
 	const submitted: { text: string; turnstileToken: string }[] = [];
-	await renderAt("/", "en", async ({ text, turnstileToken }) => {
-		submitted.push({ text, turnstileToken });
-		return { ok: true, value: published };
-	});
+	await renderAt(
+		"/request-intention",
+		"en",
+		async ({ text, turnstileToken }) => {
+			submitted.push({ text, turnstileToken });
+			return { ok: true, value: published };
+		},
+	);
 	await write("For my brother's new job");
 
 	fireEvent.click(screen.getByRole("button", { name: "Submit" }));
@@ -160,24 +179,31 @@ test.each([
 	[
 		"en",
 		"Submit",
+		"Your intention can't be published yet:",
 		"Use initials instead of full names, and leave out contact details.",
 		"Keep it respectful: leave out insults and offensive language.",
 	],
 	[
 		"pt-BR",
 		"Enviar",
+		"Sua intenção ainda não pode ser publicada:",
 		"Use iniciais em vez de nomes completos e não inclua dados de contato.",
 		"Mantenha o respeito: não use insultos nem linguagem ofensiva.",
 	],
 ] as const)(
 	"a rejection in %s shows its reasons as hints and keeps the text",
-	async (locale, submit, personalDataHint, abuseHint) => {
-		await renderAt("/", locale, rejects("personal_data", "abuse"));
+	async (locale, submit, intro, personalDataHint, abuseHint) => {
+		await renderAt(
+			"/request-intention",
+			locale,
+			rejects("personal_data", "abuse"),
+		);
 		await write("Pray for John Smith, 555-0100");
 
 		fireEvent.click(screen.getByRole("button", { name: submit }));
 
 		expect(await screen.findByText(personalDataHint)).toBeDefined();
+		expect(screen.getByText(intro)).toBeDefined();
 		expect(screen.getByText(abuseHint)).toBeDefined();
 		expect(textbox().value).toBe("Pray for John Smith, 555-0100");
 		expect(textbox().readOnly).toBe(false);
@@ -188,7 +214,7 @@ test.each([
 	["spam", "Leave out links, ads and repeated text."],
 	["off_topic", "Share something you'd like others to pray for."],
 ] as const)("a %s rejection has its own hint", async (reason, hint) => {
-	await renderAt("/", "en", rejects(reason));
+	await renderAt("/request-intention", "en", rejects(reason));
 	await write("Buy cheap watches at example.com");
 
 	fireEvent.click(screen.getByRole("button", { name: "Submit" }));
@@ -197,7 +223,7 @@ test.each([
 });
 
 test("each rejection reason is counted, never the text", async () => {
-	await renderAt("/", "en", rejects("personal_data", "spam"));
+	await renderAt("/request-intention", "en", rejects("personal_data", "spam"));
 	await write("Pray for John Smith, 555-0100");
 
 	fireEvent.click(screen.getByRole("button", { name: "Submit" }));
@@ -217,17 +243,17 @@ test.each([
 	[
 		"en",
 		"Submit",
-		"We couldn't check your prayer request right now. Please try again in a moment.",
+		"We couldn't check your intention right now. Please try again in a moment.",
 	],
 	[
 		"pt-BR",
 		"Enviar",
-		"Não conseguimos verificar seu pedido agora. Tente novamente em instantes.",
+		"Não conseguimos verificar sua intenção agora. Tente novamente em instantes.",
 	],
 ] as const)(
 	"an unavailable moderation in %s asks to try again and keeps the text",
 	async (locale, submit, message) => {
-		await renderAt("/", locale, async () => ({
+		await renderAt("/request-intention", locale, async () => ({
 			ok: false,
 			error: { kind: "moderation_unavailable" },
 		}));
@@ -240,66 +266,45 @@ test.each([
 	},
 );
 
-test("'Pray for Others' goes to /pray and is counted", async () => {
-	await renderAt("/", "en");
+test.each([
+	["en", "Pray for Others", "Ask for prayer", "Share your intention"],
+	["pt-BR", "Rezar pelos Outros", "Pedir oração", "Compartilhe sua intenção"],
+] as const)(
+	"in %s, 'Pray for Others' opens /pray, records nothing, and Ask for prayer comes back",
+	async (locale, prayForOthers, ask, heading) => {
+		const { history } = await renderAt("/request-intention", locale);
 
-	fireEvent.click(
-		await screen.findByRole("button", { name: "Pray for Others" }),
-	);
+		fireEvent.click(await screen.findByRole("link", { name: prayForOthers }));
 
-	expect(
-		await screen.findByRole("textbox", { name: entryLabel }),
-	).toBeDefined();
-	expect(eventNames()).toEqual(["submit_viewed", "submit_skipped"]);
-});
+		await screen.findByRole("textbox");
+		expect(history.location.pathname).toBe("/pray");
+		expect(eventNames()).toEqual(["submit_viewed"]);
+		expect(localStorage.getItem("intercede.submittedAt")).toBeNull();
 
-test("after a skip, / goes straight to /pray", async () => {
-	const first = await renderAt("/", "en");
-	fireEvent.click(
-		await screen.findByRole("button", { name: "Pray for Others" }),
-	);
-	await screen.findByRole("textbox", { name: entryLabel });
-	first.unmount();
+		fireEvent.click(await screen.findByRole("link", { name: ask }));
 
-	await renderAt("/", "en");
+		expect(await screen.findByRole("textbox", { name: heading })).toBeDefined();
+		expect(history.location.pathname).toBe("/request-intention");
+	},
+);
 
-	expect(
-		await screen.findByRole("textbox", { name: entryLabel }),
-	).toBeDefined();
-});
-
-test("after a submit, / goes straight to /pray", async () => {
-	const first = await renderAt("/", "en", publishes);
+test("after a submit, /request-intention still shows the form", async () => {
+	const first = await renderAt("/request-intention", "en", publishes);
 	await write("For my brother's new job");
 	fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 	await screen.findByRole("textbox", { name: entryLabel });
 	first.unmount();
 
-	await renderAt("/", "en");
+	await renderAt("/request-intention", "en");
 
 	expect(
-		await screen.findByRole("textbox", { name: entryLabel }),
+		await screen.findByRole("textbox", { name: "Share your intention" }),
 	).toBeDefined();
 });
 
-test.each([
-	["en", "Pray for Others", "Ask for prayer", "Submit your prayer request"],
-	["pt-BR", "Rezar pelos Outros", "Pedir oração", "Envie seu pedido de oração"],
-] as const)(
-	"Ask for prayer in %s opens the Submit screen even after a skip",
-	async (locale, skip, ask, heading) => {
-		await renderAt("/", locale);
-		fireEvent.click(await screen.findByRole("button", { name: skip }));
-
-		fireEvent.click(await screen.findByRole("link", { name: ask }));
-
-		expect(await screen.findByRole("heading", { name: heading })).toBeDefined();
-	},
-);
-
 test("each submission asks Turnstile for a fresh token", async () => {
 	const tokens: string[] = [];
-	await renderAt("/", "en", async ({ turnstileToken }) => {
+	await renderAt("/request-intention", "en", async ({ turnstileToken }) => {
 		tokens.push(turnstileToken);
 		return { ok: false, error: { kind: "rejected", reasons: ["spam"] } };
 	});
@@ -320,7 +325,7 @@ test.each([
 ] as const)(
 	"a failed Turnstile check on the server in %s asks to try again and keeps the text",
 	async (locale, submit, message) => {
-		await renderAt("/", locale, async () => ({
+		await renderAt("/request-intention", locale, async () => ({
 			ok: false,
 			error: { kind: "verification_failed" },
 		}));
@@ -336,7 +341,7 @@ test.each([
 
 test("a Turnstile challenge that fails in the browser asks to try again without submitting", async () => {
 	installTurnstile().passes = false;
-	await renderAt("/", "en");
+	await renderAt("/request-intention", "en");
 	await write("For my brother's new job");
 
 	fireEvent.click(screen.getByRole("button", { name: "Submit" }));
@@ -351,19 +356,19 @@ test.each([
 		"Submit",
 		"Pray for Others",
 		entryLabel,
-		"You've reached today's limit for prayer requests. Come back tomorrow, or skip to pray for others.",
+		"You've reached today's limit for intentions. Come back tomorrow, or pray for others instead.",
 	],
 	[
 		"pt-BR",
 		"Enviar",
 		"Rezar pelos Outros",
 		"Pelo que você quer interceder hoje?",
-		"Você atingiu o limite de pedidos de oração de hoje. Volte amanhã ou pule para rezar pelos outros.",
+		"Você atingiu o limite de intenções de hoje. Volte amanhã ou vá rezar pelos outros.",
 	],
 ] as const)(
 	"a reached submission limit in %s is shown inline and Skip still works",
 	async (locale, submit, skip, entry, message) => {
-		await renderAt("/", locale, async () => ({
+		await renderAt("/request-intention", locale, async () => ({
 			ok: false,
 			error: { kind: "limit_reached" },
 		}));
@@ -373,7 +378,7 @@ test.each([
 		expect(await screen.findByText(message)).toBeDefined();
 		expect(textbox().value).toBe("For my brother's new job");
 
-		fireEvent.click(screen.getByRole("button", { name: skip }));
+		fireEvent.click(screen.getByRole("link", { name: skip }));
 
 		expect(await screen.findByRole("textbox", { name: entry })).toBeDefined();
 	},
@@ -383,7 +388,7 @@ test.each(["timeout", "unsupported"] as const)(
 	"a Turnstile challenge that ends in %s asks to try again",
 	async (ending) => {
 		installTurnstile().ending = ending;
-		await renderAt("/", "en");
+		await renderAt("/request-intention", "en");
 		await write("For my brother's new job");
 
 		fireEvent.click(screen.getByRole("button", { name: "Submit" }));
@@ -397,7 +402,7 @@ test.each(["timeout", "unsupported"] as const)(
 
 test("Turnstile that failed to load is loaded again on the next try", async () => {
 	window.turnstile = undefined;
-	await renderAt("/", "en", publishes);
+	await renderAt("/request-intention", "en", publishes);
 	await write("For my brother's new job");
 
 	fireEvent.click(screen.getByRole("button", { name: "Submit" }));

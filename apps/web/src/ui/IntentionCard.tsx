@@ -41,7 +41,7 @@ export function IntentionCard(props: IntentionCardProps) {
 					/>
 				</div>
 				{props.archived && (
-					<span>{t`This prayer request is no longer being suggested`}</span>
+					<span>{t`This intention is no longer being suggested`}</span>
 				)}
 			</p>
 		</article>
