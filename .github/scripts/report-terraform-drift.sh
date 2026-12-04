@@ -45,7 +45,7 @@ if [ -n "$issue" ]; then
   gh issue edit "$issue" --body-file "$body" > /dev/null
   gh issue comment "$issue" --body "Still drifting in $run_url." > /dev/null
 else
-  gh label create "$label" --color D93F0B --description "Infrastructure differs from Terraform" --force > /dev/null
+  gh label create "$label" --color D93F0B --description "Infrastructure differs from Terraform" > /dev/null 2>&1 || true
   issue_url=$(gh issue create --title "Terraform drift in $stack" --label "$label" --body-file "$body")
   issue=${issue_url##*/}
 fi

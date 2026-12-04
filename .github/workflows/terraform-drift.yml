@@ -39,6 +39,7 @@ jobs:
           aws-region: us-east-1
       - name: Plan
         id: plan
+        shell: bash
         working-directory: ${{ env.STACK }}
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
@@ -63,9 +64,13 @@ jobs:
                   [.resource_changes[]? | select(.change.actions != ["no-op"]) | "- `\(.address)`: \(.change.actions | join(", "))"]
                   + [(.output_changes // {}) | to_entries[] | select(.value.actions != ["no-op"]) | "- output `\(.key)`: \(.value.actions | join(", "))"]
                   | .[]' > "$CHANGES_FILE"
+              count=$(wc -l < "$CHANGES_FILE" | tr -d ' ')
+              if [ "$count" -eq 0 ]; then
+                echo "Terraform reports changes it can't list by resource (for example moved or import blocks, or output-only changes); run plan locally." > "$CHANGES_FILE"
+              fi
               {
                 echo "drift=true"
-                echo "count=$(wc -l < "$CHANGES_FILE" | tr -d ' ')"
+                echo "count=$count"
               } >> "$GITHUB_OUTPUT"
               ;;
             *)
@@ -82,6 +87,7 @@ jobs:
           CHANGES_FILE: ${{ runner.temp }}/drift-changes.md
           DRIFT: ${{ steps.plan.outputs.drift }}
           COUNT: ${{ steps.plan.outputs.count }}
+        shell: bash
         run: |
           if [ "$DRIFT" != "true" ]; then
             .github/scripts/report-terraform-drift.sh "$STACK" "$RUN_URL"
