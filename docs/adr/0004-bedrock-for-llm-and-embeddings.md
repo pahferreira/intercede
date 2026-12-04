@@ -9,4 +9,4 @@ Moderation and the search assistant moved from Claude Haiku to Nova Lite because
 - Both are behind `LlmPort` and `EmbeddingPort`; tests use deterministic fakes.
 - The embedding dimension is fixed in the `vector(512)` column: changing provider or dimension means re-embedding the Catalog (a short script at this volume).
 - Intentions and Entries are in Portuguese and English; the multilingual embedding model makes cross-language matches work.
-- Prompt quality is measured with evals in `apps/api/evals/` (recall@5, clarifying-question decision, moderation cases), run by hand because they cost money; CI runs only deterministic tests.
+- Prompt quality is measured with evals in `apps/api/evals/` (recall@5, clarifying-question decision, moderation cases), run by hand because they cost money. The one exception: CI runs the search relevance eval on PRs that touch search and gates on its comparison with the committed baseline, through a role that can only invoke Titan; every other CI job runs only deterministic tests.

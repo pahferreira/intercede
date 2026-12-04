@@ -7,6 +7,7 @@ import {
 	type EntryResult,
 	fingerprintEvalSet,
 	GateStatus,
+	parseBaseBaseline,
 	parseBaseline,
 } from "./compare";
 import type { CatalogIntention, EvalEntry } from "./evaluate";
@@ -119,6 +120,23 @@ describe("parseBaseline", () => {
 		expect(() =>
 			parseBaseline(JSON.stringify({ ...baseline, recall })),
 		).toThrow();
+	});
+});
+
+describe("parseBaseBaseline", () => {
+	test("reads a base baseline written as JSON", () => {
+		expect(parseBaseBaseline(JSON.stringify(baseline))).toEqual(baseline);
+	});
+
+	test("treats a base baseline in another format as missing", () => {
+		const { overall: _, ...recall } = baseline.recall;
+		expect(parseBaseBaseline(JSON.stringify({ ...baseline, recall }))).toBe(
+			null,
+		);
+	});
+
+	test("treats a base baseline that isn't JSON as missing", () => {
+		expect(parseBaseBaseline("<<<<<<< HEAD\n{}")).toBe(null);
 	});
 });
 

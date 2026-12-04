@@ -26,6 +26,14 @@ export const parseBaseline = (json: string): Baseline => {
 	return baselineSchema.parse(JSON.parse(json));
 };
 
+export const parseBaseBaseline = (json: string): Baseline | null => {
+	try {
+		return parseBaseline(json);
+	} catch {
+		return null;
+	}
+};
+
 export const Freshness = {
 	Fresh: "fresh",
 	Stale: "stale",
