@@ -1,0 +1,100 @@
+name: Terraform drift
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: terraform-drift
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TERRAFORM_VERSION: 1.14.8
+  STACK: infra/envs/prod
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Plan
+        id: plan
+        shell: bash
+        working-directory: ${{ env.STACK }}
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          TF_VAR_budget_alert_email: ${{ secrets.BUDGET_ALERT_EMAIL }}
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          CHANGES_FILE: ${{ runner.temp }}/drift-changes.md
+        run: |
+          terraform init -input=false -backend-config="bucket=$STATE_BUCKET" > /dev/null
+          plan_file="$RUNNER_TEMP/drift.tfplan"
+          trap 'rm -f "$plan_file"' EXIT
+          set +e
+          terraform plan -input=false -lock=false -no-color -detailed-exitcode -out="$plan_file" > /dev/null 2> "$RUNNER_TEMP/plan-errors.txt"
+          status=$?
+          set -e
+          case "$status" in
+            0)
+              echo "drift=false" >> "$GITHUB_OUTPUT"
+              ;;
+            2)
+              terraform show -json "$plan_file" |
+                jq -r '
+                  [.resource_changes[]? | select(.change.actions != ["no-op"]) | "- `\(.address)`: \(.change.actions | join(", "))"]
+                  + [(.output_changes // {}) | to_entries[] | select(.value.actions != ["no-op"]) | "- output `\(.key)`: \(.value.actions | join(", "))"]
+                  | .[]' > "$CHANGES_FILE"
+              count=$(wc -l < "$CHANGES_FILE" | tr -d ' ')
+              if [ "$count" -eq 0 ]; then
+                echo "Terraform reports changes it can't list by resource (for example moved or import blocks, or output-only changes); run plan locally." > "$CHANGES_FILE"
+              fi
+              {
+                echo "drift=true"
+                echo "count=$count"
+              } >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              grep -E '^(Error: |  with )' "$RUNNER_TEMP/plan-errors.txt" >&2 || true
+              echo "::error::terraform plan failed in $STACK."
+              exit 1
+              ;;
+          esac
+      - name: Report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CHANGES_FILE: ${{ runner.temp }}/drift-changes.md
+          DRIFT: ${{ steps.plan.outputs.drift }}
+          COUNT: ${{ steps.plan.outputs.count }}
+        shell: bash
+        run: |
+          if [ "$DRIFT" != "true" ]; then
+            .github/scripts/report-terraform-drift.sh "$STACK" "$RUN_URL"
+            echo "No drift in \`$STACK\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          issue=$(.github/scripts/report-terraform-drift.sh "$STACK" "$RUN_URL" "$CHANGES_FILE")
+          echo "Drift in \`$STACK\`: $COUNT planned changes, tracked in #$issue." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Drift in $STACK: $COUNT planned changes, tracked in #$issue."
+          exit 1

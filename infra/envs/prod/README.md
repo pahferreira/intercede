@@ -87,6 +87,12 @@ Every step is safe to re-run. A new run waits for the one in progress, and only 
 
 After a deploy, `terraform plan -detailed-exitcode` must still exit `0`: the new code and environment don't show up as changes.
 
+## Drift
+
+`.github/workflows/terraform-drift.yml` plans this stack every Monday at 06:17 UTC, and on demand from the Actions tab on `main`. It assumes `AWS_PLAN_ROLE_ARN`, the read-only role, and reads the same variables and secrets as the plan in CI. Bootstrap keeps its state locally, so it isn't planned.
+
+The plan runs with `-detailed-exitcode` and its output is discarded, since the plan role reads Lambda configuration and the output can hold ADR-0010 secrets. On drift the job fails and opens an issue labelled `terraform-drift`, listing only the resource addresses and their planned actions. Later runs update that issue instead of opening another, and the first run with no changes closes it. To see the changes, run `terraform plan` locally.
+
 ## Checks
 
 ```sh
