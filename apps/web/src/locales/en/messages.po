@@ -331,8 +331,8 @@ msgid "This intention is no longer being suggested"
 msgstr "This intention is no longer being suggested"
 
 #: src/routes/submit.tsx:33
-msgid "Use initials instead of full names, and leave out contact details."
-msgstr "Use initials instead of full names, and leave out contact details."
+msgid "Use only a first name or initials, and leave out contact details."
+msgstr "Use only a first name or initials, and leave out contact details."
 
 #: src/routes/home.tsx:268
 msgid "Want to pray for someone?"
