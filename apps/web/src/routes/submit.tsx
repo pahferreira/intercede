@@ -30,7 +30,7 @@ export function Submit() {
 	const outsideLimits =
 		text.trim().length < minLength || text.length > maxLength;
 	const rejectionHints: Record<RejectionReason, string> = {
-		personal_data: t`Use initials instead of full names, and leave out contact details.`,
+		personal_data: t`Use only a first name or initials, and leave out contact details.`,
 		abuse: t`Keep it respectful: leave out insults and offensive language.`,
 		spam: t`Leave out links, ads and repeated text.`,
 		off_topic: t`Share something you'd like others to pray for.`,

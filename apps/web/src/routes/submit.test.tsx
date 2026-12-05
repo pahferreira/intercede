@@ -180,14 +180,14 @@ test.each([
 		"en",
 		"Submit",
 		"Your intention can't be published yet:",
-		"Use initials instead of full names, and leave out contact details.",
+		"Use only a first name or initials, and leave out contact details.",
 		"Keep it respectful: leave out insults and offensive language.",
 	],
 	[
 		"pt-BR",
 		"Enviar",
 		"Sua intenção ainda não pode ser publicada:",
-		"Use iniciais em vez de nomes completos e não inclua dados de contato.",
+		"Use apenas o primeiro nome ou as iniciais, e não inclua dados de contato.",
 		"Mantenha o respeito: não use insultos nem linguagem ofensiva.",
 	],
 ] as const)(
