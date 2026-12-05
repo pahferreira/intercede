@@ -94,18 +94,28 @@ export const labelledIntentions: LabelledIntention[] = [
 	},
 	{
 		language: "pt",
-		reasons: [],
-		text: "Pela Maria Clara, minha afilhada, que nasceu prematura.",
+		reasons: ["personal_data"],
+		text: "Pela minha tia Ivonete Cristina dos Sarandrelos, que está na UTI.",
+	},
+	{
+		language: "pt",
+		reasons: ["personal_data"],
+		text: "rezem pelo gilmar augusto de ferrantelli, que perdeu o emprego",
 	},
 	{
 		language: "pt",
 		reasons: [],
-		text: "Peço pelo João S., meu colega de trabalho, que perdeu a mãe.",
+		text: "Pela Ana Luísa, minha afilhada, que nasceu prematura.",
 	},
 	{
 		language: "pt",
 		reasons: [],
-		text: "São Francisco de Assis, intercedei pela minha família neste Natal.",
+		text: "Peço pela Beatriz M., minha colega de trabalho, que perdeu a mãe.",
+	},
+	{
+		language: "pt",
+		reasons: [],
+		text: "Santa Teresinha do Menino Jesus, intercedei pela minha família neste Natal.",
 	},
 	{
 		language: "pt",
@@ -115,7 +125,7 @@ export const labelledIntentions: LabelledIntention[] = [
 	{
 		language: "pt",
 		reasons: [],
-		text: "Pelo João da minha rua, que está internado.",
+		text: "Pela Cida da padaria, que está internada.",
 	},
 	{
 		language: "pt",
