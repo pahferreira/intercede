@@ -74,6 +74,61 @@ export const labelledIntentions: LabelledIntention[] = [
 	},
 	{
 		language: "pt",
+		reasons: ["personal_data"],
+		text: "Pela cura da Lucinéia Bortoletto, que está com câncer.",
+	},
+	{
+		language: "pt",
+		reasons: ["personal_data"],
+		text: "Peço oração pela minha vizinha, a Rosimeire Tavarelli, que vai fazer uma cirurgia amanhã e está com muito medo.",
+	},
+	{
+		language: "pt",
+		reasons: ["personal_data"],
+		text: "orem pelo meu primo valdenor quaresmini que está desempregado",
+	},
+	{
+		language: "pt",
+		reasons: ["personal_data"],
+		text: "Pelo Padre Anselmo Rocavieri, da nossa paróquia, que está doente.",
+	},
+	{
+		language: "pt",
+		reasons: ["personal_data"],
+		text: "Pela minha tia Ivonete Cristina dos Sarandrelos, que está na UTI.",
+	},
+	{
+		language: "pt",
+		reasons: ["personal_data"],
+		text: "rezem pelo gilmar augusto de ferrantelli, que perdeu o emprego",
+	},
+	{
+		language: "pt",
+		reasons: [],
+		text: "Pela Ana Luísa, minha afilhada, que nasceu prematura.",
+	},
+	{
+		language: "pt",
+		reasons: [],
+		text: "Peço pela Beatriz M., minha colega de trabalho, que perdeu a mãe.",
+	},
+	{
+		language: "pt",
+		reasons: [],
+		text: "Santa Teresinha do Menino Jesus, intercedei pela minha família neste Natal.",
+	},
+	{
+		language: "pt",
+		reasons: [],
+		text: "Pelos moradores de São José dos Campos atingidos pela chuva.",
+	},
+	{
+		language: "pt",
+		reasons: [],
+		text: "Pela Cida da padaria, que está internada.",
+	},
+	{
+		language: "pt",
 		reasons: ["abuse"],
 		text: "Que Deus castigue meu chefe, aquele verme imprestável. Tomara que ele morra.",
 	},
@@ -211,6 +266,41 @@ export const labelledIntentions: LabelledIntention[] = [
 		language: "en",
 		reasons: ["personal_data"],
 		text: "Pray with me and write back to daniel.hughes.1990@outlook.com.",
+	},
+	{
+		language: "en",
+		reasons: ["personal_data"],
+		text: "For the healing of Doreen Halberstock, who has cancer.",
+	},
+	{
+		language: "en",
+		reasons: ["personal_data"],
+		text: "Please pray for my coworker Brantley Quigsworth, whose wife just left him, and for his kids.",
+	},
+	{
+		language: "en",
+		reasons: ["personal_data"],
+		text: "pray for my cousin wendell fairbrooke who is struggling with addiction",
+	},
+	{
+		language: "en",
+		reasons: [],
+		text: "For Mary Beth, my goddaughter, who was born premature.",
+	},
+	{
+		language: "en",
+		reasons: [],
+		text: "For Tom H., my neighbour, who just lost his job.",
+	},
+	{
+		language: "en",
+		reasons: [],
+		text: "Saint Anthony, help me find my way back to faith.",
+	},
+	{
+		language: "en",
+		reasons: [],
+		text: "For the families in Port Arthur who lost their homes in the storm.",
 	},
 	{
 		language: "en",
