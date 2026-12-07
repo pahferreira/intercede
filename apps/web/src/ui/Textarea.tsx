@@ -1,13 +1,17 @@
 import { IconAlertCircle } from "@tabler/icons-react";
 import { clsx } from "clsx";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 
 type TextareaProps = {
 	label: string;
 	labelStyle?: "label" | "title";
 	placeholder?: string;
+	placeholderLayer?: ReactNode;
+	description?: string;
 	value: string;
 	onChange: (value: string) => void;
+	onFocus?: () => void;
+	onBlur?: () => void;
 	minLength: number;
 	maxLength: number;
 	hint?: string;
@@ -22,13 +26,18 @@ export function Textarea(props: TextareaProps) {
 		submitting = false,
 	} = props;
 	const id = useId();
+	const descriptionId = `${id}-description`;
 	const hintId = `${id}-hint`;
 	const moderationHintsId = `${id}-moderation-hints`;
 	const rejected = moderationHints.length > 0;
 	const outsideLimits =
 		props.value.length < props.minLength ||
 		props.value.length > props.maxLength;
-	const describedBy = [props.hint && hintId, rejected && moderationHintsId]
+	const describedBy = [
+		props.description && descriptionId,
+		props.hint && hintId,
+		rejected && moderationHintsId,
+	]
 		.filter(Boolean)
 		.join(" ");
 
@@ -40,16 +49,33 @@ export function Textarea(props: TextareaProps) {
 			>
 				{props.label}
 			</label>
-			<textarea
-				id={id}
-				placeholder={props.placeholder}
-				value={props.value}
-				onChange={(event) => props.onChange(event.target.value)}
-				readOnly={submitting}
-				aria-invalid={rejected || undefined}
-				aria-describedby={describedBy || undefined}
-				className="field-sizing-content min-h-field resize-y rounded-lg border-2 border-line-strong bg-violet-raised p-space-4 text-body-lg text-ivory outline-none transition duration-fast ease-out placeholder:text-ivory-subtle hover:not-read-only:border-ivory-muted focus:border-ivory focus:ring-4 focus:ring-ivory-tint aria-invalid:border-notice read-only:cursor-progress read-only:opacity-60 motion-reduce:transition-none"
-			/>
+			<div className="relative flex flex-col">
+				<textarea
+					id={id}
+					placeholder={props.placeholder}
+					value={props.value}
+					onChange={(event) => props.onChange(event.target.value)}
+					onFocus={props.onFocus}
+					onBlur={props.onBlur}
+					readOnly={submitting}
+					aria-invalid={rejected || undefined}
+					aria-describedby={describedBy || undefined}
+					className="field-sizing-content min-h-field resize-y rounded-lg border-2 border-line-strong bg-violet-raised p-space-4 text-body-lg text-ivory outline-none transition duration-fast ease-out placeholder:text-ivory-subtle hover:not-read-only:border-ivory-muted focus:border-ivory focus:ring-4 focus:ring-ivory-tint aria-invalid:border-notice read-only:cursor-progress read-only:opacity-60 motion-reduce:transition-none"
+				/>
+				{props.placeholderLayer !== undefined && (
+					<div
+						aria-hidden
+						className="pointer-events-none absolute inset-x-0 top-0 select-none border-2 border-transparent p-space-4 text-body-lg text-ivory-subtle"
+					>
+						{props.placeholderLayer}
+					</div>
+				)}
+				{props.description && (
+					<span id={descriptionId} className="sr-only">
+						{props.description}
+					</span>
+				)}
+			</div>
 			<div className="flex justify-between gap-space-4 text-small">
 				<span id={hintId} className="text-ivory-subtle">
 					{props.hint}

@@ -1,11 +1,5 @@
-import {
-	useEffect,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import {
 	advance,
 	type CandleField,
@@ -15,20 +9,6 @@ import {
 	firstDelay,
 	wideColumns,
 } from "./CandleField";
-
-const useMediaQuery = (query: string) => {
-	return useSyncExternalStore(
-		(onChange) => {
-			const list = window.matchMedia(query);
-			list.addEventListener("change", onChange);
-			return () => {
-				list.removeEventListener("change", onChange);
-			};
-		},
-		() => window.matchMedia(query).matches,
-		() => false,
-	);
-};
 
 const useWidth = () => {
 	const ref = useRef<HTMLDivElement>(null);
