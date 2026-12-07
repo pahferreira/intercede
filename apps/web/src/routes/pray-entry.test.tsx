@@ -1,8 +1,13 @@
 import { afterEach, expect, jest, test } from "bun:test";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { renderAt } from "../../test/render";
+import { typingDelays } from "./useTypingExample";
 
 const entryLabel = "What would you like to pray for today?";
+
+const tick = 10;
+
+const afterSixLetters = typingDelays.first + typingDelays.type * 5;
 
 const afterMs = (ms: number) => {
 	act(() => {
@@ -22,8 +27,8 @@ const hasCaret = () => Boolean(exampleLayer()?.querySelector("span"));
 
 const watchExample = (ms: number) => {
 	const seen: string[] = [];
-	for (let elapsed = 0; elapsed < ms; elapsed += 10) {
-		afterMs(10);
+	for (let elapsed = 0; elapsed < ms; elapsed += tick) {
+		afterMs(tick);
 		const text = typedExample() ?? "";
 		if (seen.at(-1) !== text) seen.push(text);
 	}
@@ -67,7 +72,7 @@ test("the sample is typed at a caret that follows it", async () => {
 	await renderAt("/pray", "en");
 	await screen.findByRole("textbox", { name: entryLabel });
 
-	afterMs(600 + 60 * 5);
+	afterMs(afterSixLetters);
 
 	expect(typedExample()).toBe("For th");
 	expect(hasCaret()).toBe(true);
@@ -77,7 +82,7 @@ test("focusing the field stops the sample in full and without a caret", async ()
 	jest.useFakeTimers();
 	await renderAt("/pray", "en");
 	const field = await screen.findByRole("textbox", { name: entryLabel });
-	afterMs(600 + 60 * 5);
+	afterMs(afterSixLetters);
 
 	act(() => {
 		field.focus();
@@ -114,10 +119,10 @@ test("blurring an empty field starts the samples again after 2s", async () => {
 	act(() => {
 		field.blur();
 	});
-	afterMs(1990);
+	afterMs(typingDelays.resume - tick);
 	expect(typedExample()).toBe("For the families");
 
-	afterMs(20);
+	afterMs(2 * tick);
 	expect(typedExample()).toBe("For the familie");
 	expect(hasCaret()).toBe(true);
 });

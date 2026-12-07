@@ -5,93 +5,113 @@ const Phase = {
 	Deleting: "deleting",
 } as const;
 
-type Typing = {
-	index: number;
+type Cursor = {
+	sample: number;
 	length: number;
 	phase: (typeof Phase)[keyof typeof Phase];
 };
 
-export type TypingExampleOptions = {
-	samples: readonly string[];
-	paused: boolean;
-	still: boolean;
+const Mode = {
+	Running: "running",
+	Paused: "paused",
+	Still: "still",
+} as const;
+
+export const typingDelays = {
+	first: 600,
+	type: 60,
+	hold: 2000,
+	delete: 30,
+	next: 500,
+	resume: 2000,
+} as const;
+
+const sampleAt = (samples: readonly string[], index: number) => {
+	return samples[index] ?? "";
 };
 
-const firstDelay = 600;
-const typeDelay = 60;
-const holdDelay = 2000;
-const deleteDelay = 30;
-const nextDelay = 500;
-const resumeDelay = 2000;
-
-const advance = (typing: Typing, samples: readonly string[]) => {
-	const full = samples[typing.index]?.length ?? 0;
-	if (typing.phase === Phase.Typing) {
-		const length = Math.min(typing.length + 1, full);
+const advance = (cursor: Cursor, samples: readonly string[]) => {
+	const full = sampleAt(samples, cursor.sample).length;
+	if (cursor.phase === Phase.Typing) {
+		const length = Math.min(cursor.length + 1, full);
 		return length < full
-			? { typing: { ...typing, length }, delay: typeDelay }
+			? { cursor: { ...cursor, length }, delay: typingDelays.type }
 			: {
-					typing: { ...typing, length, phase: Phase.Deleting },
-					delay: holdDelay,
+					cursor: { ...cursor, length, phase: Phase.Deleting },
+					delay: typingDelays.hold,
 				};
 	}
-	const length = Math.max(typing.length - 1, 0);
+	const length = Math.max(cursor.length - 1, 0);
 	return length > 0
-		? { typing: { ...typing, length }, delay: deleteDelay }
+		? { cursor: { ...cursor, length }, delay: typingDelays.delete }
 		: {
-				typing: {
-					index: (typing.index + 1) % samples.length,
+				cursor: {
+					sample: (cursor.sample + 1) % samples.length,
 					length,
 					phase: Phase.Typing,
 				},
-				delay: nextDelay,
+				delay: typingDelays.next,
 			};
 };
 
-const start: Typing = { index: 0, length: 0, phase: Phase.Typing };
+const start: Cursor = { sample: 0, length: 0, phase: Phase.Typing };
 
-export function useTypingExample(options: TypingExampleOptions) {
-	const [typing, setTyping] = useState(start);
-	const latest = useRef(start);
-	const samples = useRef(options.samples);
-	const interrupted = useRef(false);
-	samples.current = options.samples;
-	const halted = options.paused || options.still;
+export function useTypingExample(options: {
+	samples: readonly string[];
+	paused: boolean;
+	reducedMotion: boolean;
+}) {
+	const [cursor, setCursor] = useState(start);
+	const cursorRef = useRef(start);
+	const samplesRef = useRef(options.samples);
+	const resuming = useRef(false);
+	samplesRef.current = options.samples;
+	const mode = options.reducedMotion
+		? Mode.Still
+		: options.paused
+			? Mode.Paused
+			: Mode.Running;
+	const running = mode === Mode.Running;
 
 	useEffect(() => {
-		if (halted) {
-			interrupted.current = true;
+		if (!running) {
+			resuming.current = true;
 			return;
 		}
-		let current = interrupted.current
+		const show = (next: Cursor) => {
+			cursorRef.current = next;
+			setCursor(next);
+		};
+		let current: Cursor = resuming.current
 			? {
-					index: latest.current.index,
-					length: samples.current[latest.current.index]?.length ?? 0,
+					...cursorRef.current,
+					length: sampleAt(samplesRef.current, cursorRef.current.sample).length,
 					phase: Phase.Deleting,
 				}
-			: latest.current;
+			: cursorRef.current;
 		let timer: ReturnType<typeof setTimeout>;
 		const step = () => {
-			const next = advance(current, samples.current);
-			current = next.typing;
-			latest.current = current;
-			setTyping(current);
+			const next = advance(current, samplesRef.current);
+			current = next.cursor;
+			show(current);
 			timer = setTimeout(step, next.delay);
 		};
-		latest.current = current;
-		setTyping(current);
-		timer = setTimeout(step, interrupted.current ? resumeDelay : firstDelay);
+		show(current);
+		timer = setTimeout(
+			step,
+			resuming.current ? typingDelays.resume : typingDelays.first,
+		);
 		return () => {
 			clearTimeout(timer);
 		};
-	}, [halted]);
+	}, [running]);
 
-	if (options.still) {
-		return { text: options.samples[0] ?? "", caret: false };
+	if (mode === Mode.Still) {
+		return { text: sampleAt(options.samples, 0), caret: false };
 	}
-	const sample = options.samples[typing.index] ?? "";
-	if (options.paused) {
+	const sample = sampleAt(options.samples, cursor.sample);
+	if (mode === Mode.Paused) {
 		return { text: sample, caret: false };
 	}
-	return { text: sample.slice(0, typing.length), caret: true };
+	return { text: sample.slice(0, cursor.length), caret: true };
 }

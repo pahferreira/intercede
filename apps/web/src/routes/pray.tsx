@@ -24,8 +24,8 @@ import { SuggestionCard } from "../ui/SuggestionCard";
 import { Textarea } from "../ui/Textarea";
 import { Composer, type Exchange, useChat } from "./useChat";
 import type { CommitControls } from "./useCommit";
+import { useEntryForm } from "./useEntryForm";
 import { usePrayRoute } from "./usePrayRoute";
-import { useTypingExample } from "./useTypingExample";
 
 const minLength = 1;
 const maxLength = 1000;
@@ -92,21 +92,11 @@ type EntryFormProps = {
 
 function EntryForm(props: EntryFormProps) {
 	const { t } = useLingui();
-	const [text, setText] = useState("");
-	const [focused, setFocused] = useState(false);
-	const entry = text.trim();
-	const firstSample = t`For the families`;
-	const samples = [
-		firstSample,
-		t`For the health of the elderly`,
-		t`For youth groups`,
-		t`For Catholic communities and groups`,
-	];
-	const example = useTypingExample({
-		samples,
-		paused: focused || text !== "",
-		still: useMediaQuery("(prefers-reduced-motion: reduce)"),
+	const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+	const { text, setText, focus, blur, firstSample, example } = useEntryForm({
+		reducedMotion,
 	});
+	const entry = text.trim();
 
 	return (
 		<form
@@ -121,17 +111,17 @@ function EntryForm(props: EntryFormProps) {
 				labelStyle="title"
 				value={text}
 				onChange={setText}
-				onFocus={() => setFocused(true)}
-				onBlur={() => setFocused(false)}
+				onFocus={focus}
+				onBlur={blur}
 				placeholderLayer={
-					text === "" ? (
+					example && (
 						<>
 							{example.text}
 							{example.caret && (
-								<span className="ml-px inline-block h-lh animate-blink border-l-2 border-ivory-subtle align-bottom motion-reduce:animate-none" />
+								<span className="inline-block h-lh animate-blink border-l-2 border-ivory-subtle align-bottom motion-reduce:animate-none" />
 							)}
 						</>
-					) : undefined
+					)
 				}
 				description={t`For example: ${firstSample}`}
 				minLength={minLength}
