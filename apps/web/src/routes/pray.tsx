@@ -6,6 +6,7 @@ import {
 	IconX,
 } from "@tabler/icons-react";
 import { useState } from "react";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useOnline } from "../hooks/useOnline";
 import { useTurnstile } from "../hooks/useTurnstile";
 import { Button } from "../ui/Button";
@@ -23,6 +24,7 @@ import { SuggestionCard } from "../ui/SuggestionCard";
 import { Textarea } from "../ui/Textarea";
 import { Composer, type Exchange, useChat } from "./useChat";
 import type { CommitControls } from "./useCommit";
+import { useEntryForm } from "./useEntryForm";
 import { usePrayRoute } from "./usePrayRoute";
 
 const minLength = 1;
@@ -83,6 +85,22 @@ function PublishedNotice(props: PublishedNoticeProps) {
 	);
 }
 
+type TypingExampleProps = {
+	text: string;
+	caret: boolean;
+};
+
+function TypingExample(props: TypingExampleProps) {
+	return (
+		<>
+			{props.text}
+			{props.caret && (
+				<span className="inline-block h-lh animate-blink border-l-2 border-ivory-subtle align-bottom motion-reduce:animate-none" />
+			)}
+		</>
+	);
+}
+
 type EntryFormProps = {
 	online: boolean;
 	onSend: (entry: string) => void;
@@ -90,7 +108,10 @@ type EntryFormProps = {
 
 function EntryForm(props: EntryFormProps) {
 	const { t } = useLingui();
-	const [text, setText] = useState("");
+	const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+	const { text, setText, focus, blur, firstSample, example } = useEntryForm({
+		reducedMotion,
+	});
 	const entry = text.trim();
 
 	return (
@@ -106,6 +127,12 @@ function EntryForm(props: EntryFormProps) {
 				labelStyle="title"
 				value={text}
 				onChange={setText}
+				onFocus={focus}
+				onBlur={blur}
+				placeholderLayer={
+					example && <TypingExample text={example.text} caret={example.caret} />
+				}
+				description={t`For example: ${firstSample}`}
 				minLength={minLength}
 				maxLength={maxLength}
 			/>
