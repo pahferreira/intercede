@@ -85,6 +85,22 @@ function PublishedNotice(props: PublishedNoticeProps) {
 	);
 }
 
+type TypingExampleProps = {
+	text: string;
+	caret: boolean;
+};
+
+function TypingExample(props: TypingExampleProps) {
+	return (
+		<>
+			{props.text}
+			{props.caret && (
+				<span className="inline-block h-lh animate-blink border-l-2 border-ivory-subtle align-bottom motion-reduce:animate-none" />
+			)}
+		</>
+	);
+}
+
 type EntryFormProps = {
 	online: boolean;
 	onSend: (entry: string) => void;
@@ -114,14 +130,7 @@ function EntryForm(props: EntryFormProps) {
 				onFocus={focus}
 				onBlur={blur}
 				placeholderLayer={
-					example && (
-						<>
-							{example.text}
-							{example.caret && (
-								<span className="inline-block h-lh animate-blink border-l-2 border-ivory-subtle align-bottom motion-reduce:animate-none" />
-							)}
-						</>
-					)
+					example && <TypingExample text={example.text} caret={example.caret} />
 				}
 				description={t`For example: ${firstSample}`}
 				minLength={minLength}
