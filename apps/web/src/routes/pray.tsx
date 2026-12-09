@@ -274,7 +274,7 @@ function Chat(props: ChatProps) {
 					</StatusMessage>
 				)}
 				{props.selected.size > 0 && (
-					<div className="sticky bottom-space-4 flex flex-col items-center gap-space-2 pt-space-3">
+					<div className="sticky bottom-above-consent-space-4 flex flex-col items-center gap-space-2 pt-space-3">
 						{props.commit.failed && (
 							<StatusMessage
 								tone="danger"
@@ -305,7 +305,7 @@ function Chat(props: ChatProps) {
 				</div>
 			)}
 			{composer !== undefined && composer !== Composer.Finished && (
-				<div className="sticky bottom-0 -mx-space-4 bg-violet md:mx-0">
+				<div className="sticky bottom-above-consent-0 -mx-space-4 bg-violet md:mx-0">
 					<MessageBox
 						value={reply}
 						onChange={setReply}

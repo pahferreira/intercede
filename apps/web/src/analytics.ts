@@ -153,6 +153,10 @@ export function track<E extends EventName>(event: E, props: EventProps<E>) {
 	posthog?.capture(event, allowlisted(event, props));
 }
 
+export function hasConsentChoices() {
+	return posthog !== undefined;
+}
+
 export function isConsentBannerVisible() {
 	if (!posthog) {
 		return false;
