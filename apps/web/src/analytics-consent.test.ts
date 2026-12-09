@@ -123,6 +123,40 @@ test("after the Visitor allows, page views and events carry a persistent id kept
 	expect(localStorage.getItem(`ph_${key}_posthog`)).toContain(id);
 });
 
+test("after the Visitor allows, exceptions carry the persistent id", async () => {
+	const { key, client } = visit();
+	await delivered(key);
+
+	answerConsent("allowed");
+	throwOutsideReact();
+	const events = persistent(await delivered(key));
+
+	const exceptions = events.filter(({ event }) => event === "$exception");
+	expect(exceptions).toHaveLength(1);
+	expect(exceptions[0]?.properties.distinct_id).toBe(client.get_distinct_id());
+});
+
+test.each(["allowed", "declined"] as const)(
+	"answering %s again from Privacy choices just closes the banner",
+	async (choice) => {
+		const { key, client } = visit();
+		answerConsent(choice);
+		const id = client.get_distinct_id();
+		await delivered(key);
+		batches.length = 0;
+
+		reopenConsentBanner();
+		answerConsent(choice);
+		const events = await delivered(key);
+
+		expect(isConsentBannerVisible()).toBe(false);
+		expect(events.map(({ event }) => event)).not.toContain(
+			"analytics_consent_answered",
+		);
+		expect(client.get_distinct_id()).toBe(id);
+	},
+);
+
 test("a Visitor who declines stays counted cookieless, keeps only PostHog's consent answer and is not asked again on the next visit", async () => {
 	const { key } = visit();
 	expect(isConsentBannerVisible()).toBe(true);

@@ -1,4 +1,14 @@
-import { analyticsClient, type ConsentChoice, track } from "./analytics";
+import {
+	analyticsClient,
+	type ConsentChoice,
+	type ConsentStatus,
+	track,
+} from "./analytics";
+
+const statusAfter: Record<ConsentChoice, ConsentStatus> = {
+	allowed: "granted",
+	declined: "denied",
+};
 
 let reopened = false;
 
@@ -41,14 +51,17 @@ export function answerConsent(choice: ConsentChoice) {
 	if (!posthog) {
 		return;
 	}
-	if (choice === "allowed") {
-		posthog.opt_in_capturing({ captureEventName: false });
-	} else {
-		if (posthog.get_explicit_consent_status() === "granted") {
-			posthog.reset();
+	const status = posthog.get_explicit_consent_status();
+	if (status !== statusAfter[choice]) {
+		if (choice === "allowed") {
+			posthog.opt_in_capturing({ captureEventName: false });
+		} else {
+			if (status === "granted") {
+				posthog.reset();
+			}
+			posthog.opt_out_capturing();
 		}
-		posthog.opt_out_capturing();
+		track("analytics_consent_answered", { choice });
 	}
 	setReopened(false);
-	track("analytics_consent_answered", { choice });
 }
