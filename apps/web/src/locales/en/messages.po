@@ -68,7 +68,7 @@ msgstr "1 Timothy 2:1-2"
 msgid "A place where you can share your faith around the world"
 msgstr "A place where you can share your faith around the world"
 
-#: src/consent-banner.tsx:33
+#: src/consent-banner.tsx:43
 msgid "Allow"
 msgstr "Allow"
 
@@ -133,7 +133,7 @@ msgstr "Couldn't verify, try again."
 msgid "Dismiss"
 msgstr "Dismiss"
 
-#: src/consent-banner.tsx:40
+#: src/consent-banner.tsx:46
 msgid "Don't allow"
 msgstr "Don't allow"
 
@@ -217,7 +217,7 @@ msgstr "Looking for intentions…"
 msgid "Need prayer?"
 msgstr "Need prayer?"
 
-#: src/layout.tsx:31
+#: src/layout.tsx:33
 #: src/routes/committed.tsx:33
 #: src/routes/pray.tsx:303
 msgid "New search"
@@ -258,8 +258,8 @@ msgstr "Pray for Others"
 msgid "Pray for someone too"
 msgstr "Pray for someone too"
 
-#: src/consent-banner.tsx:17
-#: src/consent-banner.tsx:60
+#: src/consent-banner.tsx:31
+#: src/consent-banner.tsx:69
 msgid "Privacy choices"
 msgstr "Privacy choices"
 
@@ -375,7 +375,7 @@ msgstr "Want to pray for someone?"
 msgid "We couldn't check your intention right now. Please try again in a moment."
 msgstr "We couldn't check your intention right now. Please try again in a moment."
 
-#: src/consent-banner.tsx:22
+#: src/consent-banner.tsx:36
 msgid "We count visits anonymously to improve Intercede. May we remember this device between visits? Nothing you write is ever included."
 msgstr "We count visits anonymously to improve Intercede. May we remember this device between visits? Nothing you write is ever included."
 
@@ -403,7 +403,7 @@ msgstr "Write your <0>intention</0> and entrust it to God, knowing that others c
 msgid "You committed to pray for these intentions:"
 msgstr "You committed to pray for these intentions:"
 
-#: src/layout.tsx:44
+#: src/layout.tsx:46
 msgid "You're offline. Sending and committing will come back when you reconnect."
 msgstr "You're offline. Sending and committing will come back when you reconnect."
 

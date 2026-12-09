@@ -1,7 +1,21 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { hasConsentChoices, reopenConsentBanner } from "./analytics";
-import { privacyChoicesId, useConsentBanner } from "./hooks/useConsentBanner";
+import { clsx } from "clsx";
+import type { ConsentChoice } from "./analytics";
+import {
+	answerConsent,
+	hasConsentChoices,
+	reopenConsentBanner,
+} from "./consent";
 import { Button } from "./ui/Button";
+import { linkUnderline } from "./ui/Link";
+import { useConsentBanner } from "./useConsentBanner";
+
+const privacyChoicesId = "privacy-choices";
+
+function answer(choice: ConsentChoice) {
+	answerConsent(choice);
+	document.getElementById(privacyChoicesId)?.focus();
+}
 
 export function ConsentBanner() {
 	const { t } = useLingui();
@@ -25,18 +39,10 @@ export function ConsentBanner() {
 					</Trans>
 				</p>
 				<div className="grid shrink-0 grid-cols-2 gap-space-2">
-					<Button
-						variant="secondary"
-						block
-						onClick={() => banner.answer("allowed")}
-					>
+					<Button variant="secondary" block onClick={() => answer("allowed")}>
 						<Trans>Allow</Trans>
 					</Button>
-					<Button
-						variant="secondary"
-						block
-						onClick={() => banner.answer("declined")}
-					>
+					<Button variant="secondary" block onClick={() => answer("declined")}>
 						<Trans>Don't allow</Trans>
 					</Button>
 				</div>
@@ -55,7 +61,10 @@ export function PrivacyChoicesButton() {
 			type="button"
 			id={privacyChoicesId}
 			onClick={reopenConsentBanner}
-			className="inline-flex min-h-control-md cursor-pointer items-center rounded-sm px-space-2 text-small text-ivory-muted underline decoration-line-strong decoration-2 underline-offset-3 transition-colors hover:text-ivory hover:decoration-ivory"
+			className={clsx(
+				linkUnderline,
+				"inline-flex min-h-control-md cursor-pointer items-center px-space-2 text-small text-ivory-muted hover:text-ivory",
+			)}
 		>
 			<Trans>Privacy choices</Trans>
 		</button>

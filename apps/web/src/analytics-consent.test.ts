@@ -1,40 +1,14 @@
 import { afterAll, afterEach, beforeEach, expect, jest, test } from "bun:test";
+import { batches, forgetPostHog, PostHog } from "../test/posthog-js";
+import { initAnalytics, track } from "./analytics";
 import {
 	answerConsent,
-	initAnalytics,
 	isConsentBannerVisible,
 	reopenConsentBanner,
 	subscribeToConsentBanner,
-	track,
-} from "./analytics";
+} from "./consent";
 
 type SentEvent = { event: string; properties: Record<string, unknown> };
-
-const batches: { url: string; body: string }[] = [];
-
-function decode(body: unknown) {
-	if (typeof body === "string") {
-		return body.startsWith("data=")
-			? atob(decodeURIComponent(body.slice("data=".length)))
-			: body;
-	}
-	const bytes = new Uint8Array(body as ArrayBuffer);
-	return new TextDecoder().decode(
-		bytes[0] === 0x1f ? Bun.gunzipSync(bytes) : bytes,
-	);
-}
-
-const browser = { fetch: window.fetch, globalFetch: globalThis.fetch };
-const postHogIngest = async (url: string, init?: RequestInit) => {
-	batches.push({ url: String(url), body: decode(init?.body) });
-	return new Response("{}", { status: 200 });
-};
-Object.assign(window, { fetch: postHogIngest });
-Object.assign(globalThis, { fetch: postHogIngest });
-await import("posthog-js/dist/exception-autocapture");
-const { PostHog } = await import("posthog-js");
-Object.assign(window, { fetch: browser.fetch });
-Object.assign(globalThis, { fetch: browser.globalFetch });
 
 let token = 0;
 
@@ -91,14 +65,7 @@ afterEach(() => {
 	// A fake timer still pending when real timers return stalls the timers of later test files.
 	jest.advanceTimersByTime(5000);
 	jest.useRealTimers();
-	Reflect.deleteProperty(history, "pushState");
-	Reflect.deleteProperty(history, "replaceState");
-	history.replaceState({}, "", "/");
-	for (const cookie of document.cookie.split("; ").filter(Boolean)) {
-		const name = cookie.split("=")[0];
-		// biome-ignore lint/suspicious/noDocumentCookie: happy-dom has no Cookie Store API to clear PostHog's cookie between tests
-		document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-	}
+	forgetPostHog();
 });
 
 afterAll(() => {
@@ -125,6 +92,11 @@ test("until the Visitor answers, page views, events and exceptions go out cookie
 	expect(storedKeys()).toEqual({ cookies: "", localStorage: [] });
 });
 
+function consentAnswer(events: SentEvent[]) {
+	return events.find(({ event }) => event === "analytics_consent_answered")
+		?.properties;
+}
+
 function persistent(events: SentEvent[]) {
 	return events.filter(({ properties }) => !properties.$cookieless_mode);
 }
@@ -143,10 +115,7 @@ test("after the Visitor allows, page views and events carry a persistent id kept
 	expect(events.map(({ event }) => event).sort()).toEqual(
 		["$pageview", "analytics_consent_answered", "entry_sent"].sort(),
 	);
-	expect(
-		events.find(({ event }) => event === "analytics_consent_answered")
-			?.properties,
-	).toMatchObject({ choice: "allowed" });
+	expect(consentAnswer(events)).toMatchObject({ choice: "allowed" });
 	for (const { properties } of events) {
 		expect(properties.distinct_id).toBe(id);
 	}
@@ -164,10 +133,10 @@ test("a Visitor who declines stays counted cookieless, keeps only PostHog's cons
 
 	expect(isConsentBannerVisible()).toBe(false);
 	expect(persistent(events)).toEqual([]);
-	expect(
-		events.find(({ event }) => event === "analytics_consent_answered")
-			?.properties,
-	).toMatchObject({ choice: "declined", distinct_id: "$posthog_cookieless" });
+	expect(consentAnswer(events)).toMatchObject({
+		choice: "declined",
+		distinct_id: "$posthog_cookieless",
+	});
 	expect(events.map(({ event }) => event)).toContain("entry_sent");
 	expect(storedKeys()).toEqual({
 		cookies: "",
@@ -211,10 +180,7 @@ test("a Visitor who allowed and then declines from Privacy choices loses the per
 	}
 	expect(JSON.stringify(events)).not.toContain(allowedId);
 	expect(client.get_distinct_id()).not.toBe(allowedId);
-	expect(
-		events.find(({ event }) => event === "analytics_consent_answered")
-			?.properties,
-	).toMatchObject({ choice: "declined" });
+	expect(consentAnswer(events)).toMatchObject({ choice: "declined" });
 	expect(storedKeys()).toEqual({
 		cookies: "",
 		localStorage: [`__ph_opt_in_out_${key}`],

@@ -1,12 +1,5 @@
 import { useSyncExternalStore } from "react";
-import {
-	answerConsent,
-	type ConsentChoice,
-	isConsentBannerVisible,
-	subscribeToConsentBanner,
-} from "../analytics";
-
-export const privacyChoicesId = "privacy-choices";
+import { isConsentBannerVisible, subscribeToConsentBanner } from "./consent";
 
 const barHeight = "--consent-bar";
 
@@ -25,16 +18,11 @@ function measure(bar: HTMLElement | null) {
 	};
 }
 
-function answer(choice: ConsentChoice) {
-	answerConsent(choice);
-	document.getElementById(privacyChoicesId)?.focus();
-}
-
 export function useConsentBanner() {
 	const visible = useSyncExternalStore(
 		subscribeToConsentBanner,
 		isConsentBannerVisible,
 		() => false,
 	);
-	return { visible, measure, answer };
+	return { visible, measure };
 }

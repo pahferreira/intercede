@@ -68,7 +68,7 @@ msgstr "1Tm 2,1-2"
 msgid "A place where you can share your faith around the world"
 msgstr "Um lugar para compartilhar sua fé com o mundo todo"
 
-#: src/consent-banner.tsx:33
+#: src/consent-banner.tsx:43
 msgid "Allow"
 msgstr "Permitir"
 
@@ -133,7 +133,7 @@ msgstr "Não foi possível verificar. Tente novamente."
 msgid "Dismiss"
 msgstr "Fechar"
 
-#: src/consent-banner.tsx:40
+#: src/consent-banner.tsx:46
 msgid "Don't allow"
 msgstr "Não permitir"
 
@@ -217,7 +217,7 @@ msgstr "Procurando intenções…"
 msgid "Need prayer?"
 msgstr "Precisa de oração?"
 
-#: src/layout.tsx:31
+#: src/layout.tsx:33
 #: src/routes/committed.tsx:33
 #: src/routes/pray.tsx:303
 msgid "New search"
@@ -258,8 +258,8 @@ msgstr "Rezar pelos Outros"
 msgid "Pray for someone too"
 msgstr "Reze por alguém também"
 
-#: src/consent-banner.tsx:17
-#: src/consent-banner.tsx:60
+#: src/consent-banner.tsx:31
+#: src/consent-banner.tsx:69
 msgid "Privacy choices"
 msgstr "Escolhas de privacidade"
 
@@ -375,7 +375,7 @@ msgstr "Quer rezar por alguém?"
 msgid "We couldn't check your intention right now. Please try again in a moment."
 msgstr "Não conseguimos verificar sua intenção agora. Tente novamente em instantes."
 
-#: src/consent-banner.tsx:22
+#: src/consent-banner.tsx:36
 msgid "We count visits anonymously to improve Intercede. May we remember this device between visits? Nothing you write is ever included."
 msgstr "Contamos as visitas de forma anônima para melhorar o Intercede. Podemos lembrar este dispositivo entre visitas? Nada do que você escreve é incluído."
 
@@ -403,7 +403,7 @@ msgstr "Escreva sua <0>intenção</0> e confie a Deus na certeza de que outros p
 msgid "You committed to pray for these intentions:"
 msgstr "Você se comprometeu a rezar por estas intenções:"
 
-#: src/layout.tsx:44
+#: src/layout.tsx:46
 msgid "You're offline. Sending and committing will come back when you reconnect."
 msgstr "Você está offline. Você poderá enviar e se comprometer de novo quando se reconectar."
 

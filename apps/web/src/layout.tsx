@@ -16,7 +16,9 @@ import { Link } from "./ui/Link";
 export function Layout() {
 	const chatOpen = useSearch({ strict: false, select: isChatOpen });
 	const online = useOnline();
-	const home = useLocation({ select: (location) => location.pathname === "/" });
+	const isHome = useLocation({
+		select: (location) => location.pathname === "/",
+	});
 
 	return (
 		<div className="flex min-h-dvh flex-col px-space-4 pt-space-3 pb-above-consent-space-5 md:px-space-5">
@@ -50,7 +52,7 @@ export function Layout() {
 			<main className="pt-space-5">
 				<Outlet />
 			</main>
-			{!home && (
+			{!isHome && (
 				<footer className="mt-auto flex justify-center pt-space-6">
 					<PrivacyChoicesButton />
 				</footer>

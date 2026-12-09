@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { FakePostHog } from "../test/posthog";
+import { forgetPostHog, PostHog } from "../test/posthog-js";
 import { renderAt } from "../test/render";
 import { initAnalytics } from "./analytics";
 
@@ -23,16 +23,26 @@ const copy = {
 
 const locales = ["en", "pt-BR"] as const;
 
-let posthog: FakePostHog;
+let token = 0;
+let posthog: InstanceType<typeof PostHog>;
 
 beforeEach(() => {
-	posthog = new FakePostHog();
-	initAnalytics("phc_test", posthog);
+	posthog = new PostHog();
+	initAnalytics(`phc_banner_${++token}`, posthog);
 });
 
 afterEach(() => {
 	initAnalytics(undefined, posthog);
+	forgetPostHog();
 });
+
+async function expectNoBanner() {
+	await waitFor(() => {
+		expect(screen.queryByRole("region", { name: copy.en.privacyChoices })).toBe(
+			null,
+		);
+	});
+}
 
 test.each(locales)(
 	"in %s, a Visitor who hasn't answered sees the consent banner with two choices",
@@ -88,16 +98,8 @@ test("Allow opts in, closes the banner and hands focus to Privacy choices", asyn
 
 	fireEvent.click(await screen.findByRole("button", { name: copy.en.allow }));
 
-	await waitFor(() => {
-		expect(screen.queryByRole("region", { name: copy.en.privacyChoices })).toBe(
-			null,
-		);
-	});
+	await expectNoBanner();
 	expect(posthog.get_explicit_consent_status()).toBe("granted");
-	expect(posthog.events).toContainEqual({
-		event: "analytics_consent_answered",
-		properties: { choice: "allowed" },
-	});
 	expect(document.activeElement).toBe(
 		screen.getByRole("button", { name: copy.en.privacyChoices }),
 	);
@@ -108,30 +110,21 @@ test("Don't allow opts out and closes the banner", async () => {
 
 	fireEvent.click(await screen.findByRole("button", { name: copy.en.decline }));
 
-	await waitFor(() => {
-		expect(screen.queryByRole("region", { name: copy.en.privacyChoices })).toBe(
-			null,
-		);
-	});
+	await expectNoBanner();
 	expect(posthog.get_explicit_consent_status()).toBe("denied");
-	expect(posthog.events).toContainEqual({
-		event: "analytics_consent_answered",
-		properties: { choice: "declined" },
-	});
 });
 
 test("a Visitor who already answered doesn't see the banner", async () => {
-	posthog.status = "denied";
+	posthog.opt_out_capturing();
 	await renderAt("/request-intention", "en");
 
 	await screen.findByRole("button", { name: copy.en.privacyChoices });
-	expect(screen.queryByRole("region", { name: copy.en.privacyChoices })).toBe(
-		null,
-	);
+	await expectNoBanner();
 });
 
 test("Privacy choices brings the banner back, so a Visitor who allowed can withdraw", async () => {
-	posthog.status = "granted";
+	posthog.opt_in_capturing();
+	const allowedId = posthog.get_distinct_id();
 	await renderAt("/request-intention", "en");
 
 	fireEvent.click(
@@ -139,13 +132,9 @@ test("Privacy choices brings the banner back, so a Visitor who allowed can withd
 	);
 	fireEvent.click(await screen.findByRole("button", { name: copy.en.decline }));
 
-	await waitFor(() => {
-		expect(screen.queryByRole("region", { name: copy.en.privacyChoices })).toBe(
-			null,
-		);
-	});
+	await expectNoBanner();
 	expect(posthog.get_explicit_consent_status()).toBe("denied");
-	expect(posthog.resets).toBe(1);
+	expect(posthog.get_distinct_id()).not.toBe(allowedId);
 });
 
 test("without a PostHog key there is no banner and no Privacy choices", async () => {
@@ -153,9 +142,7 @@ test("without a PostHog key there is no banner and no Privacy choices", async ()
 	await renderAt("/request-intention", "en");
 
 	await screen.findByRole("textbox");
-	expect(screen.queryByRole("region", { name: copy.en.privacyChoices })).toBe(
-		null,
-	);
+	await expectNoBanner();
 	expect(screen.queryByRole("button", { name: copy.en.privacyChoices })).toBe(
 		null,
 	);
