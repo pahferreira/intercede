@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { goOffline, goOnline } from "../../test/network";
+import { pendingConsent } from "../../test/posthog";
 import { renderAt, type SubmitIntention } from "../../test/render";
 import { installTurnstile } from "../../test/turnstile";
 import { initAnalytics } from "../analytics";
@@ -9,6 +10,7 @@ const entryLabel = "What would you like to pray for today?";
 
 let events: { event: string; properties: unknown }[] = [];
 const posthog = {
+	...pendingConsent,
 	init: () => {},
 	capture: (event: string, properties: unknown) => {
 		events.push({ event, properties });

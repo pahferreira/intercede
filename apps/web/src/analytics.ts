@@ -7,6 +7,10 @@ const rejectionReasons = [
 	"off_topic",
 ] as const;
 
+const consentChoices = ["allowed", "declined"] as const;
+
+export type ConsentChoice = (typeof consentChoices)[number];
+
 const events = {
 	home_viewed: {},
 	home_door_clicked: {
@@ -23,6 +27,7 @@ const events = {
 	commit_clicked: { count: "count" },
 	followup_link_copied: {},
 	followup_viewed: {},
+	analytics_consent_answered: { choice: consentChoices },
 } as const;
 
 type Events = typeof events;
@@ -46,6 +51,10 @@ type PropKind = "count" | "flag" | readonly string[];
 type PostHogClient = {
 	init: (key: string, config: Partial<PostHogConfig>) => unknown;
 	capture: (event: string, properties: Record<string, unknown>) => unknown;
+	opt_in_capturing: (options: { captureEventName: false }) => unknown;
+	opt_out_capturing: () => unknown;
+	reset: () => unknown;
+	get_explicit_consent_status: () => "granted" | "denied" | "pending";
 };
 
 const followUpPath = /\/intention\/[^/?#\s"]+/g;
@@ -92,6 +101,8 @@ function withoutExceptionMessages(
 
 const config: Partial<PostHogConfig> = {
 	api_host: "/ingest",
+	opt_out_capturing_by_default: true,
+	cookieless_mode: "on_reject",
 	capture_exceptions: true,
 	disable_session_recording: true,
 	autocapture: false,
@@ -104,9 +115,11 @@ const config: Partial<PostHogConfig> = {
 		redactIntentionCodes(withoutExceptionMessages(result)),
 };
 
-const discard: PostHogClient["capture"] = () => {};
+let posthog: PostHogClient | undefined;
 
-let capture = discard;
+let reopened = false;
+
+const bannerListeners = new Set<() => void>();
 
 function isAllowed(kind: PropKind, value: unknown) {
 	if (kind === "count") {
@@ -129,13 +142,56 @@ function allowlisted(event: EventName, props: Record<string, unknown>) {
 
 export function initAnalytics(key: string | undefined, client: PostHogClient) {
 	if (!key) {
-		capture = discard;
+		posthog = undefined;
 		return;
 	}
 	client.init(key, config);
-	capture = client.capture.bind(client);
+	posthog = client;
 }
 
 export function track<E extends EventName>(event: E, props: EventProps<E>) {
-	capture(event, allowlisted(event, props));
+	posthog?.capture(event, allowlisted(event, props));
+}
+
+export function isConsentBannerVisible() {
+	if (!posthog) {
+		return false;
+	}
+	return reopened || posthog.get_explicit_consent_status() === "pending";
+}
+
+export function subscribeToConsentBanner(listener: () => void) {
+	bannerListeners.add(listener);
+	return () => {
+		bannerListeners.delete(listener);
+	};
+}
+
+function setReopened(value: boolean) {
+	reopened = value;
+	for (const listener of bannerListeners) {
+		listener();
+	}
+}
+
+export function reopenConsentBanner() {
+	if (posthog) {
+		setReopened(true);
+	}
+}
+
+export function answerConsent(choice: ConsentChoice) {
+	if (!posthog) {
+		return;
+	}
+	if (choice === "allowed") {
+		posthog.opt_in_capturing({ captureEventName: false });
+	} else {
+		if (posthog.get_explicit_consent_status() === "granted") {
+			posthog.reset();
+		}
+		posthog.opt_out_capturing();
+	}
+	setReopened(false);
+	track("analytics_consent_answered", { choice });
 }

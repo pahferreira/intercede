@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { pendingConsent } from "../../test/posthog";
 import { type FindFollowUp, renderAt } from "../../test/render";
 import { initAnalytics } from "../analytics";
 
 let events: { event: string; properties: unknown }[] = [];
 const posthog = {
+	...pendingConsent,
 	init: () => {},
 	capture: (event: string, properties: unknown) => {
 		events.push({ event, properties });

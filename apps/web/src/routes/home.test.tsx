@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen, within } from "@testing-library/react";
+import { pendingConsent } from "../../test/posthog";
 import { renderAt } from "../../test/render";
 import { initAnalytics } from "../analytics";
 import { rememberSubmitted } from "../submit-gate";
@@ -34,6 +35,7 @@ const heroDoor = async (name: string) => {
 
 let events: { event: string; properties: unknown }[] = [];
 const posthog = {
+	...pendingConsent,
 	init: () => {},
 	capture: (event: string, properties: unknown) => {
 		events.push({ event, properties });

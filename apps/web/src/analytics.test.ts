@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { PostHogConfig } from "posthog-js";
+import { pendingConsent } from "../test/posthog";
 import { initAnalytics, track } from "./analytics";
 
 function fakePostHog() {
@@ -9,6 +10,7 @@ function fakePostHog() {
 		captured,
 		inits,
 		client: {
+			...pendingConsent,
 			init: (key: string, config: Partial<PostHogConfig>) => {
 				inits.push({ key, config });
 			},
@@ -172,7 +174,7 @@ test("events reach a client whose capture depends on its own instance", () => {
 			this.captured.push(event);
 		}
 	}
-	const client = new StatefulPostHog();
+	const client = Object.assign(new StatefulPostHog(), pendingConsent);
 	initAnalytics("phc_test", client);
 
 	track("entry_sent", {});

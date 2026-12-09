@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import type { SearchEvent, Suggestion, SuggestionMatch } from "@intercede/api";
 import { fireEvent, screen } from "@testing-library/react";
 import { goOffline, goOnline } from "../../test/network";
+import { pendingConsent } from "../../test/posthog";
 import {
 	controlledSearch,
 	renderAt,
@@ -14,6 +15,7 @@ import { initAnalytics } from "../analytics";
 
 let events: { event: string; properties: unknown }[] = [];
 const posthog = {
+	...pendingConsent,
 	init: () => {},
 	capture: (event: string, properties: unknown) => {
 		events.push({ event, properties });
