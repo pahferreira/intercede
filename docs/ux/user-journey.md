@@ -86,6 +86,7 @@ The Intention text, its publication date, and "**N people committed to pray for 
 - The chat transcript lives in memory only: refresh or a new tab starts over at the Entry screen. Nothing the Intercessor writes is kept in browser storage.
 - The browser back button inside the chat goes to the Entry screen, not to a previous turn.
 - `localStorage`: UI language, submitted timestamp, Intention Codes. `sessionStorage`: committed cards only.
+- Analytics consent: PostHog keeps the Visitor's answer in `localStorage` under `__ph_opt_in_out_<POSTHOG_KEY>` (`1` allowed, `0` declined). Until the Visitor allows, PostHog stores nothing else: no cookie and no other key. After **Allow** it keeps its anonymous id in the `ph_<POSTHOG_KEY>_posthog` cookie and `localStorage` key.
 
 ### Errors and limits
 
@@ -106,13 +107,13 @@ Installable (manifest, icons) with no custom install prompt; only the browser's 
 
 No user text ever leaves in an event, through any channel:
 
-- **Funnel events** go through `track` and carry only counts and enums: `home_viewed`, `submit_viewed`, `prayer_request_submitted`, `prayer_request_rejected{reason}`, `entry_sent`, `clarifying_question_shown`, `refinement_sent{n}`, `suggestions_shown{count, fallback}`, `commit_clicked{count}`, `followup_link_copied`, `followup_viewed`.
+- **Funnel events** go through `track` and carry only counts and enums: `home_viewed`, `submit_viewed`, `prayer_request_submitted`, `prayer_request_rejected{reason}`, `entry_sent`, `clarifying_question_shown`, `refinement_sent{n}`, `suggestions_shown{count, fallback}`, `commit_clicked{count}`, `followup_link_copied`, `followup_viewed`, `analytics_consent_answered{choice: allowed | declined}`.
 - **Page views and page leaves** are captured, including client-side route changes, so visitors, sessions, bounce rate and referrers are counted.
 - **Exceptions** are captured on the web and the API with their type and stack, never their message.
 - **URLs** in any event have the Intention Code replaced: `/intention/<code>` becomes `/intention/:code`.
 - **LLM calls** report provider, model, token counts, latency and cost, never the prompt or the output.
 - **Off:** click autocapture, rage and dead clicks, heatmaps and session replay, since each records on-screen text such as Intentions.
-- **Consent** for the analytics cookie is open: #64.
+- **Cookieless until consent:** every event (page views, `track` events, exceptions) is sent for every Visitor. Until the Visitor allows, and after they decline, events go out cookieless: PostHog hashes IP and user agent server-side into a daily id and nothing is stored in the browser. **Allow** turns on the persistent id, so returning Visitors and retention are counted for those who allow. **Don't allow** after allowing removes the persistent id and PostHog's stored data. This needs cookieless server hash mode on in the PostHog project, or cookieless events are dropped.
 
 ## Scope changes from the PRD
 
