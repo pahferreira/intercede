@@ -1,24 +1,17 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { goOffline, goOnline } from "../../test/network";
-import { pendingConsent } from "../../test/posthog";
+import { FakePostHog } from "../../test/posthog";
 import { renderAt, type SubmitIntention } from "../../test/render";
 import { installTurnstile } from "../../test/turnstile";
 import { initAnalytics } from "../analytics";
 
 const entryLabel = "What would you like to pray for today?";
 
-let events: { event: string; properties: unknown }[] = [];
-const posthog = {
-	...pendingConsent,
-	init: () => {},
-	capture: (event: string, properties: unknown) => {
-		events.push({ event, properties });
-	},
-};
+let posthog = new FakePostHog();
 
 beforeEach(() => {
-	events = [];
+	posthog = new FakePostHog();
 	initAnalytics("phc_test", posthog);
 });
 
@@ -26,7 +19,7 @@ afterEach(() => {
 	initAnalytics(undefined, posthog);
 });
 
-const eventNames = () => events.map(({ event }) => event);
+const eventNames = () => posthog.events.map(({ event }) => event);
 
 const published = { code: "INT-7K3QD" };
 
@@ -231,7 +224,7 @@ test("each rejection reason is counted, never the text", async () => {
 	fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 	await screen.findByText("Leave out links, ads and repeated text.");
 
-	expect(events).toEqual([
+	expect(posthog.events).toEqual([
 		{ event: "submit_viewed", properties: {} },
 		{
 			event: "prayer_request_rejected",

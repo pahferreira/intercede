@@ -1,40 +1,21 @@
 import { expect, test } from "bun:test";
-import type { PostHogConfig } from "posthog-js";
-import { pendingConsent } from "../test/posthog";
+import { FakePostHog } from "../test/posthog";
 import { initAnalytics, track } from "./analytics";
 
-function fakePostHog() {
-	const captured: { event: string; properties: unknown }[] = [];
-	const inits: { key: string; config: Partial<PostHogConfig> }[] = [];
-	return {
-		captured,
-		inits,
-		client: {
-			...pendingConsent,
-			init: (key: string, config: Partial<PostHogConfig>) => {
-				inits.push({ key, config });
-			},
-			capture: (event: string, properties: unknown) => {
-				captured.push({ event, properties });
-			},
-		},
-	};
-}
-
 test("without a key PostHog is never initialised and events are dropped", () => {
-	const posthog = fakePostHog();
+	const posthog = new FakePostHog();
 
-	initAnalytics(undefined, posthog.client);
+	initAnalytics(undefined, posthog);
 	track("entry_sent", {});
 
 	expect(posthog.inits).toEqual([]);
-	expect(posthog.captured).toEqual([]);
+	expect(posthog.events).toEqual([]);
 });
 
 test("with a key PostHog sends through /ingest, counts page views and exceptions and never records sessions or page text", () => {
-	const posthog = fakePostHog();
+	const posthog = new FakePostHog();
 
-	initAnalytics("phc_test", posthog.client);
+	initAnalytics("phc_test", posthog);
 
 	expect(posthog.inits).toHaveLength(1);
 	expect(posthog.inits[0]).toMatchObject({
@@ -54,8 +35,8 @@ test("with a key PostHog sends through /ingest, counts page views and exceptions
 });
 
 test("a page view of a follow-up page never carries its Intention Code", () => {
-	const posthog = fakePostHog();
-	initAnalytics("phc_test", posthog.client);
+	const posthog = new FakePostHog();
+	initAnalytics("phc_test", posthog);
 	const beforeSend = posthog.inits[0]?.config.before_send;
 	if (typeof beforeSend !== "function") {
 		throw new Error("before_send is not configured");
@@ -81,8 +62,8 @@ test("a page view of a follow-up page never carries its Intention Code", () => {
 });
 
 test("an exception keeps its type and stack but never its message", () => {
-	const posthog = fakePostHog();
-	initAnalytics("phc_test", posthog.client);
+	const posthog = new FakePostHog();
+	initAnalytics("phc_test", posthog);
 	const beforeSend = posthog.inits[0]?.config.before_send;
 	if (typeof beforeSend !== "function") {
 		throw new Error("before_send is not configured");
@@ -119,8 +100,8 @@ test("an exception keeps its type and stack but never its message", () => {
 });
 
 test("events carry only their allowlisted counts and enums", () => {
-	const posthog = fakePostHog();
-	initAnalytics("phc_test", posthog.client);
+	const posthog = new FakePostHog();
+	initAnalytics("phc_test", posthog);
 
 	const leaky = {
 		count: 3,
@@ -133,7 +114,7 @@ test("events carry only their allowlisted counts and enums", () => {
 	track("commit_clicked", { count: 1 });
 	track("followup_viewed", {});
 
-	expect(posthog.captured).toEqual([
+	expect(posthog.events).toEqual([
 		{ event: "suggestions_shown", properties: { count: 3, fallback: false } },
 		{
 			event: "prayer_request_rejected",
@@ -146,45 +127,44 @@ test("events carry only their allowlisted counts and enums", () => {
 });
 
 test("free text is dropped where a count or an enum is expected", () => {
-	const posthog = fakePostHog();
-	initAnalytics("phc_test", posthog.client);
+	const posthog = new FakePostHog();
+	initAnalytics("phc_test", posthog);
 
 	track("prayer_request_rejected", {
 		reason: "my neighbour John Smith" as "spam",
 	});
 	track("commit_clicked", { count: "Maria" as unknown as number });
 
-	expect(posthog.captured).toEqual([
+	expect(posthog.events).toEqual([
 		{ event: "prayer_request_rejected", properties: {} },
 		{ event: "commit_clicked", properties: {} },
 	]);
 });
 
 test("events reach a client whose capture depends on its own instance", () => {
-	class StatefulPostHog {
+	class StatefulPostHog extends FakePostHog {
 		loaded = false;
-		captured: string[] = [];
-		init() {
+		override init() {
 			this.loaded = true;
 		}
-		capture(event: string) {
+		override capture(event: string, properties: Record<string, unknown>) {
 			if (!this.loaded) {
 				throw new Error("PostHog is not loaded");
 			}
-			this.captured.push(event);
+			super.capture(event, properties);
 		}
 	}
-	const client = Object.assign(new StatefulPostHog(), pendingConsent);
+	const client = new StatefulPostHog();
 	initAnalytics("phc_test", client);
 
 	track("entry_sent", {});
 
-	expect(client.captured).toEqual(["entry_sent"]);
+	expect(client.events.map(({ event }) => event)).toEqual(["entry_sent"]);
 });
 
 test("a home door click carries only its door and position", () => {
-	const posthog = fakePostHog();
-	initAnalytics("phc_test", posthog.client);
+	const posthog = new FakePostHog();
+	initAnalytics("phc_test", posthog);
 
 	const leaky = {
 		door: "pray",
@@ -197,7 +177,7 @@ test("a home door click carries only its door and position", () => {
 		position: "footer" as "hero",
 	});
 
-	expect(posthog.captured).toEqual([
+	expect(posthog.events).toEqual([
 		{
 			event: "home_door_clicked",
 			properties: { door: "pray", position: "closing" },

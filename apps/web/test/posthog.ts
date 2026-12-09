@@ -1,16 +1,14 @@
-export const pendingConsent = {
-	opt_in_capturing: () => {},
-	opt_out_capturing: () => {},
-	reset: () => {},
-	get_explicit_consent_status: () => "pending" as const,
-};
+import type { PostHogConfig } from "posthog-js";
+import type { ConsentStatus } from "../src/analytics";
 
 export class FakePostHog {
-	status: "granted" | "denied" | "pending" = "pending";
+	status: ConsentStatus = "pending";
+	inits: { key: string; config: Partial<PostHogConfig> }[] = [];
 	events: { event: string; properties: Record<string, unknown> }[] = [];
-	resets = 0;
 
-	init() {}
+	init(key: string, config: Partial<PostHogConfig>) {
+		this.inits.push({ key, config });
+	}
 
 	capture(event: string, properties: Record<string, unknown>) {
 		this.events.push({ event, properties });
@@ -24,9 +22,7 @@ export class FakePostHog {
 		this.status = "denied";
 	}
 
-	reset() {
-		this.resets++;
-	}
+	reset() {}
 
 	get_explicit_consent_status() {
 		return this.status;

@@ -1,20 +1,13 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { pendingConsent } from "../../test/posthog";
+import { FakePostHog } from "../../test/posthog";
 import { type FindFollowUp, renderAt } from "../../test/render";
 import { initAnalytics } from "../analytics";
 
-let events: { event: string; properties: unknown }[] = [];
-const posthog = {
-	...pendingConsent,
-	init: () => {},
-	capture: (event: string, properties: unknown) => {
-		events.push({ event, properties });
-	},
-};
+let posthog = new FakePostHog();
 
 beforeEach(() => {
-	events = [];
+	posthog = new FakePostHog();
 	initAnalytics("phc_test", posthog);
 });
 
@@ -181,18 +174,18 @@ test("viewing a follow-up is counted once, with no properties", async () => {
 	await openFollowUp("en", followUpOf("published"));
 	await screen.findByText(text);
 
-	expect(events.filter((event) => event.event === "followup_viewed")).toEqual([
-		{ event: "followup_viewed", properties: {} },
-	]);
+	expect(
+		posthog.events.filter((event) => event.event === "followup_viewed"),
+	).toEqual([{ event: "followup_viewed", properties: {} }]);
 });
 
 test("an unknown Intention Code is not counted as a follow-up view", async () => {
 	await openFollowUp("en", notFound);
 	await screen.findByRole("heading", { name: labels.en.notFound });
 
-	expect(events.filter((event) => event.event === "followup_viewed")).toEqual(
-		[],
-	);
+	expect(
+		posthog.events.filter((event) => event.event === "followup_viewed"),
+	).toEqual([]);
 });
 
 test("moving to another Intention's follow-up counts a second view", async () => {
@@ -202,7 +195,7 @@ test("moving to another Intention's follow-up counts a second view", async () =>
 	act(() => history.push("/intention/INT-2M8XR"));
 	await waitFor(() => {
 		expect(
-			events.filter((event) => event.event === "followup_viewed"),
+			posthog.events.filter((event) => event.event === "followup_viewed"),
 		).toHaveLength(2);
 	});
 });

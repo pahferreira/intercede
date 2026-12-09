@@ -1,22 +1,15 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen } from "@testing-library/react";
-import { pendingConsent } from "../../test/posthog";
+import { FakePostHog } from "../../test/posthog";
 import { renderAt, type SubmitIntention } from "../../test/render";
 import { initAnalytics } from "../analytics";
 
 const entryLabel = "What would you like to pray for today?";
 
-let events: { event: string; properties: unknown }[] = [];
-const posthog = {
-	...pendingConsent,
-	init: () => {},
-	capture: (event: string, properties: unknown) => {
-		events.push({ event, properties });
-	},
-};
+let posthog = new FakePostHog();
 
 beforeEach(() => {
-	events = [];
+	posthog = new FakePostHog();
 	initAnalytics("phc_test", posthog);
 });
 
@@ -62,7 +55,9 @@ test("Copy link puts the follow-up link on the clipboard and is counted", async 
 	expect(await navigator.clipboard.readText()).toBe(
 		"http://localhost/intention/INT-7K3QD",
 	);
-	expect(events.map(({ event }) => event)).toContain("followup_link_copied");
+	expect(posthog.events.map(({ event }) => event)).toContain(
+		"followup_link_copied",
+	);
 });
 
 test("the Intention Code is kept in localStorage", async () => {
