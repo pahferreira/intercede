@@ -7,6 +7,10 @@ const rejectionReasons = [
 	"off_topic",
 ] as const;
 
+const consentChoices = ["allowed", "declined"] as const;
+
+export type ConsentChoice = (typeof consentChoices)[number];
+
 const events = {
 	home_viewed: {},
 	home_door_clicked: {
@@ -23,6 +27,7 @@ const events = {
 	commit_clicked: { count: "count" },
 	followup_link_copied: {},
 	followup_viewed: {},
+	analytics_consent_answered: { choice: consentChoices },
 } as const;
 
 type Events = typeof events;
@@ -43,9 +48,15 @@ export type EventProps<E extends EventName> = {
 
 type PropKind = "count" | "flag" | readonly string[];
 
+export type ConsentStatus = "granted" | "denied" | "pending";
+
 type PostHogClient = {
 	init: (key: string, config: Partial<PostHogConfig>) => unknown;
 	capture: (event: string, properties: Record<string, unknown>) => unknown;
+	opt_in_capturing: (options: { captureEventName: false }) => unknown;
+	opt_out_capturing: () => unknown;
+	reset: () => unknown;
+	get_explicit_consent_status: () => ConsentStatus;
 };
 
 const followUpPath = /\/intention\/[^/?#\s"]+/g;
@@ -92,6 +103,8 @@ function withoutExceptionMessages(
 
 const config: Partial<PostHogConfig> = {
 	api_host: "/ingest",
+	opt_out_capturing_by_default: true,
+	cookieless_mode: "on_reject",
 	capture_exceptions: true,
 	disable_session_recording: true,
 	autocapture: false,
@@ -104,9 +117,7 @@ const config: Partial<PostHogConfig> = {
 		redactIntentionCodes(withoutExceptionMessages(result)),
 };
 
-const discard: PostHogClient["capture"] = () => {};
-
-let capture = discard;
+let posthog: PostHogClient | undefined;
 
 function isAllowed(kind: PropKind, value: unknown) {
 	if (kind === "count") {
@@ -129,13 +140,17 @@ function allowlisted(event: EventName, props: Record<string, unknown>) {
 
 export function initAnalytics(key: string | undefined, client: PostHogClient) {
 	if (!key) {
-		capture = discard;
+		posthog = undefined;
 		return;
 	}
 	client.init(key, config);
-	capture = client.capture.bind(client);
+	posthog = client;
 }
 
 export function track<E extends EventName>(event: E, props: EventProps<E>) {
-	capture(event, allowlisted(event, props));
+	posthog?.capture(event, allowlisted(event, props));
+}
+
+export function analyticsClient() {
+	return posthog;
 }

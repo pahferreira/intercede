@@ -1,20 +1,15 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import type { SearchEvent, Suggestion } from "@intercede/api";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { FakePostHog } from "../../test/posthog";
 import { type Commit, renderAt, searchOf } from "../../test/render";
 import { initAnalytics } from "../analytics";
 import { rememberSubmitted } from "../submit-gate";
 
-let events: { event: string; properties: unknown }[] = [];
-const posthog = {
-	init: () => {},
-	capture: (event: string, properties: unknown) => {
-		events.push({ event, properties });
-	},
-};
+let posthog = new FakePostHog();
 
 beforeEach(() => {
-	events = [];
+	posthog = new FakePostHog();
 	initAnalytics("phc_test", posthog);
 });
 
@@ -303,12 +298,12 @@ test("I commit! is counted with how many Suggestions it sends", async () => {
 	await openSuggestions("en");
 	const [first] = selectionBoxes("en") as [HTMLInputElement];
 	fireEvent.click(first);
-	events = [];
+	posthog.events = [];
 
 	fireEvent.click(screen.getByRole("button", { name: labels.en.commit }));
 	await screen.findByText(labels.en.committed);
 
-	expect(events).toEqual([
+	expect(posthog.events).toEqual([
 		{ event: "commit_clicked", properties: { count: 1 } },
 	]);
 });

@@ -7,7 +7,7 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/routes/home.tsx:189
+#: src/routes/home.tsx:190
 msgid "(opens the original on vatican.va)"
 msgstr "(opens the original on vatican.va)"
 
@@ -16,51 +16,51 @@ msgstr "(opens the original on vatican.va)"
 msgid "{0, plural, one {<0><1># person</1> committed to pray for this</0>} other {<2><3># people</3> committed to pray for this</2>}}"
 msgstr "{0, plural, one {<0><1># person</1> committed to pray for this</0>} other {<2><3># people</3> committed to pray for this</2>}}"
 
-#: src/routes/home.tsx:328
+#: src/routes/home.tsx:329
 msgid "<0>Anonymous:</0> no one knows who asked or who prayed."
 msgstr "<0>Anonymous:</0> no one knows who asked or who prayed."
 
-#: src/routes/home.tsx:334
+#: src/routes/home.tsx:335
 msgid "<0>Checked:</0> every intention is checked automatically before it is published."
 msgstr "<0>Checked:</0> every intention is checked automatically before it is published."
 
-#: src/routes/home.tsx:287
+#: src/routes/home.tsx:288
 msgid "<0>Commit to pray</0> for the ones that touch your heart."
 msgstr "<0>Commit to pray</0> for the ones that touch your heart."
 
-#: src/routes/home.tsx:314
+#: src/routes/home.tsx:315
 msgid "<0>Independent:</0> Intercede is an independent Catholic lay initiative, not linked to any parish or diocese. These are not Mass intentions."
 msgstr "<0>Independent:</0> Intercede is an independent Catholic lay initiative, not linked to any parish or diocese. These are not Mass intentions."
 
-#: src/routes/home.tsx:239
+#: src/routes/home.tsx:240
 msgid "<0>It's checked, then published</0> for intercessors, to keep every intention private and its wording appropriate."
 msgstr "<0>It's checked, then published</0> for intercessors, to keep every intention private and its wording appropriate."
 
-#: src/routes/home.tsx:243
+#: src/routes/home.tsx:244
 msgid "<0>Keep your private link</0> and see how many people have committed to pray for it."
 msgstr "<0>Keep your private link</0> and see how many people have committed to pray for it."
 
-#: src/routes/home.tsx:323
+#: src/routes/home.tsx:324
 msgid "<0>No account:</0> you don't need to sign up."
 msgstr "<0>No account:</0> you don't need to sign up."
 
-#: src/routes/home.tsx:340
+#: src/routes/home.tsx:341
 msgid "<0>Nothing kept:</0> what you type when looking for intentions is not stored."
 msgstr "<0>Nothing kept:</0> what you type when looking for intentions is not stored."
 
-#: src/routes/home.tsx:284
+#: src/routes/home.tsx:285
 msgid "<0>Receive intentions</0> from people who need prayer."
 msgstr "<0>Receive intentions</0> from people who need prayer."
 
-#: src/routes/home.tsx:281
+#: src/routes/home.tsx:282
 msgid "<0>Say what you want to pray for</0> today."
 msgstr "<0>Say what you want to pray for</0> today."
 
-#: src/routes/home.tsx:235
+#: src/routes/home.tsx:236
 msgid "<0>Write your intention</0> without saying who you are. Use initials instead of names."
 msgstr "<0>Write your intention</0> without saying who you are. Use initials instead of names."
 
-#: src/routes/home.tsx:353
+#: src/routes/home.tsx:354
 msgid "1 Timothy 2:1-2"
 msgstr "1 Timothy 2:1-2"
 
@@ -68,16 +68,20 @@ msgstr "1 Timothy 2:1-2"
 msgid "A place where you can share your faith around the world"
 msgstr "A place where you can share your faith around the world"
 
-#: src/routes/home.tsx:158
+#: src/consent-banner.tsx:43
+msgid "Allow"
+msgstr "Allow"
+
+#: src/routes/home.tsx:159
 msgid "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
 msgstr "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
 
 #: src/routes/committed.tsx:37
-#: src/routes/pray.tsx:132
+#: src/routes/pray.tsx:141
 msgid "Ask for prayer"
 msgstr "Ask for prayer"
 
-#: src/routes/pray.tsx:206
+#: src/routes/pray.tsx:215
 msgid "Be the first to ask for prayer"
 msgstr "Be the first to ask for prayer"
 
@@ -85,11 +89,11 @@ msgstr "Be the first to ask for prayer"
 msgid "Between {minLength} and {maxLength} characters."
 msgstr "Between {minLength} and {maxLength} characters."
 
-#: src/routes/home.tsx:186
+#: src/routes/home.tsx:187
 msgid "Catechism of the Catholic Church, §2635"
 msgstr "Catechism of the Catholic Church, §2635"
 
-#: src/routes/home.tsx:349
+#: src/routes/home.tsx:350
 msgid "Closing"
 msgstr "Closing"
 
@@ -101,7 +105,7 @@ msgstr "Commit to pray for this intention"
 msgid "Committed intentions"
 msgstr "Committed intentions"
 
-#: src/routes/pray.tsx:283
+#: src/routes/pray.tsx:292
 msgid "Committing…"
 msgstr "Committing…"
 
@@ -117,7 +121,7 @@ msgstr "Copy link"
 msgid "Couldn't load this intention."
 msgstr "Couldn't load this intention."
 
-#: src/routes/pray.tsx:275
+#: src/routes/pray.tsx:284
 msgid "Couldn't save your commitment."
 msgstr "Couldn't save your commitment."
 
@@ -129,7 +133,11 @@ msgstr "Couldn't verify, try again."
 msgid "Dismiss"
 msgstr "Dismiss"
 
-#: src/routes/home.tsx:354
+#: src/consent-banner.tsx:46
+msgid "Don't allow"
+msgstr "Don't allow"
+
+#: src/routes/home.tsx:355
 msgid "First of all, then, I ask that supplications, prayers, petitions, and thanksgivings be offered for <0>everyone</0>, for kings and for all in authority, that we may lead a quiet and tranquil life in all devotion and dignity."
 msgstr "First of all, then, I ask that supplications, prayers, petitions, and thanksgivings be offered for <0>everyone</0>, for kings and for all in authority, that we may lead a quiet and tranquil life in all devotion and dignity."
 
@@ -137,7 +145,7 @@ msgstr "First of all, then, I ask that supplications, prayers, petitions, and th
 msgid "For Catholic communities and groups"
 msgstr "For Catholic communities and groups"
 
-#: src/routes/pray.tsx:126
+#: src/routes/pray.tsx:135
 msgid "For example: {firstSample}"
 msgstr "For example: {firstSample}"
 
@@ -157,15 +165,15 @@ msgstr "For youth groups"
 msgid "Have a good prayer"
 msgstr "Have a good prayer"
 
-#: src/routes/home.tsx:181
+#: src/routes/home.tsx:182
 msgid "https://www.vatican.va/archive/ENG0015/__P98.HTM"
 msgstr "https://www.vatican.va/archive/ENG0015/__P98.HTM"
 
-#: src/routes/pray.tsx:286
+#: src/routes/pray.tsx:295
 msgid "I commit!"
 msgstr "I commit!"
 
-#: src/routes/pray.tsx:198
+#: src/routes/pray.tsx:207
 msgid "I couldn't find a close match. These are still waiting for prayer:"
 msgstr "I couldn't find a close match. These are still waiting for prayer:"
 
@@ -173,11 +181,11 @@ msgstr "I couldn't find a close match. These are still waiting for prayer:"
 msgid "Intention {code}"
 msgstr "Intention {code}"
 
-#: src/routes/home.tsx:206
+#: src/routes/home.tsx:207
 msgid "Intercede brings together those who need prayer and those who want to pray for someone. No names, no sign-up, nothing in return: only prayer, with purpose, freely offered, so that no intention is left without someone to pray for it."
 msgstr "Intercede brings together those who need prayer and those who want to pray for someone. No names, no sign-up, nothing in return: only prayer, with purpose, freely offered, so that no intention is left without someone to pray for it."
 
-#: src/routes/home.tsx:371
+#: src/routes/home.tsx:372
 msgid "James 5:16"
 msgstr "James 5:16"
 
@@ -205,17 +213,17 @@ msgstr "Link not found"
 msgid "Looking for intentions…"
 msgstr "Looking for intentions…"
 
-#: src/routes/home.tsx:222
+#: src/routes/home.tsx:223
 msgid "Need prayer?"
 msgstr "Need prayer?"
 
-#: src/layout.tsx:24
+#: src/layout.tsx:33
 #: src/routes/committed.tsx:33
-#: src/routes/pray.tsx:294
+#: src/routes/pray.tsx:303
 msgid "New search"
 msgstr "New search"
 
-#: src/routes/pray.tsx:204
+#: src/routes/pray.tsx:213
 msgid "No intentions yet."
 msgstr "No intentions yet."
 
@@ -223,22 +231,22 @@ msgstr "No intentions yet."
 msgid "Not sent."
 msgstr "Not sent."
 
-#: src/routes/home.tsx:106
-#: src/routes/home.tsx:396
+#: src/routes/home.tsx:107
+#: src/routes/home.tsx:397
 msgid "One candle lights another."
 msgstr "One candle lights another."
 
-#: src/routes/home.tsx:175
+#: src/routes/home.tsx:176
 msgid "Our mission"
 msgstr "Our mission"
 
-#: src/routes/home.tsx:144
+#: src/routes/home.tsx:145
 msgid "Our motivation"
 msgstr "Our motivation"
 
-#: src/routes/home.tsx:131
-#: src/routes/home.tsx:300
-#: src/routes/home.tsx:384
+#: src/routes/home.tsx:132
+#: src/routes/home.tsx:301
+#: src/routes/home.tsx:385
 msgid "Pray for an intention"
 msgstr "Pray for an intention"
 
@@ -249,6 +257,11 @@ msgstr "Pray for Others"
 #: src/routes/follow-up.tsx:38
 msgid "Pray for someone too"
 msgstr "Pray for someone too"
+
+#: src/consent-banner.tsx:31
+#: src/consent-banner.tsx:69
+msgid "Privacy choices"
+msgstr "Privacy choices"
 
 #: src/routes/pray.tsx:46
 #: src/routes/pray.tsx:55
@@ -263,7 +276,7 @@ msgstr "Published {published}"
 msgid "Retry"
 msgstr "Retry"
 
-#: src/routes/home.tsx:148
+#: src/routes/home.tsx:149
 msgid "Saint Francis of Assisi saw a brother in every person and in all of creation. Praying for someone you have never met is living that brotherhood as a <0>pure gift</0>: you don't know who you are praying for, and no one owes you anything in return. Prayer is a gift, not an exchange of favors. Through it we reach heaven, and bring it down to earth."
 msgstr "Saint Francis of Assisi saw a brother in every person and in all of creation. Praying for someone you have never met is living that brotherhood as a <0>pure gift</0>: you don't know who you are praying for, and no one owes you anything in return. Prayer is a gift, not an exchange of favors. Through it we reach heaven, and bring it down to earth."
 
@@ -279,13 +292,13 @@ msgstr "Sending…"
 msgid "Share something you'd like others to pray for."
 msgstr "Share something you'd like others to pray for."
 
-#: src/routes/home.tsx:271
+#: src/routes/home.tsx:272
 msgid "Share what's on your heart today and what you want to <0>intercede for</0>, and receive the intentions of people who need prayer."
 msgstr "Share what's on your heart today and what you want to <0>intercede for</0>, and receive the intentions of people who need prayer."
 
-#: src/routes/home.tsx:123
-#: src/routes/home.tsx:257
-#: src/routes/home.tsx:367
+#: src/routes/home.tsx:124
+#: src/routes/home.tsx:258
+#: src/routes/home.tsx:368
 msgid "Share your intention"
 msgstr "Share your intention"
 
@@ -302,15 +315,15 @@ msgstr "Show less"
 msgid "Show more"
 msgstr "Show more"
 
-#: src/routes/home.tsx:194
+#: src/routes/home.tsx:195
 msgid "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
 msgstr "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
 
-#: src/routes/pray.tsx:262
+#: src/routes/pray.tsx:271
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Some of the intentions you chose are no longer available."
 
-#: src/routes/pray.tsx:233
+#: src/routes/pray.tsx:242
 msgid "Something went wrong."
 msgstr "Something went wrong."
 
@@ -318,7 +331,7 @@ msgstr "Something went wrong."
 msgid "Something went wrong. Please try again."
 msgstr "Something went wrong. Please try again."
 
-#: src/routes/pray.tsx:141
+#: src/routes/pray.tsx:150
 msgid "Start"
 msgstr "Start"
 
@@ -330,19 +343,19 @@ msgstr "Submit"
 msgid "Submitting…"
 msgstr "Submitting…"
 
-#: src/routes/pray.tsx:211
+#: src/routes/pray.tsx:220
 msgid "Suggestions"
 msgstr "Suggestions"
 
-#: src/routes/pray.tsx:314
+#: src/routes/pray.tsx:323
 msgid "Tell me more, or refine your search…"
 msgstr "Tell me more, or refine your search…"
 
-#: src/routes/pray.tsx:315
+#: src/routes/pray.tsx:324
 msgid "Tell me more…"
 msgstr "Tell me more…"
 
-#: src/routes/home.tsx:372
+#: src/routes/home.tsx:373
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 
@@ -354,7 +367,7 @@ msgstr "This intention is no longer being suggested"
 msgid "Use only a first name or initials, and leave out contact details."
 msgstr "Use only a first name or initials, and leave out contact details."
 
-#: src/routes/home.tsx:268
+#: src/routes/home.tsx:269
 msgid "Want to pray for someone?"
 msgstr "Want to pray for someone?"
 
@@ -362,23 +375,27 @@ msgstr "Want to pray for someone?"
 msgid "We couldn't check your intention right now. Please try again in a moment."
 msgstr "We couldn't check your intention right now. Please try again in a moment."
 
+#: src/consent-banner.tsx:36
+msgid "We count visits anonymously to improve Intercede. May we remember this device between visits? Nothing you write is ever included."
+msgstr "We count visits anonymously to improve Intercede. May we remember this device between visits? Nothing you write is ever included."
+
 #: src/ui/Hero.tsx:7
 msgid "Welcome to"
 msgstr "Welcome to"
 
-#: src/routes/pray.tsx:110
+#: src/routes/pray.tsx:126
 msgid "What would you like to pray for today?"
 msgstr "What would you like to pray for today?"
 
-#: src/routes/home.tsx:109
+#: src/routes/home.tsx:110
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 
-#: src/routes/home.tsx:311
+#: src/routes/home.tsx:312
 msgid "Why you can trust it"
 msgstr "Why you can trust it"
 
-#: src/routes/home.tsx:225
+#: src/routes/home.tsx:226
 msgid "Write your <0>intention</0> and entrust it to God, knowing that others can intercede for you. In the Church, a prayer request is called an intention."
 msgstr "Write your <0>intention</0> and entrust it to God, knowing that others can intercede for you. In the Church, a prayer request is called an intention."
 
@@ -386,7 +403,7 @@ msgstr "Write your <0>intention</0> and entrust it to God, knowing that others c
 msgid "You committed to pray for these intentions:"
 msgstr "You committed to pray for these intentions:"
 
-#: src/layout.tsx:37
+#: src/layout.tsx:46
 msgid "You're offline. Sending and committing will come back when you reconnect."
 msgstr "You're offline. Sending and committing will come back when you reconnect."
 
@@ -394,7 +411,7 @@ msgstr "You're offline. Sending and committing will come back when you reconnect
 msgid "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 msgstr "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 
-#: src/routes/pray.tsx:319
+#: src/routes/pray.tsx:328
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 

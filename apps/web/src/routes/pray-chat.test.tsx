@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import type { SearchEvent, Suggestion, SuggestionMatch } from "@intercede/api";
 import { fireEvent, screen } from "@testing-library/react";
 import { goOffline, goOnline } from "../../test/network";
+import { FakePostHog } from "../../test/posthog";
 import {
 	controlledSearch,
 	renderAt,
@@ -12,16 +13,10 @@ import {
 import { installTurnstile } from "../../test/turnstile";
 import { initAnalytics } from "../analytics";
 
-let events: { event: string; properties: unknown }[] = [];
-const posthog = {
-	init: () => {},
-	capture: (event: string, properties: unknown) => {
-		events.push({ event, properties });
-	},
-};
+let posthog = new FakePostHog();
 
 beforeEach(() => {
-	events = [];
+	posthog = new FakePostHog();
 	initAnalytics("phc_test", posthog);
 });
 
@@ -131,7 +126,7 @@ test("sending an Entry and showing its Suggestions are counted", async () => {
 	await sendEntry("en", searchOf(answered([1, 2, 3].map(suggestion))));
 	await screen.findByText("Intention number 3");
 
-	expect(events).toEqual([
+	expect(posthog.events).toEqual([
 		{ event: "entry_sent", properties: {} },
 		{ event: "suggestions_shown", properties: { count: 3, fallback: false } },
 	]);
@@ -176,7 +171,7 @@ test("showing the fallback Intentions is counted as a fallback", async () => {
 	await sendEntry("en", searchOf(answered([1, 2].map(unattended), "fallback")));
 	await screen.findByText("Intention number 2");
 
-	expect(events).toEqual([
+	expect(posthog.events).toEqual([
 		{ event: "entry_sent", properties: {} },
 		{ event: "suggestions_shown", properties: { count: 2, fallback: true } },
 	]);
@@ -201,7 +196,7 @@ test("an answer with no Suggestions is not counted as shown", async () => {
 	await sendEntry("en", searchOf(answered([])));
 	await screen.findByText("Here are some people to pray for.");
 
-	expect(events).toEqual([{ event: "entry_sent", properties: {} }]);
+	expect(posthog.events).toEqual([{ event: "entry_sent", properties: {} }]);
 });
 
 test("checking a Suggestion selects it, and unchecking clears it", async () => {
@@ -451,7 +446,7 @@ test("showing the Clarifying Question is counted, and its answer is neither an E
 	await answerQuestion("en", "My sister");
 	await screen.findByText("Intention number 1");
 
-	expect(events).toEqual([
+	expect(posthog.events).toEqual([
 		{ event: "entry_sent", properties: {} },
 		{ event: "clarifying_question_shown", properties: {} },
 		{ event: "suggestions_shown", properties: { count: 1, fallback: false } },
@@ -527,7 +522,9 @@ test("each Refinement is counted with its number", async () => {
 	await refine("en", "My cousin");
 	await screen.findByText("Intention number 3");
 
-	expect(events.filter((event) => event.event === "refinement_sent")).toEqual([
+	expect(
+		posthog.events.filter((event) => event.event === "refinement_sent"),
+	).toEqual([
 		{ event: "refinement_sent", properties: { n: 1 } },
 		{ event: "refinement_sent", properties: { n: 2 } },
 	]);
@@ -605,9 +602,9 @@ test("Retry after a failed Refinement resends it with the same transcript and do
 		withoutVisitor(searches.requests[1]),
 	);
 	expect(searches.requests[2]?.transcript?.turns).toHaveLength(1);
-	expect(events.filter((event) => event.event === "refinement_sent")).toEqual([
-		{ event: "refinement_sent", properties: { n: 1 } },
-	]);
+	expect(
+		posthog.events.filter((event) => event.event === "refinement_sent"),
+	).toEqual([{ event: "refinement_sent", properties: { n: 1 } }]);
 
 	await refine("en", "My cousin");
 
