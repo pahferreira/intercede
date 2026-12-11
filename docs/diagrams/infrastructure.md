@@ -13,7 +13,7 @@ flowchart LR
     end
 
     subgraph AWS["AWS account, us-east-1"]
-        R53["Route 53<br/>zone pahferreira.dev (looked up, not owned)<br/>A/AAAA alias intercede.pahferreira.dev"]
+        R53["Route 53<br/>zone useintercede.app (looked up, not owned)<br/>A/AAAA alias useintercede.app"]
         ACM["ACM certificate<br/>(DNS-validated)"]
 
         subgraph CF["CloudFront distribution (single origin host)"]
@@ -105,7 +105,7 @@ flowchart LR
   - `sessionStorage` holds remembered Commitments.
   - The transcript is client-side only (ADR-0008).
   - Files: `apps/web/src/i18n.ts`, `follow-ups.ts`, `submit-gate.ts`, `commitments.ts`.
-- **Route 53 and ACM**: the existing zone `pahferreira.dev` is looked up by Terraform, not owned. It holds the A/AAAA alias to CloudFront and the DNS-validated certificate (`infra/envs/prod/dns.tf`).
+- **Route 53 and ACM**: the existing zone `useintercede.app` is looked up by Terraform, not owned. It holds the A/AAAA alias to CloudFront and the DNS-validated certificate (`infra/envs/prod/dns.tf`).
 - **CloudFront**: one distribution, so everything is same-origin. That means no CORS and an httpOnly Visitor cookie (ADR-0009). Behaviours (`infra/envs/prod/cdn.tf`):
   - The default and `/intention/*` serve the SPA from S3. `/intention/*` also adds a `noindex` header.
   - `/api/*` goes to the Lambda Function URL, signed with OAC sigv4, with no caching.
