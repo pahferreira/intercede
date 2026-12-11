@@ -39,8 +39,8 @@ mock_provider "aws" {
     defaults = {
       arn = "arn:aws:acm:us-east-1:123456789012:certificate/11111111-2222-3333-4444-555555555555"
       domain_validation_options = [{
-        domain_name           = "intercede.pahferreira.dev"
-        resource_record_name  = "_abc.intercede.pahferreira.dev."
+        domain_name           = "useintercede.app"
+        resource_record_name  = "_abc.useintercede.app."
         resource_record_type  = "CNAME"
         resource_record_value = "_xyz.acm-validations.aws."
       }]
@@ -561,17 +561,17 @@ run "site_answers_on_its_custom_domain_with_a_us_east_1_certificate" {
   command = apply
 
   assert {
-    condition     = data.aws_route53_zone.main.name == "pahferreira.dev" && data.aws_route53_zone.main.private_zone == false
-    error_message = "The record must go in the existing public pahferreira.dev zone, looked up rather than owned."
+    condition     = data.aws_route53_zone.main.name == "useintercede.app" && data.aws_route53_zone.main.private_zone == false
+    error_message = "The record must go in the existing public useintercede.app zone, looked up rather than owned."
   }
 
   assert {
-    condition     = aws_acm_certificate.site.domain_name == "intercede.pahferreira.dev" && aws_acm_certificate.site.validation_method == "DNS"
+    condition     = aws_acm_certificate.site.domain_name == "useintercede.app" && aws_acm_certificate.site.validation_method == "DNS"
     error_message = "The certificate must cover the site and validate through DNS."
   }
 
   assert {
-    condition     = aws_route53_record.certificate_validation.zone_id == "Z0123456789EXAMPLE" && aws_route53_record.certificate_validation.name == "_abc.intercede.pahferreira.dev." && aws_route53_record.certificate_validation.records == toset(["_xyz.acm-validations.aws."])
+    condition     = aws_route53_record.certificate_validation.zone_id == "Z0123456789EXAMPLE" && aws_route53_record.certificate_validation.name == "_abc.useintercede.app." && aws_route53_record.certificate_validation.records == toset(["_xyz.acm-validations.aws."])
     error_message = "The certificate's validation record must be written in the zone."
   }
 
@@ -581,8 +581,8 @@ run "site_answers_on_its_custom_domain_with_a_us_east_1_certificate" {
   }
 
   assert {
-    condition     = aws_cloudfront_distribution.site.aliases == toset(["intercede.pahferreira.dev"])
-    error_message = "The distribution must answer on intercede.pahferreira.dev."
+    condition     = aws_cloudfront_distribution.site.aliases == toset(["useintercede.app"])
+    error_message = "The distribution must answer on useintercede.app."
   }
 
   assert {
@@ -594,12 +594,12 @@ run "site_answers_on_its_custom_domain_with_a_us_east_1_certificate" {
     condition = alltrue([
       for type, record in aws_route53_record.site :
       record.zone_id == "Z0123456789EXAMPLE"
-      && record.name == "intercede.pahferreira.dev"
+      && record.name == "useintercede.app"
       && one(record.alias).name == aws_cloudfront_distribution.site.domain_name
       && one(record.alias).zone_id == aws_cloudfront_distribution.site.hosted_zone_id
       && record.type == type
     ]) && toset(keys(aws_route53_record.site)) == toset(["A", "AAAA"])
-    error_message = "intercede.pahferreira.dev must alias the distribution over IPv4 and IPv6."
+    error_message = "useintercede.app must alias the distribution over IPv4 and IPv6."
   }
 }
 
@@ -622,7 +622,7 @@ run "deploy_reads_its_targets_from_outputs" {
   }
 
   assert {
-    condition     = output.site_url == "https://intercede.pahferreira.dev"
+    condition     = output.site_url == "https://useintercede.app"
     error_message = "The deploy job checks the site at the URL in the outputs."
   }
 }

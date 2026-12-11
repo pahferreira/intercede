@@ -46,17 +46,17 @@ test("a page view of a follow-up page never carries its Intention Code", () => {
 		uuid: "0",
 		event: "$pageview",
 		properties: {
-			$current_url: "https://intercede.pahferreira.dev/intention/INT-7K3QD?x=1",
+			$current_url: "https://useintercede.app/intention/INT-7K3QD?x=1",
 			$pathname: "/intention/INT-7K3QD",
-			$referrer: "https://intercede.pahferreira.dev/intention/INT-7K3QD",
+			$referrer: "https://useintercede.app/intention/INT-7K3QD",
 			title: "Intercede",
 		},
 	});
 
 	expect(sent?.properties).toEqual({
-		$current_url: "https://intercede.pahferreira.dev/intention/:code?x=1",
+		$current_url: "https://useintercede.app/intention/:code?x=1",
 		$pathname: "/intention/:code",
-		$referrer: "https://intercede.pahferreira.dev/intention/:code",
+		$referrer: "https://useintercede.app/intention/:code",
 		title: "Intercede",
 	});
 });

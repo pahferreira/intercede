@@ -9,11 +9,11 @@ The production stack, in `us-east-1` (ADR-0009). It creates:
 - `intercede-sweeper` on EventBridge Scheduler: invokes the sweeper through the `intercede-sweeper-scheduler` role, which may invoke only that function. It runs on `var.sweeper_schedule_expression`, `rate(5 minutes)` by default, without retries: the next tick picks up whatever a missed one left.
 - `intercede-monthly`: an AWS Budgets cost budget over the whole AWS account's spend, not just this stack's, that emails when the month's actual spend passes each alert threshold (ADR-0012).
 - `intercede-web-<account-id>`: the private S3 bucket the SPA is served from.
-- One CloudFront distribution on `intercede.pahferreira.dev`:
+- One CloudFront distribution on `useintercede.app`:
   - `/api/*` goes to the Function URL through origin access control, uncached.
   - `/ingest/*` goes to PostHog (`/ingest/static/*` to its assets host), uncached and without the `/ingest` prefix.
   - Everything else is the SPA from the bucket through origin access control; paths without a file extension get `index.html`.
-- An ACM certificate in `us-east-1`, validated through DNS, and `A`/`AAAA` alias records in the `pahferreira.dev` zone. The zone is looked up, not owned.
+- An ACM certificate in `us-east-1`, validated through DNS, and `A`/`AAAA` alias records in the `useintercede.app` zone. The zone is looked up, not owned.
 
 ## Variables
 
@@ -69,7 +69,7 @@ After the first apply, `.github/workflows/deploy.yml` deploys every push to `mai
 2. Drizzle migrations against Neon. `DATABASE_URL` is the pooled connection string; migrations use the direct one, the same URL without `-pooler` in the host. The job fails if the secret has no `-pooler` host.
 3. The API and sweeper builds, each zipped with its source map and shipped after their environment, so new code never starts without a setting it requires. The environment goes through `update-function-configuration` (ADR-0010): `DATABASE_URL` and `POSTHOG_KEY` for both the API and the sweeper, and `TURNSTILE_SECRET_KEY` and `TRANSCRIPT_SIGNING_KEY` for the API.
 4. The web build, synced to the bucket (hashed `assets/` cached for a year, everything else `no-cache`), then a CloudFront invalidation of `/*`. Old hashed assets stay, so pages already open keep loading their chunks.
-5. A check that `/api/health` and `/` answer on `intercede.pahferreira.dev`.
+5. A check that `/api/health` and `/` answer on `useintercede.app`.
 
 Every step is safe to re-run. A new run waits for the one in progress, and only the latest waiting run goes ahead.
 
