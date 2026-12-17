@@ -2,11 +2,11 @@
 
 The production stack, in `us-east-1` (ADR-0009). It creates:
 
-- `intercede` on Neon: Postgres 18 (ADR-0003) in `aws-us-east-1`, with the `main` branch, the `intercede` role and the `intercede` database. It has `prevent_destroy`.
+- `intercede` on Neon: Postgres 18 (ADR-0003) in `aws-us-east-1`, with the `main` branch, the `intercede` role and the `intercede` database. Its primary compute is fixed at 0.25 CU so a spike can't drain the free plan's 100 CU-hours. It has `prevent_destroy`.
 - `intercede-api`: the API Lambda on `nodejs24.x` ARM64 (ADR-0002) with an IAM-only Function URL that streams responses. Terraform creates it with placeholder code and ignores `filename` and `environment`; the deploy job ships the code and the secrets (ADR-0010). Its role, `intercede-api`, carries the workload boundary from bootstrap. `api_reserved_concurrency` can reserve concurrency to cap how many requests run at once (ADR-0012).
 - `/aws/lambda/intercede-api`: the API's log group, kept for 7 days.
 - `intercede-sweeper`: the outbox sweeper Lambda (ADR-0005), same runtime and bundle as the API, created and released the same way. Its role, `intercede-sweeper`, carries the workload boundary and may call Titan Text Embeddings v2 on Bedrock (ADR-0004). It reaches Neon through the `DATABASE_URL` the deploy job injects, so it needs no AWS permission for the database. Its log group, `/aws/lambda/intercede-sweeper`, is kept for 7 days.
-- `intercede-sweeper` on EventBridge Scheduler: invokes the sweeper through the `intercede-sweeper-scheduler` role, which may invoke only that function. It runs on `var.sweeper_schedule_expression`, `rate(5 minutes)` by default, without retries: the next tick picks up whatever a missed one left.
+- `intercede-sweeper` on EventBridge Scheduler: invokes the sweeper through the `intercede-sweeper-scheduler` role, which may invoke only that function. It runs on `var.sweeper_schedule_expression`, `rate(1 hour)` by default, without retries: the next tick picks up whatever a missed one left.
 - `intercede-monthly`: an AWS Budgets cost budget over the whole AWS account's spend, not just this stack's, that emails when the month's actual spend passes each alert threshold (ADR-0012).
 - `intercede-web-<account-id>`: the private S3 bucket the SPA is served from.
 - One CloudFront distribution on `useintercede.app`:
@@ -17,13 +17,13 @@ The production stack, in `us-east-1` (ADR-0009). It creates:
 
 ## Variables
 
-| Variable                       | Default           | Purpose                                                                                                                                                  |
-| ------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `budget_alert_email`           | none, required    | Address AWS Budgets emails at each threshold.                                                                                                            |
-| `budget_alert_thresholds`      | `[1, 5, 10]`      | Monthly spend in USD that triggers an email (ADR-0012). The highest is the budget's limit. At most 5, the AWS Budgets limit on notifications per budget. |
-| `api_reserved_concurrency`     | `null`            | Concurrent executions reserved for, and capping, the API Lambda. Null leaves it unreserved; otherwise at least 1.                                        |
-| `sweeper_reserved_concurrency` | `null`            | Concurrent executions reserved for, and capping, the sweeper Lambda. Null leaves it unreserved; otherwise at least 1.                                    |
-| `sweeper_schedule_expression`  | `rate(5 minutes)` | How often EventBridge Scheduler runs the sweeper, as a `rate()` or `cron()` expression.                                                                  |
+| Variable                       | Default        | Purpose                                                                                                                                                  |
+| ------------------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `budget_alert_email`           | none, required | Address AWS Budgets emails at each threshold.                                                                                                            |
+| `budget_alert_thresholds`      | `[1, 5, 10]`   | Monthly spend in USD that triggers an email (ADR-0012). The highest is the budget's limit. At most 5, the AWS Budgets limit on notifications per budget. |
+| `api_reserved_concurrency`     | `null`         | Concurrent executions reserved for, and capping, the API Lambda. Null leaves it unreserved; otherwise at least 1.                                        |
+| `sweeper_reserved_concurrency` | `null`         | Concurrent executions reserved for, and capping, the sweeper Lambda. Null leaves it unreserved; otherwise at least 1.                                    |
+| `sweeper_schedule_expression`  | `rate(1 hour)` | How often EventBridge Scheduler runs the sweeper, as a `rate()` or `cron()` expression. Keep it above 5 minutes, or Neon never suspends (ADR-0005).      |
 
 Pass `budget_alert_email` as `TF_VAR_budget_alert_email` (or `-var`) to every `plan` and `apply`, so the address stays out of the repository. The variable is sensitive, so plans, including the one CI posts on public pull requests, don't print it.
 

@@ -10,6 +10,11 @@ resource "neon_project" "main" {
     database_name = "intercede"
   }
 
+  primary_compute {
+    autoscaling_limit_min_cu = 0.25
+    autoscaling_limit_max_cu = 0.25
+  }
+
   lifecycle {
     prevent_destroy = true
   }

@@ -28,7 +28,7 @@ flowchart LR
             Hono["Hono app /api<br/>POST /intentions<br/>GET /intentions/:code<br/>POST /search (SSE)<br/>POST /commitments<br/>GET /health"]
         end
 
-        Scheduler["EventBridge Scheduler<br/>rate(5 minutes)"]
+        Scheduler["EventBridge Scheduler<br/>rate(1 hour)"]
 
         subgraph LambdaSweeper["Lambda intercede-sweeper<br/>nodejs24.x arm64, 512 MB, 60 s"]
             Sweep["drain outbox -> keep Catalog in step"]
@@ -119,9 +119,9 @@ flowchart LR
 - **Lambda `intercede-sweeper`**:
   - Same bundle, entry `sweeper.handler`.
   - Drains the outbox, embeds with Titan, then upserts or deletes Catalog rows. Idempotent.
-  - It is the only thing that drains the outbox, so a new Intention reaches the Catalog on the next tick, up to about 5 minutes later. ADR-0005 also describes dispatch right after commit; that is not built.
+  - It is the only thing that drains the outbox, so a new Intention reaches the Catalog on the next tick, up to about an hour later. ADR-0005 also describes dispatch right after commit; that is not built.
   - Files: `infra/envs/prod/sweeper.tf`, `apps/api/src/handlers/sweeper.ts`, `apps/api/src/sweep.ts`.
-- **EventBridge Scheduler**: runs the sweeper every 5 minutes with 0 retries (`sweeper.tf`).
+- **EventBridge Scheduler**: runs the sweeper every hour with 0 retries (`sweeper.tf`).
 - **Bedrock**:
   - Nova Lite handles moderation through a verdict tool, and the bounded search agent through the `find_intentions` and `present_suggestions` tools.
   - Titan v2 makes the embeddings.

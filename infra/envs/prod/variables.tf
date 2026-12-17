@@ -1,7 +1,7 @@
 variable "sweeper_schedule_expression" {
   description = "How often EventBridge Scheduler runs the sweeper, as a rate() or cron() expression."
   type        = string
-  default     = "rate(5 minutes)"
+  default     = "rate(1 hour)"
 
   validation {
     condition     = can(regex("^(rate|cron)\\(.+\\)$", var.sweeper_schedule_expression))
