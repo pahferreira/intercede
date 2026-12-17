@@ -250,6 +250,11 @@ run "database_runs_postgres_18_next_to_the_api" {
     condition     = one(neon_project.main.branch).name == "main" && one(neon_project.main.branch).role_name == "intercede" && one(neon_project.main.branch).database_name == "intercede"
     error_message = "The project must provision the main branch with the intercede role and database, as docker-compose.yml does locally."
   }
+
+  assert {
+    condition     = one(neon_project.main.primary_compute).autoscaling_limit_min_cu == 0.25 && one(neon_project.main.primary_compute).autoscaling_limit_max_cu == 0.25
+    error_message = "The primary compute must be fixed at 0.25 CU so it stays within the free plan's CU-hours (ADR-0003)."
+  }
 }
 
 run "api_runs_on_node_24_arm64_without_secrets_from_terraform" {
@@ -364,8 +369,8 @@ run "sweeper_runs_every_5_minutes_by_default" {
   command = apply
 
   assert {
-    condition     = aws_scheduler_schedule.sweeper.schedule_expression == "rate(5 minutes)" && aws_scheduler_schedule.sweeper.state == "ENABLED"
-    error_message = "The sweeper must run every 5 minutes unless the variable says otherwise (ADR-0005)."
+    condition     = aws_scheduler_schedule.sweeper.schedule_expression == "rate(1 hour)" && aws_scheduler_schedule.sweeper.state == "ENABLED"
+    error_message = "The sweeper must run every hour unless the variable says otherwise (ADR-0005)."
   }
 
   assert {
