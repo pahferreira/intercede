@@ -55,6 +55,7 @@ const inCatalog = async (
 		text,
 		language,
 		embedding: embeddingWithSimilarity(similarity),
+		publishedAt: new Date(),
 	});
 };
 

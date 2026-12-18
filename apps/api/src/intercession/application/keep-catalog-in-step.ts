@@ -26,7 +26,7 @@ export const createKeepCatalogInStep =
 				await removeFromCatalog(database, event.payload.intentionId);
 				return { ok: true, value: undefined };
 			case "IntentionPublished": {
-				const { intentionId, text, language } = event.payload;
+				const { intentionId, text, language, publishedAt } = event.payload;
 				const embedding = await embed(text, analytics);
 				if (!embedding.ok) return embedding;
 				await putInCatalog(database, {
@@ -34,6 +34,7 @@ export const createKeepCatalogInStep =
 					text,
 					language,
 					embedding: embedding.value,
+					publishedAt: new Date(publishedAt),
 				});
 				return { ok: true, value: undefined };
 			}

@@ -50,6 +50,13 @@
       "when": 1795102373497,
       "tag": "0006_intercession_commitments",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797593800105,
+      "tag": "0007_catalog_published_at",
+      "breakpoints": true
     }
   ]
 }

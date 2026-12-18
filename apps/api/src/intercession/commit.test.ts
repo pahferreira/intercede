@@ -25,6 +25,7 @@ const inCatalog = async (intentionId: string, text: string) => {
 		embedding: Array.from({ length: embeddingDimensions }, (_, index) =>
 			index === 0 ? 1 : 0,
 		),
+		publishedAt: new Date(),
 	});
 };
 

@@ -39,17 +39,23 @@ const quietly = async (run: () => Promise<void>) => {
 	}
 };
 
-test("a published Intention enters the Catalog with its language and embedding", async () => {
+test("a published Intention enters the Catalog with its language, embedding and publishedAt", async () => {
 	await publish("Pela saúde da minha mãe", "pt");
 
 	await quietly(createTestSweep({ embed: embeds }));
 
+	const [published] = await testDatabase().execute<{
+		id: string;
+		published_at: string;
+	}>(sql`select id, published_at from intentions.intentions`);
+	if (!published) throw new Error("the Intention was not published");
 	expect(await testDatabase().select().from(catalog)).toEqual([
 		{
-			intentionId: expect.any(String),
+			intentionId: published.id,
 			text: "Pela saúde da minha mãe",
 			language: "pt",
 			embedding: embeddingOf("Pela saúde da minha mãe"),
+			publishedAt: new Date(published.published_at),
 		},
 	]);
 });
@@ -79,16 +85,17 @@ test("an archived Intention leaves the Catalog", async () => {
 	expect(await catalogIntentionIds()).toEqual([]);
 });
 
-test("an event dispatched again leaves a single Catalog entry", async () => {
+test("an event dispatched again leaves its Catalog entry unchanged, publishedAt included", async () => {
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
+	const before = await testDatabase().select().from(catalog);
 
 	await testDatabase().execute(
 		sql`update intentions.outbox set processed_at = null`,
 	);
 	await quietly(createTestSweep({ embed: embeds }));
 
-	expect(await testDatabase().select().from(catalog)).toHaveLength(1);
+	expect(await testDatabase().select().from(catalog)).toEqual(before);
 });
 
 test("a processed event is not dispatched on the next tick", async () => {
