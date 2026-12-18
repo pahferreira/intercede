@@ -2,14 +2,15 @@
 	"fingerprint": "ff804398c39bb281e263240a7f6be00c1801ef79e45f989e5c15e8539f52af4c",
 	"recall": {
 		"pt": 0.6785714285714286,
-		"en": 0.5294117647058824,
-		"overall": 0.5967741935483871
+		"en": 0.7058823529411765,
+		"overall": 0.6935483870967742
 	},
 	"entries": {
 		"en: people fighting cancer": {
 			"recall": 1,
 			"ranked": [
-				"en-mother-cancer"
+				"en-mother-cancer",
+				"pt-mae-cancer"
 			]
 		},
 		"en: someone facing surgery": {
@@ -17,24 +18,30 @@
 			"ranked": [
 				"en-father-surgery",
 				"en-debt",
-				"en-mother-cancer"
+				"en-mother-cancer",
+				"pt-cirurgia-filho",
+				"pt-gravidez-risco"
 			]
 		},
 		"en: those looking for work": {
 			"recall": 1,
 			"ranked": [
-				"en-son-job"
+				"en-son-job",
+				"pt-emprego"
 			]
 		},
 		"en: families struggling with money": {
 			"recall": 0,
-			"ranked": []
+			"ranked": [
+				"pt-dividas"
+			]
 		},
 		"en: marriages in trouble": {
 			"recall": 1,
 			"ranked": [
 				"en-marriage",
-				"en-divorce-kids"
+				"en-divorce-kids",
+				"pt-casamento"
 			]
 		},
 		"en: people grieving a loss": {
@@ -69,12 +76,15 @@
 		"en: young people who left the church": {
 			"recall": 1,
 			"ranked": [
-				"en-faith-return"
+				"en-faith-return",
+				"pt-fe-filha"
 			]
 		},
 		"en: loneliness": {
 			"recall": 0,
-			"ranked": []
+			"ranked": [
+				"pt-solidao"
+			]
 		},
 		"en: safety for travellers and soldiers": {
 			"recall": 0.5,
@@ -171,20 +181,26 @@
 			]
 		},
 		"en: communities hit by floods": {
-			"recall": 0,
-			"ranked": []
+			"recall": 1,
+			"ranked": [
+				"pt-enchentes"
+			]
 		},
 		"en: farmers suffering from drought": {
-			"recall": 0,
-			"ranked": []
+			"recall": 1,
+			"ranked": [
+				"pt-seca"
+			]
 		},
 		"en: immigrants starting a new life abroad": {
 			"recall": 0,
 			"ranked": []
 		},
 		"en: peace in violent neighbourhoods": {
-			"recall": 0,
-			"ranked": []
+			"recall": 1,
+			"ranked": [
+				"pt-violencia"
+			]
 		}
 	}
 }
