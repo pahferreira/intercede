@@ -199,7 +199,11 @@ export const createSearch = ({
 						const language = steps.flat().at(-1)?.call.language;
 						const fallback =
 							presented.length === 0 && language !== undefined
-								? await findFewestCommittedInCatalog(database, language)
+								? await findFewestCommittedInCatalog(
+										database,
+										language,
+										new Date(),
+									)
 								: undefined;
 						const suggestions = fallback ?? presented;
 						await recordSuggestions(

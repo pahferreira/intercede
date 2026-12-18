@@ -1009,6 +1009,7 @@ const searchesOnce = () => {
 
 const sisterExams = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a62";
 const friendHealth = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a63";
+const neighbourMove = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a65";
 
 const visitor = "5a0f8f4c-1d2e-4b3a-8c9d-0e1f2a3b4c5d";
 
@@ -1271,6 +1272,35 @@ test("with no close match, up to 5 Intentions with the fewest Commitments are su
 			},
 		},
 		{ type: "done", data: {} },
+	]);
+});
+
+test("Unattended Intentions lead the fallback, oldest first, before the fewest-committed ones", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.1, {
+		publishedAt: daysAgo(2),
+	});
+	await inCatalog(sisterExams, "For my sister's exams", 0.1, {
+		publishedAt: daysAgo(10),
+	});
+	await inCatalog(friendHealth, "For my friend's health", 0.1, {
+		publishedAt: daysAgo(20),
+	});
+	await inCatalog(neighbourMove, "For my neighbour's move", 0.1, {
+		publishedAt: daysAgo(30),
+	});
+	await committedBy(neighbourMove, 1);
+	const app = createTestApp({
+		embed: embedsQuery,
+		agent: searchesAndPresents([]),
+	});
+
+	const events = await eventsOf(await send(app, "Someone looking for work"));
+
+	expect(suggestionIdsOf(events)).toEqual([
+		friendHealth,
+		sisterExams,
+		brotherJob,
+		neighbourMove,
 	]);
 });
 

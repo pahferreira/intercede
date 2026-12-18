@@ -1,8 +1,12 @@
-import { and, cosineDistance, count, eq, exists, sql } from "drizzle-orm";
+import { and, cosineDistance, count, eq, exists, lt, sql } from "drizzle-orm";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
-import { type Candidate, candidatesPerSearch } from "../../domain/ranking";
+import {
+	type Candidate,
+	candidatesPerSearch,
+	unattendedPublishedBefore,
+} from "../../domain/ranking";
 import { catalog, commitments, suggestions } from "./schema";
 
 type CatalogEntry = {
@@ -72,13 +76,23 @@ export const findCandidatesInCatalog = (
 export const findFewestCommittedInCatalog = (
 	database: Database,
 	language: Language,
+	now: Date,
 ): Promise<FoundIntention[]> => {
+	const commitmentCount = count(commitments.intentionId);
+	const unattended = and(
+		eq(commitmentCount, 0),
+		lt(catalog.publishedAt, unattendedPublishedBefore(now)),
+	);
 	return database
 		.select({ intentionId: catalog.intentionId, text: catalog.text })
 		.from(catalog)
 		.leftJoin(commitments, eq(commitments.intentionId, catalog.intentionId))
 		.where(eq(catalog.language, language))
 		.groupBy(catalog.intentionId)
-		.orderBy(count(commitments.intentionId), sql`random()`)
+		.orderBy(
+			sql`case when ${unattended} then ${catalog.publishedAt} end`,
+			commitmentCount,
+			sql`random()`,
+		)
 		.limit(maxSuggestions);
 };

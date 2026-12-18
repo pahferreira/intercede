@@ -14,10 +14,14 @@ export type Candidate = FoundIntention & {
 	committed: boolean;
 };
 
+export const unattendedPublishedBefore = (now: Date) => {
+	return new Date(now.getTime() - unattendedAfterMs);
+};
+
 const isUnattended = (candidate: Candidate, now: Date) => {
 	return (
 		!candidate.committed &&
-		now.getTime() - candidate.publishedAt.getTime() > unattendedAfterMs
+		candidate.publishedAt < unattendedPublishedBefore(now)
 	);
 };
 

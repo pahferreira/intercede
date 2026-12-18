@@ -393,7 +393,7 @@ sequenceDiagram
             A-->>S: [{intentionId, whyNote}]
             S->>S: toSuggestions: keep only ids found this request, max 5
             opt none left
-                S->>DB: fallback: fewest Commitments in language
+                S->>DB: fallback: Unattended oldest first,<br/>then fewest Commitments, in language
             end
             S->>DB: INSERT suggestions (visitorId, intentionId)
             S-->>I: event suggestions {match, suggestions, signature if Refinements remain}
