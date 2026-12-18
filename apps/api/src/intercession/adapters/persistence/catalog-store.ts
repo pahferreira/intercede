@@ -19,7 +19,7 @@ import {
 } from "../../domain/ranking";
 import { catalog, commitments, suggestions } from "./schema";
 
-type CatalogEntry = {
+export type CatalogEntry = {
 	intentionId: string;
 	text: string;
 	language: Language;
@@ -38,6 +38,8 @@ export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
 			set: rest,
 		});
 };
+
+export const isOriginal = eq(catalog.original, true);
 
 export const removeFromCatalog = async (
 	database: Database,
@@ -93,7 +95,7 @@ export const findCandidatesInCatalog = (
 			committed: isCommitted(database).mapWith(Boolean),
 		})
 		.from(catalog)
-		.where(and(eq(catalog.language, language), eq(catalog.original, true)))
+		.where(and(eq(catalog.language, language), isOriginal))
 		.orderBy(distance)
 		.limit(candidatesPerSearch);
 };
@@ -108,7 +110,7 @@ export const findFallbackInCatalog = (
 		.select({ intentionId: catalog.intentionId, text: catalog.text })
 		.from(catalog)
 		.leftJoin(commitments, eq(commitments.intentionId, catalog.intentionId))
-		.where(and(eq(catalog.language, language), eq(catalog.original, true)))
+		.where(and(eq(catalog.language, language), isOriginal))
 		.groupBy(catalog.intentionId, catalog.language)
 		.orderBy(
 			sql`case when ${isUnattended(database, now)} then ${catalog.publishedAt} end nulls last`,
@@ -130,7 +132,7 @@ export const countUnattendedInCatalog = async (
 		.where(
 			and(
 				inArray(catalog.intentionId, intentionIds),
-				eq(catalog.original, true),
+				isOriginal,
 				isUnattended(database, now),
 			),
 		);
@@ -150,10 +152,7 @@ export const countUnattendedAmongPublishedMoreThan7DaysAgo = async (
 		})
 		.from(catalog)
 		.where(
-			and(
-				lt(catalog.publishedAt, unattendedPublishedBefore(now)),
-				eq(catalog.original, true),
-			),
+			and(lt(catalog.publishedAt, unattendedPublishedBefore(now)), isOriginal),
 		);
 	return {
 		publishedMoreThan7DaysAgo: row?.publishedMoreThan7DaysAgo ?? 0,
