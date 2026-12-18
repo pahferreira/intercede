@@ -1046,19 +1046,110 @@ test("find_intentions leaves out Intentions below the minimum similarity", async
 	expect(await foundBy(app, turns)).toEqual([brotherJob]);
 });
 
-test("find_intentions does not find Translations yet", async () => {
-	await inCatalog(sisterExamsInPortuguese, "Pela prova da minha irmã", 0.1, {
+const inCatalogTranslated = async (
+	intentionId: string,
+	original: string,
+	translation: string,
+	similarity = 0.9,
+	{ publishedAt = new Date() }: Pick<CatalogOptions, "publishedAt"> = {},
+) => {
+	await inCatalog(intentionId, original, similarity, {
 		language: "pt",
+		publishedAt,
 	});
-	await inCatalog(sisterExamsInPortuguese, "For my sister's exam", 0.9, {
+	await inCatalog(intentionId, translation, similarity, {
 		language: "en",
 		original: false,
+		publishedAt,
 	});
+};
+
+const motherHealth = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a66";
+
+test("an English Entry with fewer than 5 relevant English Intentions gets them first, then relevant Translations", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.5);
+	await inCatalog(sisterExams, "For my sister's exams", 0.4);
+	await inCatalogTranslated(
+		motherHealth,
+		"Pela saúde da minha mãe",
+		"For my mother's health",
+		0.9,
+	);
 	const { agent, turns } = searchesOnce();
 	const app = createTestApp({ embed: embedsQuery, agent });
 
-	expect(await foundBy(app, turns)).toEqual([brotherJob]);
+	expect(await foundBy(app, turns)).toEqual([
+		brotherJob,
+		sisterExams,
+		motherHealth,
+	]);
+});
+
+test("an English Entry with 5 relevant English Intentions gets no Translations", async () => {
+	for (const [index, id] of intentionIds.slice(0, 5).entries()) {
+		await inCatalog(id, `For intention number ${index}`, 0.5);
+	}
+	await inCatalogTranslated(
+		motherHealth,
+		"Pela saúde da minha mãe",
+		"For my mother's health",
+		0.9,
+	);
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect((await foundBy(app, turns)).toSorted()).toEqual(
+		intentionIds.slice(0, 5),
+	);
+});
+
+test("an English Entry with no relevant English Intentions gets relevant Translations only", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.1);
+	await inCatalogTranslated(
+		motherHealth,
+		"Pela saúde da minha mãe",
+		"For my mother's health",
+		0.6,
+	);
+	await inCatalogTranslated(
+		sisterExamsInPortuguese,
+		"Pela prova da minha irmã",
+		"For my sister's exam",
+		0.1,
+	);
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(await foundBy(app, turns)).toEqual([motherHealth]);
+});
+
+test("a Portuguese Entry never finds English Intentions or Translations", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.9);
+	await inCatalogTranslated(
+		motherHealth,
+		"Pela saúde da minha mãe",
+		"For my mother's health",
+		0.5,
+	);
+	const { agent, turns } = recordingTurns(
+		[
+			{
+				type: "find_intentions",
+				calls: [{ id: "c1", query: "saúde", language: "pt" }],
+			},
+		],
+		[{ type: "present_suggestions", suggestions: [] }],
+	);
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	await eventsOf(await send(app, "Pela saúde"));
+
+	expect(turns[1]?.steps[0]?.[0]?.outcome).toEqual({
+		kind: "found",
+		intentions: [
+			{ intentionId: motherHealth, text: "Pela saúde da minha mãe" },
+		],
+	});
 });
 
 test("Intentions already suggested to this Visitor rank below fresh ones of similar fit, but are still found", async () => {
@@ -1147,6 +1238,12 @@ const intentionIds = Array.from(
 	{ length: 6 },
 	(_, index) => `0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a7${index}`,
 );
+
+const suggestionsOf = (events: SearchEvent[]) => {
+	return events.flatMap((event) =>
+		event.type === "suggestions" ? event.data.suggestions : [],
+	);
+};
 
 const suggestionIdsOf = (events: SearchEvent[]) => {
 	return events.flatMap((event) =>
@@ -1399,15 +1496,16 @@ test("the fallback only suggests Intentions in the Entry's Language", async () =
 	expect(suggestionIdsOf(events)).toEqual([sisterExamsInPortuguese]);
 });
 
-test("the fallback does not suggest Translations yet", async () => {
-	await inCatalog(sisterExamsInPortuguese, "Pela prova da minha irmã", 0.1, {
-		language: "pt",
-	});
-	await inCatalog(sisterExamsInPortuguese, "For my sister's exam", 0.1, {
-		language: "en",
-		original: false,
-	});
+test("when nothing fits, an English Entry falls back across both Languages, English Intentions first", async () => {
+	await inCatalogTranslated(
+		motherHealth,
+		"Pela saúde da minha mãe",
+		"For my mother's health",
+		0.1,
+		{ publishedAt: daysAgo(20) },
+	);
 	await inCatalog(brotherJob, "For my brother's new job", 0.1);
+	await committedBy(brotherJob, 2);
 	const app = createTestApp({
 		embed: embedsQuery,
 		agent: searchesAndPresents([]),
@@ -1415,7 +1513,98 @@ test("the fallback does not suggest Translations yet", async () => {
 
 	const events = await eventsOf(await send(app, "Someone looking for work"));
 
-	expect(suggestionIdsOf(events)).toEqual([brotherJob]);
+	expect(events).toContainEqual({
+		type: "suggestions",
+		data: {
+			match: "fallback",
+			suggestions: [
+				{ intentionId: brotherJob, text: "For my brother's new job" },
+				{
+					intentionId: motherHealth,
+					text: "For my mother's health",
+					original: "Pela saúde da minha mãe",
+					translatedFrom: "pt",
+				},
+			],
+			unattended: 1,
+			signature: expect.any(String),
+		},
+	});
+});
+
+test("a Suggestion found through its Translation carries the original text, and the agent only sees the Translation", async () => {
+	await inCatalogTranslated(
+		motherHealth,
+		"Pela saúde da minha mãe",
+		"For my mother's health",
+	);
+	const { agent, turns } = recordingTurns(
+		[
+			{
+				type: "find_intentions",
+				calls: [{ id: "c1", query: "health", language: "en" }],
+			},
+		],
+		[
+			{
+				type: "present_suggestions",
+				suggestions: [{ intentionId: motherHealth, whyNote: "About health" }],
+			},
+		],
+	);
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	const events = await eventsOf(await send(app, "Someone who is sick"));
+
+	expect(suggestionsOf(events)).toEqual([
+		{
+			intentionId: motherHealth,
+			text: "For my mother's health",
+			original: "Pela saúde da minha mãe",
+			translatedFrom: "pt",
+			whyNote: "About health",
+		},
+	]);
+	expect(turns[1]?.steps[0]?.[0]?.outcome).toEqual({
+		kind: "found",
+		intentions: [
+			expect.objectContaining({
+				intentionId: motherHealth,
+				text: "For my mother's health",
+			}),
+		],
+	});
+});
+
+test("a Refinement goes on from a transcript holding a Suggestion found through its Translation", async () => {
+	await inCatalogTranslated(
+		brotherJob,
+		"Pelo novo emprego do meu irmão",
+		"For my brother's new job",
+	);
+	const { agent, turns } = recordingTurns(
+		...presentsBrotherJob(),
+		presentsNothing,
+	);
+	const app = createTestApp({ embed: embedsQuery, agent });
+	const first = await searched(app, "Someone looking for work");
+
+	const events = await eventsOf(
+		await send(
+			app,
+			"More about family",
+			{ cookie: first.cookie },
+			{ transcript: { turns: [first.turn], signature: first.signature } },
+		),
+	);
+
+	expect(events.at(-1)).toEqual({ type: "done", data: {} });
+	expect(turns[2]?.transcript[0]?.suggestions).toEqual([
+		expect.objectContaining({
+			intentionId: brotherJob,
+			text: "For my brother's new job",
+		}),
+	]);
 });
 
 test("a Catalog with no Intentions in the Entry's Language falls back to no Suggestions", async () => {

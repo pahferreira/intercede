@@ -2,6 +2,7 @@ import {
 	and,
 	cosineDistance,
 	count,
+	desc,
 	eq,
 	exists,
 	inArray,
@@ -122,21 +123,47 @@ const isUnattended = (database: Database, now: Date) => {
 	);
 };
 
+const originals = alias(catalog, "originals");
+
+type MaybeTranslation = {
+	original: string | null;
+	translatedFrom: Language | null;
+};
+
+const withOriginal = <Row extends MaybeTranslation>({
+	original,
+	translatedFrom,
+	...rest
+}: Row) => {
+	return original !== null && translatedFrom !== null
+		? { ...rest, original, translatedFrom }
+		: rest;
+};
+
+const originalOfTranslation = and(
+	eq(originals.intentionId, catalog.intentionId),
+	eq(originals.original, true),
+	eq(catalog.original, false),
+);
+
 type CandidateSearch = {
 	embedding: number[];
 	language: Language;
 	visitorId: string;
+	original: boolean;
 };
 
-export const findCandidatesInCatalog = (
+export const findCandidatesInCatalog = async (
 	database: Database,
-	{ embedding, language, visitorId }: CandidateSearch,
+	{ embedding, language, visitorId, original }: CandidateSearch,
 ): Promise<Candidate[]> => {
 	const distance = cosineDistance(catalog.embedding, embedding);
-	return database
+	const rows = await database
 		.select({
 			intentionId: catalog.intentionId,
 			text: catalog.text,
+			original: originals.text,
+			translatedFrom: originals.language,
 			similarity: sql<number>`1 - (${distance})`.mapWith(Number),
 			alreadySuggested: exists(
 				database
@@ -153,29 +180,44 @@ export const findCandidatesInCatalog = (
 			committed: isCommitted(database).mapWith(Boolean),
 		})
 		.from(catalog)
-		.where(and(eq(catalog.language, language), isOriginal))
+		.leftJoin(originals, originalOfTranslation)
+		.where(and(eq(catalog.language, language), eq(catalog.original, original)))
 		.orderBy(distance)
 		.limit(candidatesPerSearch);
+	return rows.map(withOriginal);
 };
 
-export const findFallbackInCatalog = (
+export const findFallbackInCatalog = async (
 	database: Database,
 	language: Language,
 	now: Date,
 ): Promise<FoundIntention[]> => {
 	const commitmentCount = count(commitments.intentionId);
-	return database
-		.select({ intentionId: catalog.intentionId, text: catalog.text })
+	const rows = await database
+		.select({
+			intentionId: catalog.intentionId,
+			text: catalog.text,
+			original: originals.text,
+			translatedFrom: originals.language,
+		})
 		.from(catalog)
+		.leftJoin(originals, originalOfTranslation)
 		.leftJoin(commitments, eq(commitments.intentionId, catalog.intentionId))
-		.where(and(eq(catalog.language, language), isOriginal))
-		.groupBy(catalog.intentionId, catalog.language)
+		.where(eq(catalog.language, language))
+		.groupBy(
+			catalog.intentionId,
+			catalog.language,
+			originals.intentionId,
+			originals.language,
+		)
 		.orderBy(
+			desc(catalog.original),
 			sql`case when ${isUnattended(database, now)} then ${catalog.publishedAt} end nulls last`,
 			commitmentCount,
 			sql`random()`,
 		)
 		.limit(maxSuggestions);
+	return rows.map(withOriginal);
 };
 
 export const countUnattendedInCatalog = async (

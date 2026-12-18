@@ -17,6 +17,7 @@ import {
 } from "../../application/search-agent";
 import {
 	asEntry,
+	asIntentionsSeen,
 	clarifyingQuestionFrom,
 	findIntentionsInput,
 	instructions,
@@ -45,7 +46,7 @@ const toolResult = ({ call, outcome }: FindIntentionsResult) => {
 		? {
 				type: "tool_result" as const,
 				tool_use_id: call.id,
-				content: JSON.stringify(outcome.intentions),
+				content: asIntentionsSeen(outcome.intentions),
 			}
 		: {
 				type: "tool_result" as const,
