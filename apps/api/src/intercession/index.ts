@@ -2,6 +2,7 @@ export { commitRoutes } from "./adapters/http/commit-routes";
 export { searchRoutes } from "./adapters/http/routes";
 export { createClaudeSearchAgent } from "./adapters/llm/claude-search-agent";
 export { createNovaSearchAgent } from "./adapters/llm/nova-search-agent";
+export { createNovaTranslator } from "./adapters/llm/nova-translator";
 export { createTitanEmbedder } from "./adapters/llm/titan-embedder";
 export { type Commit, createCommit } from "./application/commit";
 export { createCountCommitments } from "./application/count-commitments";
@@ -20,6 +21,7 @@ export type {
 	SearchAgent,
 	TranscriptTurn,
 } from "./application/search-agent";
+export type { Translate } from "./application/translate";
 export type { Commitment } from "./domain/commitment";
 export type {
 	SearchEvent,

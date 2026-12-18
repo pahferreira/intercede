@@ -320,16 +320,19 @@ run "sweeper_runs_on_node_24_arm64_without_secrets_from_terraform" {
   }
 }
 
-run "sweeper_may_embed_with_titan_v2_only" {
+run "sweeper_may_call_titan_v2_and_nova_lite_only" {
   command = apply
 
   assert {
     condition = jsondecode(aws_iam_role_policy.sweeper_bedrock.policy).Statement == [{
-      Effect   = "Allow"
-      Action   = "bedrock:InvokeModel"
-      Resource = "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+      Effect = "Allow"
+      Action = "bedrock:InvokeModel"
+      Resource = [
+        "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
+        "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0",
+      ]
     }]
-    error_message = "The sweeper may call Titan Text Embeddings v2 on Bedrock and no other model (ADR-0004, ADR-0005)."
+    error_message = "The sweeper may embed with Titan Text Embeddings v2 and translate with Nova Lite on Bedrock, and call no other model (ADR-0004, ADR-0005)."
   }
 
   assert {

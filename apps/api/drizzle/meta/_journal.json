@@ -57,6 +57,13 @@
       "when": 1797593800105,
       "tag": "0007_catalog_published_at",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797600009965,
+      "tag": "0008_catalog_translations",
+      "breakpoints": true
     }
   ]
 }

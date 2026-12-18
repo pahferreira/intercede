@@ -1,4 +1,4 @@
-import { createTitanEmbedder } from "../intercession";
+import { createNovaTranslator, createTitanEmbedder } from "../intercession";
 import {
 	createPostHogAnalytics,
 	requirePostHogSettings,
@@ -9,5 +9,6 @@ import { createSweep } from "../sweep";
 export const handler = createSweep({
 	database: createDatabase(requireDatabaseUrl()),
 	embed: createTitanEmbedder(),
+	translate: createNovaTranslator(),
 	openAnalytics: createPostHogAnalytics(requirePostHogSettings()),
 });
