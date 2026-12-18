@@ -12,6 +12,7 @@ export const putInCatalog = async (
 		text: string;
 		language: Language;
 		embedding: number[];
+		publishedAt: Date;
 	},
 ) => {
 	const { intentionId, ...rest } = entry;

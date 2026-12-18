@@ -19,6 +19,7 @@ export const catalog = intercessionSchema.table("catalog", {
 	text: text().notNull(),
 	language: text().$type<Language>().notNull(),
 	embedding: vector({ dimensions: embeddingDimensions }).notNull(),
+	publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
 });
 
 export const suggestions = intercessionSchema.table(
