@@ -171,3 +171,20 @@ test("an archived Intention is not translated", async () => {
 
 	expect(await testDatabase().select().from(catalog)).toEqual([]);
 });
+
+test("an Intention archived while it is being translated gets no Translation", async () => {
+	const intentionId = await inCatalog("Pela saúde da minha mãe", "pt");
+	const archivedWhileTranslating: Translate = async (text, analytics) => {
+		await testDatabase()
+			.delete(catalog)
+			.where(eq(catalog.intentionId, intentionId));
+		return translates(text, analytics);
+	};
+
+	expect(await backfill({ translate: archivedWhileTranslating })).toEqual({
+		translated: 0,
+		failed: 0,
+	});
+
+	expect(await testDatabase().select().from(catalog)).toEqual([]);
+});

@@ -1,28 +1,24 @@
 import type { Analytics } from "../../platform/analytics-port";
-import type { Database } from "../../platform/database";
 import { findUntranslatedInCatalog } from "../adapters/persistence/catalog-store";
-import type { Embed } from "./embed";
-import { createProjectIntoCatalog } from "./project-into-catalog";
-import type { Translate } from "./translate";
+import {
+	createProjectIntoCatalog,
+	type ProjectIntoCatalogDeps,
+} from "./project-into-catalog";
 
-type BackfillTranslationsDeps = {
-	database: Database;
-	embed: Embed;
-	translate: Translate;
-};
-
-export const createBackfillTranslations = (deps: BackfillTranslationsDeps) => {
+export const createBackfillTranslations = (deps: ProjectIntoCatalogDeps) => {
 	const projectIntoCatalog = createProjectIntoCatalog(deps);
 	return async (analytics: Analytics) => {
 		const untranslated = await findUntranslatedInCatalog(deps.database);
 		let translated = 0;
-		for (const original of untranslated) {
+		let failed = 0;
+		for (const intention of untranslated) {
 			const projected = await projectIntoCatalog.translation(
-				original,
+				intention,
 				analytics,
 			);
-			if (projected.ok) translated += 1;
+			if (!projected.ok) failed += 1;
+			else if (projected.value.stored) translated += 1;
 		}
-		return { translated, failed: untranslated.length - translated };
+		return { translated, failed };
 	};
 };
