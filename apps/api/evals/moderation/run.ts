@@ -69,11 +69,11 @@ const analytics: Analytics = {
 };
 
 const concurrency = 4;
-const judged: JudgedText[] = [];
-let unavailable: LabelledText[] = [];
 
 const moderateAll = async (texts: LabelledText[]) => {
 	const queue = [...texts];
+	const judged: JudgedText[] = [];
+	const unavailable: LabelledText[] = [];
 	const work = async () => {
 		for (let labelled = queue.shift(); labelled; labelled = queue.shift()) {
 			const result = await moderate(labelled.text, analytics);
@@ -85,20 +85,26 @@ const moderateAll = async (texts: LabelledText[]) => {
 		}
 	};
 	await Promise.all(Array.from({ length: concurrency }, work));
+	return { judged, unavailable };
+};
+
+const moderateWithRetry = async () => {
+	const first = await moderateAll(labelledTexts);
+	if (!ciSettings || first.unavailable.length === 0) return first;
+	console.log(
+		`Moderation was unavailable for ${first.unavailable.length} labelled texts, retrying them once…\n`,
+	);
+	const retry = await moderateAll(first.unavailable);
+	return {
+		judged: [...first.judged, ...retry.judged],
+		unavailable: retry.unavailable,
+	};
 };
 
 console.log(
 	`Moderating ${labelledTexts.length} labelled texts with ${moderatorName}…\n`,
 );
-await moderateAll(labelledTexts);
-if (ciSettings && unavailable.length > 0) {
-	const retried = unavailable;
-	unavailable = [];
-	console.log(
-		`Moderation was unavailable for ${retried.length} labelled texts, retrying them once…\n`,
-	);
-	await moderateAll(retried);
-}
+const { judged, unavailable } = await moderateWithRetry();
 
 console.log(`Scored ${judged.length} of ${labelledTexts.length}.\n`);
 if (judged.length === 0) {
