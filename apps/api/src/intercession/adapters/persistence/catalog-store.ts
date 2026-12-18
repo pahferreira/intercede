@@ -129,3 +129,20 @@ export const countUnattendedInCatalog = async (
 		);
 	return row?.unattended ?? 0;
 };
+
+export const countPublishedOverAWeekAgo = async (
+	database: Database,
+	now: Date,
+) => {
+	const [row] = await database
+		.select({
+			publishedOverAWeekAgo: count(),
+			unattended: count(sql`case when not ${isCommitted(database)} then 1 end`),
+		})
+		.from(catalog)
+		.where(lt(catalog.publishedAt, unattendedPublishedBefore(now)));
+	return {
+		publishedOverAWeekAgo: row?.publishedOverAWeekAgo ?? 0,
+		unattended: row?.unattended ?? 0,
+	};
+};
