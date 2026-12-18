@@ -6,11 +6,19 @@ export const maxSuggestions = 5;
 export const maxRefinements = 2;
 export const suggestionWindowHours = 24;
 
-export type FoundIntention = {
-	intentionId: string;
-	text: string;
-	original?: string;
-	translatedFrom?: Language;
+type FoundOriginal = { intentionId: string; text: string };
+
+type FoundTranslation = FoundOriginal & {
+	original: string;
+	translatedFrom: Language;
+};
+
+export type FoundIntention = FoundOriginal | FoundTranslation;
+
+const isTranslation = (
+	intention: FoundIntention,
+): intention is FoundTranslation => {
+	return "translatedFrom" in intention;
 };
 
 export type PresentedSuggestion = { intentionId: string; whyNote: string };
@@ -30,5 +38,7 @@ export const toSuggestions = (
 		if (intention === undefined || suggestions.has(intentionId)) continue;
 		suggestions.set(intentionId, { ...intention, whyNote });
 	}
-	return [...suggestions.values()].slice(0, maxSuggestions);
+	return [...suggestions.values()]
+		.toSorted((a, b) => Number(isTranslation(a)) - Number(isTranslation(b)))
+		.slice(0, maxSuggestions);
 };

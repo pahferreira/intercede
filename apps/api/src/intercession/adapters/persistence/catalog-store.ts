@@ -143,19 +143,19 @@ const withOriginal = <Row extends MaybeTranslation>({
 const originalOfTranslation = and(
 	eq(originals.intentionId, catalog.intentionId),
 	eq(originals.original, true),
-	eq(catalog.original, false),
+	not(isOriginal),
 );
 
 type CandidateSearch = {
 	embedding: number[];
 	language: Language;
 	visitorId: string;
-	original: boolean;
+	translations: boolean;
 };
 
 export const findCandidatesInCatalog = async (
 	database: Database,
-	{ embedding, language, visitorId, original }: CandidateSearch,
+	{ embedding, language, visitorId, translations }: CandidateSearch,
 ): Promise<Candidate[]> => {
 	const distance = cosineDistance(catalog.embedding, embedding);
 	const rows = await database
@@ -181,7 +181,9 @@ export const findCandidatesInCatalog = async (
 		})
 		.from(catalog)
 		.leftJoin(originals, originalOfTranslation)
-		.where(and(eq(catalog.language, language), eq(catalog.original, original)))
+		.where(
+			and(eq(catalog.language, language), eq(catalog.original, !translations)),
+		)
 		.orderBy(distance)
 		.limit(candidatesPerSearch);
 	return rows.map(withOriginal);

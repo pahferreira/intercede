@@ -29,8 +29,8 @@ export const createFindIntentions = ({
 		if (!embedding.ok) return embedding;
 		const search = { embedding: embedding.value, language, visitorId };
 		const [originals, translations] = await Promise.all([
-			findCandidatesInCatalog(database, { ...search, original: true }),
-			findCandidatesInCatalog(database, { ...search, original: false }),
+			findCandidatesInCatalog(database, { ...search, translations: false }),
+			findCandidatesInCatalog(database, { ...search, translations: true }),
 		]);
 		return {
 			ok: true,

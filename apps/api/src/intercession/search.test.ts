@@ -1576,6 +1576,23 @@ test("a Suggestion found through its Translation carries the original text, and 
 	});
 });
 
+test("a Translation presented before an English Intention is still shown after it", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.5);
+	await inCatalogTranslated(
+		motherHealth,
+		"Pela saúde da minha mãe",
+		"For my mother's health",
+	);
+	const app = createTestApp({
+		embed: embedsQuery,
+		agent: searchesAndPresents([motherHealth, brotherJob]),
+	});
+
+	const events = await eventsOf(await send(app, "Someone who needs help"));
+
+	expect(suggestionIdsOf(events)).toEqual([brotherJob, motherHealth]);
+});
+
 test("a Refinement goes on from a transcript holding a Suggestion found through its Translation", async () => {
 	await inCatalogTranslated(
 		brotherJob,
