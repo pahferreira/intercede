@@ -44,12 +44,13 @@ const embeddingWithSimilarity = (similarity: number) => {
 	return embedding;
 };
 
+type CatalogOptions = { language?: Language; publishedAt?: Date };
+
 const inCatalog = async (
 	intentionId: string,
 	text: string,
 	similarity = 0.9,
-	language: Language = "en",
-	publishedAt = new Date(),
+	{ language = "en", publishedAt = new Date() }: CatalogOptions = {},
 ) => {
 	await putInCatalog(testDatabase(), {
 		intentionId,
@@ -1052,7 +1053,9 @@ test("Intentions already suggested to this Visitor rank below fresh ones of simi
 
 test("an Unattended Intention ranks above a slightly more similar attended one", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.8);
-	await inCatalog(sisterExams, "For my sister's exams", 0.75, "en", daysAgo(8));
+	await inCatalog(sisterExams, "For my sister's exams", 0.75, {
+		publishedAt: daysAgo(8),
+	});
 	const { agent, turns } = searchesOnce();
 	const app = createTestApp({ embed: embedsQuery, agent });
 
@@ -1061,13 +1064,9 @@ test("an Unattended Intention ranks above a slightly more similar attended one",
 
 test("an Intention with one Commitment is never boosted", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.8);
-	await inCatalog(
-		sisterExams,
-		"For my sister's exams",
-		0.75,
-		"en",
-		daysAgo(30),
-	);
+	await inCatalog(sisterExams, "For my sister's exams", 0.75, {
+		publishedAt: daysAgo(30),
+	});
 	await committedBy(sisterExams, 1);
 	const { agent, turns } = searchesOnce();
 	const app = createTestApp({ embed: embedsQuery, agent });
@@ -1075,9 +1074,11 @@ test("an Intention with one Commitment is never boosted", async () => {
 	expect(await foundBy(app, turns)).toEqual([brotherJob, sisterExams]);
 });
 
-test("an Intention published 7 days ago or less is not boosted", async () => {
+test("an Intention published less than 7 days ago is not boosted", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.8);
-	await inCatalog(sisterExams, "For my sister's exams", 0.75, "en", daysAgo(6));
+	await inCatalog(sisterExams, "For my sister's exams", 0.75, {
+		publishedAt: daysAgo(6),
+	});
 	const { agent, turns } = searchesOnce();
 	const app = createTestApp({ embed: embedsQuery, agent });
 
@@ -1086,7 +1087,9 @@ test("an Intention published 7 days ago or less is not boosted", async () => {
 
 test("an Unattended Intention below the minimum similarity is never found", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.5);
-	await inCatalog(sisterExams, "For my sister's exams", 0.2, "en", daysAgo(30));
+	await inCatalog(sisterExams, "For my sister's exams", 0.2, {
+		publishedAt: daysAgo(30),
+	});
 	const { agent, turns } = searchesOnce();
 	const app = createTestApp({ embed: embedsQuery, agent });
 
@@ -1095,7 +1098,9 @@ test("an Unattended Intention below the minimum similarity is never found", asyn
 
 test("an Unattended Intention already suggested to this Visitor still ranks below a fresh one of similar fit", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.78);
-	await inCatalog(sisterExams, "For my sister's exams", 0.8, "en", daysAgo(30));
+	await inCatalog(sisterExams, "For my sister's exams", 0.8, {
+		publishedAt: daysAgo(30),
+	});
 	await testDatabase()
 		.insert(suggestions)
 		.values({ visitorId: visitor, intentionId: sisterExams });
@@ -1182,13 +1187,12 @@ test.each([
 ] as const)(
 	"an Entry in %s only gets Suggestions in its own Language",
 	async (language, entry, expected) => {
-		await inCatalog(brotherJob, "For my brother's new job", 0.9, "en");
-		await inCatalog(
-			sisterExamsInPortuguese,
-			"Pela prova da minha irmã",
-			0.9,
-			"pt",
-		);
+		await inCatalog(brotherJob, "For my brother's new job", 0.9, {
+			language: "en",
+		});
+		await inCatalog(sisterExamsInPortuguese, "Pela prova da minha irmã", 0.9, {
+			language: "pt",
+		});
 		const app = createTestApp({
 			embed: embedsQuery,
 			agent: scripted(
@@ -1271,13 +1275,12 @@ test("with no close match, up to 5 Intentions with the fewest Commitments are su
 });
 
 test("the fallback only suggests Intentions in the Entry's Language", async () => {
-	await inCatalog(brotherJob, "For my brother's new job", 0.1, "en");
-	await inCatalog(
-		sisterExamsInPortuguese,
-		"Pela prova da minha irmã",
-		0.1,
-		"pt",
-	);
+	await inCatalog(brotherJob, "For my brother's new job", 0.1, {
+		language: "en",
+	});
+	await inCatalog(sisterExamsInPortuguese, "Pela prova da minha irmã", 0.1, {
+		language: "pt",
+	});
 	const app = createTestApp({
 		embed: embedsQuery,
 		agent: searchesAndPresents([], "pt"),
@@ -1289,12 +1292,9 @@ test("the fallback only suggests Intentions in the Entry's Language", async () =
 });
 
 test("a Catalog with no Intentions in the Entry's Language falls back to no Suggestions", async () => {
-	await inCatalog(
-		sisterExamsInPortuguese,
-		"Pela prova da minha irmã",
-		0.9,
-		"pt",
-	);
+	await inCatalog(sisterExamsInPortuguese, "Pela prova da minha irmã", 0.9, {
+		language: "pt",
+	});
 	const app = createTestApp({
 		embed: embedsQuery,
 		agent: searchesAndPresents([]),

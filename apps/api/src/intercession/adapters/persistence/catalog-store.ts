@@ -2,11 +2,7 @@ import { and, cosineDistance, count, eq, exists, sql } from "drizzle-orm";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
-import {
-	type Candidate,
-	candidatesPerSearch,
-	unattendedAfterDays,
-} from "../../domain/ranking";
+import { type Candidate, candidatesPerSearch } from "../../domain/ranking";
 import { catalog, commitments, suggestions } from "./schema";
 
 type CatalogEntry = {
@@ -59,13 +55,13 @@ export const findCandidatesInCatalog = (
 						),
 					),
 			).mapWith(Boolean),
-			unattended:
-				sql<boolean>`${catalog.publishedAt} < now() - make_interval(days => ${unattendedAfterDays}) and not ${exists(
-					database
-						.select()
-						.from(commitments)
-						.where(eq(commitments.intentionId, catalog.intentionId)),
-				)}`.mapWith(Boolean),
+			publishedAt: catalog.publishedAt,
+			committed: exists(
+				database
+					.select()
+					.from(commitments)
+					.where(eq(commitments.intentionId, catalog.intentionId)),
+			).mapWith(Boolean),
 		})
 		.from(catalog)
 		.where(eq(catalog.language, language))
