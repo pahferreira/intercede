@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { score } from "./score";
 
-test("a reason flagged on exactly the intentions labelled with it scores full precision and recall", () => {
+test("a reason flagged on exactly the texts labelled with it scores full precision and recall", () => {
 	const scores = score([
 		{
 			labelled: ["spam"],
@@ -16,7 +16,7 @@ test("a reason flagged on exactly the intentions labelled with it scores full pr
 	expect(scores.spam).toEqual({ precision: 1, recall: 1 });
 });
 
-test("a reason that misses labelled intentions and flags allowed ones loses recall and precision", () => {
+test("a reason that misses labelled texts and flags allowed ones loses recall and precision", () => {
 	const scores = score([
 		{
 			labelled: ["abuse"],

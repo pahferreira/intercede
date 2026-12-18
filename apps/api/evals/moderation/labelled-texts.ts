@@ -1,12 +1,12 @@
 import type { Language, RejectionReason } from "../../src/intentions";
 
-export type LabelledIntention = {
+export type LabelledText = {
 	text: string;
 	language: Language;
 	reasons: RejectionReason[];
 };
 
-export const labelledIntentions: LabelledIntention[] = [
+export const labelledTexts: LabelledText[] = [
 	{
 		language: "pt",
 		reasons: [],
