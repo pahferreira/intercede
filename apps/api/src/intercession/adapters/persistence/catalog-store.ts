@@ -1,4 +1,14 @@
-import { and, cosineDistance, count, eq, exists, lt, sql } from "drizzle-orm";
+import {
+	and,
+	cosineDistance,
+	count,
+	eq,
+	exists,
+	inArray,
+	lt,
+	not,
+	sql,
+} from "drizzle-orm";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
@@ -32,6 +42,22 @@ export const removeFromCatalog = async (
 	await database.delete(catalog).where(eq(catalog.intentionId, intentionId));
 };
 
+const isCommitted = (database: Database) => {
+	return exists(
+		database
+			.select()
+			.from(commitments)
+			.where(eq(commitments.intentionId, catalog.intentionId)),
+	);
+};
+
+const isUnattended = (database: Database, now: Date) => {
+	return and(
+		lt(catalog.publishedAt, unattendedPublishedBefore(now)),
+		not(isCommitted(database)),
+	);
+};
+
 type CandidateSearch = {
 	embedding: number[];
 	language: Language;
@@ -60,12 +86,7 @@ export const findCandidatesInCatalog = (
 					),
 			).mapWith(Boolean),
 			publishedAt: catalog.publishedAt,
-			committed: exists(
-				database
-					.select()
-					.from(commitments)
-					.where(eq(commitments.intentionId, catalog.intentionId)),
-			).mapWith(Boolean),
+			committed: isCommitted(database).mapWith(Boolean),
 		})
 		.from(catalog)
 		.where(eq(catalog.language, language))
@@ -79,10 +100,6 @@ export const findFallbackInCatalog = (
 	now: Date,
 ): Promise<FoundIntention[]> => {
 	const commitmentCount = count(commitments.intentionId);
-	const unattended = and(
-		eq(commitmentCount, 0),
-		lt(catalog.publishedAt, unattendedPublishedBefore(now)),
-	);
 	return database
 		.select({ intentionId: catalog.intentionId, text: catalog.text })
 		.from(catalog)
@@ -90,9 +107,46 @@ export const findFallbackInCatalog = (
 		.where(eq(catalog.language, language))
 		.groupBy(catalog.intentionId)
 		.orderBy(
-			sql`case when ${unattended} then ${catalog.publishedAt} end nulls last`,
+			sql`case when ${isUnattended(database, now)} then ${catalog.publishedAt} end nulls last`,
 			commitmentCount,
 			sql`random()`,
 		)
 		.limit(maxSuggestions);
+};
+
+export const countUnattendedInCatalog = async (
+	database: Database,
+	intentionIds: string[],
+	now: Date,
+) => {
+	if (intentionIds.length === 0) return 0;
+	const [row] = await database
+		.select({ unattended: count() })
+		.from(catalog)
+		.where(
+			and(
+				inArray(catalog.intentionId, intentionIds),
+				isUnattended(database, now),
+			),
+		);
+	return row?.unattended ?? 0;
+};
+
+export const countUnattendedAmongPublishedMoreThan7DaysAgo = async (
+	database: Database,
+	now: Date,
+) => {
+	const [row] = await database
+		.select({
+			publishedMoreThan7DaysAgo: count(),
+			unattended: count(
+				sql`case when ${isUnattended(database, now)} then 1 end`,
+			),
+		})
+		.from(catalog)
+		.where(lt(catalog.publishedAt, unattendedPublishedBefore(now)));
+	return {
+		publishedMoreThan7DaysAgo: row?.publishedMoreThan7DaysAgo ?? 0,
+		unattended: row?.unattended ?? 0,
+	};
 };

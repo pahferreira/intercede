@@ -106,6 +106,7 @@ test("events carry only their allowlisted counts and enums", () => {
 	const leaky = {
 		count: 3,
 		fallback: false,
+		unattended: 1,
 		entry: "pray for my sister Maria",
 	};
 	track("suggestions_shown", leaky);
@@ -115,7 +116,10 @@ test("events carry only their allowlisted counts and enums", () => {
 	track("followup_viewed", {});
 
 	expect(posthog.events).toEqual([
-		{ event: "suggestions_shown", properties: { count: 3, fallback: false } },
+		{
+			event: "suggestions_shown",
+			properties: { count: 3, fallback: false, unattended: 1 },
+		},
 		{
 			event: "prayer_request_rejected",
 			properties: { reason: "personal_data" },

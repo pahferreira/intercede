@@ -40,6 +40,7 @@ export type SearchEvent =
 			data: {
 				match: SuggestionMatch;
 				suggestions: Suggestion[];
+				unattended: number;
 				signature?: string;
 			};
 	  }

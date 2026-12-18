@@ -37,12 +37,13 @@ function suggestion(n: number): Suggestion {
 function answered(
 	suggestions: Suggestion[],
 	match: SuggestionMatch = "close",
+	unattended = 0,
 ): SearchEvent[] {
 	return [
 		{ type: "status", data: { status: "searching" } },
 		{ type: "note_delta", data: { text: "Here are some " } },
 		{ type: "note_delta", data: { text: "people to pray for." } },
-		{ type: "suggestions", data: { match, suggestions } },
+		{ type: "suggestions", data: { match, suggestions, unattended } },
 		{ type: "done", data: {} },
 	];
 }
@@ -122,13 +123,19 @@ test("the searching status shows until the note starts streaming", async () => {
 	stream.end();
 });
 
-test("sending an Entry and showing its Suggestions are counted", async () => {
-	await sendEntry("en", searchOf(answered([1, 2, 3].map(suggestion))));
+test("sending an Entry and showing its Suggestions are counted, with how many are Unattended", async () => {
+	await sendEntry(
+		"en",
+		searchOf(answered([1, 2, 3].map(suggestion), "close", 1)),
+	);
 	await screen.findByText("Intention number 3");
 
 	expect(posthog.events).toEqual([
 		{ event: "entry_sent", properties: {} },
-		{ event: "suggestions_shown", properties: { count: 3, fallback: false } },
+		{
+			event: "suggestions_shown",
+			properties: { count: 3, fallback: false, unattended: 1 },
+		},
 	]);
 });
 
@@ -167,13 +174,19 @@ test.each(["en", "pt-BR"] as const)(
 	},
 );
 
-test("showing the fallback Intentions is counted as a fallback", async () => {
-	await sendEntry("en", searchOf(answered([1, 2].map(unattended), "fallback")));
+test("showing the fallback Intentions is counted as a fallback, with how many are Unattended", async () => {
+	await sendEntry(
+		"en",
+		searchOf(answered([1, 2].map(unattended), "fallback", 2)),
+	);
 	await screen.findByText("Intention number 2");
 
 	expect(posthog.events).toEqual([
 		{ event: "entry_sent", properties: {} },
-		{ event: "suggestions_shown", properties: { count: 2, fallback: true } },
+		{
+			event: "suggestions_shown",
+			properties: { count: 2, fallback: true, unattended: 2 },
+		},
 	]);
 });
 
@@ -449,7 +462,10 @@ test("showing the Clarifying Question is counted, and its answer is neither an E
 	expect(posthog.events).toEqual([
 		{ event: "entry_sent", properties: {} },
 		{ event: "clarifying_question_shown", properties: {} },
-		{ event: "suggestions_shown", properties: { count: 1, fallback: false } },
+		{
+			event: "suggestions_shown",
+			properties: { count: 1, fallback: false, unattended: 0 },
+		},
 	]);
 });
 
@@ -651,7 +667,11 @@ test("a stream that drops after its Suggestions hides them and clears their tick
 		{ type: "note_delta", data: { text: "Here are some " } },
 		{
 			type: "suggestions",
-			data: { match: "fallback", suggestions: [unattended(1)] },
+			data: {
+				match: "fallback",
+				suggestions: [unattended(1)],
+				unattended: 1,
+			},
 		},
 	);
 	fireEvent.click(

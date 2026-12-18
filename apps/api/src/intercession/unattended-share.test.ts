@@ -1,0 +1,56 @@
+import { expect, test } from "bun:test";
+import { testDatabase } from "../../test/database";
+import { putInCatalog } from "./adapters/persistence/catalog-store";
+import { recordCommitments } from "./adapters/persistence/commitment-store";
+import { embeddingDimensions } from "./application/embed";
+import { createMeasureUnattendedShare } from "./application/measure-unattended-share";
+
+const now = new Date("2026-12-18T12:00:00Z");
+
+const daysBefore = (days: number) => {
+	return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+};
+
+const published = async (publishedAt: Date) => {
+	const intentionId = crypto.randomUUID();
+	await putInCatalog(testDatabase(), {
+		intentionId,
+		text: "For my brother's new job",
+		language: "en",
+		embedding: Array.from({ length: embeddingDimensions }, () => 0.1),
+		publishedAt,
+	});
+	return intentionId;
+};
+
+const measure = () => {
+	return createMeasureUnattendedShare({ database: testDatabase() })(now);
+};
+
+test("the Unattended share is the part of the Intentions published more than 7 days ago that have no Commitments", async () => {
+	await published(daysBefore(8));
+	await published(daysBefore(20));
+	await published(daysBefore(10));
+	await published(daysBefore(2));
+	const committed = await published(daysBefore(30));
+	await recordCommitments(testDatabase(), {
+		visitorId: crypto.randomUUID(),
+		intentionIds: [committed],
+	});
+
+	expect(await measure()).toEqual({
+		publishedMoreThan7DaysAgo: 4,
+		unattended: 3,
+		share: 0.75,
+	});
+});
+
+test("with no Intention published more than 7 days ago, the Unattended share is 0", async () => {
+	await published(daysBefore(2));
+
+	expect(await measure()).toEqual({
+		publishedMoreThan7DaysAgo: 0,
+		unattended: 0,
+		share: 0,
+	});
+});

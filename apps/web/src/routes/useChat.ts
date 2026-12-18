@@ -166,11 +166,12 @@ export function useChat(options: ChatOptions) {
 					note: current.note + event.data.text,
 				}));
 			} else if (event.type === "suggestions") {
-				const { match, suggestions, signature } = event.data;
+				const { match, suggestions, unattended, signature } = event.data;
 				if (suggestions.length > 0) {
 					track("suggestions_shown", {
 						count: suggestions.length,
 						fallback: match === "fallback",
+						unattended,
 					});
 				}
 				shown.push(...suggestions.map(({ intentionId }) => intentionId));

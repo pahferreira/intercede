@@ -5,7 +5,10 @@ import type { Result } from "../../platform/result";
 import type { Signer } from "../../platform/signature-port";
 import type { TokenBudget } from "../../platform/token-budget-port";
 import type { VerifyTurnstile } from "../../platform/turnstile-port";
-import { findFallbackInCatalog } from "../adapters/persistence/catalog-store";
+import {
+	countUnattendedInCatalog,
+	findFallbackInCatalog,
+} from "../adapters/persistence/catalog-store";
 import { recordSuggestions } from "../adapters/persistence/suggestion-store";
 import {
 	type FoundIntention,
@@ -197,15 +200,20 @@ export const createSearch = ({
 					case AgentEventType.PresentSuggestions: {
 						const presented = toSuggestions(event.suggestions, found);
 						const language = steps.flat().at(-1)?.call.language;
+						const now = new Date();
 						const fallback =
 							presented.length === 0 && language !== undefined
-								? await findFallbackInCatalog(database, language, new Date())
+								? await findFallbackInCatalog(database, language, now)
 								: undefined;
 						const suggestions = fallback ?? presented;
-						await recordSuggestions(
+						const shownIds = suggestions.map(
+							(suggestion) => suggestion.intentionId,
+						);
+						await recordSuggestions(database, visitorId, shownIds);
+						const unattended = await countUnattendedInCatalog(
 							database,
-							visitorId,
-							suggestions.map((suggestion) => suggestion.intentionId),
+							shownIds,
+							now,
 						);
 						const turns = [
 							...transcript,
@@ -221,6 +229,7 @@ export const createSearch = ({
 							data: {
 								match: toMatch(fallback),
 								suggestions,
+								unattended,
 								...(transcript.length < maxRefinements && {
 									signature: transcriptSigner.sign(
 										transcriptPayloadOf(visitorId, turns),

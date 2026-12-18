@@ -13,7 +13,8 @@
 		"test": "bun run --filter '*' test",
 		"eval:search": "bun run --cwd apps/api eval:search",
 		"eval:moderation": "bun run --cwd apps/api eval:moderation",
-		"db:migrate": "bun run --filter @intercede/api db:migrate"
+		"db:migrate": "bun run --filter @intercede/api db:migrate",
+		"kpi:unattended": "bun scripts/unattended-kpi.ts"
 	},
 	"lint-staged": {
 		"*": "biome check --write --no-errors-on-unmatched"
