@@ -9,6 +9,7 @@ import {
 	not,
 	sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
@@ -46,6 +47,38 @@ export const removeFromCatalog = async (
 	intentionId: string,
 ) => {
 	await database.delete(catalog).where(eq(catalog.intentionId, intentionId));
+};
+
+export const findUntranslatedInCatalog = (database: Database) => {
+	const translation = alias(catalog, "translation");
+	return database
+		.select({
+			intentionId: catalog.intentionId,
+			text: catalog.text,
+			language: catalog.language,
+			publishedAt: catalog.publishedAt,
+		})
+		.from(catalog)
+		.where(
+			and(
+				eq(catalog.language, "pt"),
+				isOriginal,
+				not(
+					exists(
+						database
+							.select()
+							.from(translation)
+							.where(
+								and(
+									eq(translation.intentionId, catalog.intentionId),
+									eq(translation.language, "en"),
+								),
+							),
+					),
+				),
+			),
+		)
+		.orderBy(catalog.publishedAt);
 };
 
 const isCommitted = (database: Database) => {

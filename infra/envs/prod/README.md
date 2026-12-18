@@ -85,6 +85,8 @@ Every step is safe to re-run. A new run waits for the one in progress, and only 
 | `CLOUDFLARE_TURNSTILE_SITE_KEY`   | secret   | The web build's `TURNSTILE_SITE_KEY`.         |
 | `TRANSCRIPT_SIGNING_KEY`          | secret   | The API's HMAC key for chat transcripts.      |
 
+Some releases need a one-off command run by hand after their deploy. The deploy that adds Translations needs `bun run backfill:translations` against Neon once, before tiered search ships; see "Backfilling Translations" in the root README.
+
 After a deploy, `terraform plan -detailed-exitcode` must still exit `0`: the new code and environment don't show up as changes.
 
 ## Drift
