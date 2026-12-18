@@ -151,6 +151,7 @@ test("an Entry streams the note and the Suggestions found in the Catalog", async
 						whyNote: "About work",
 					},
 				],
+				unattended: 0,
 				signature: expect.any(String),
 			},
 		},
@@ -242,7 +243,12 @@ test("the answer to the Clarifying Question continues the turn with the Entry", 
 		{ type: "status", data: { status: "searching" } },
 		{
 			type: "suggestions",
-			data: { match: "close", suggestions: [], signature: expect.any(String) },
+			data: {
+				match: "close",
+				suggestions: [],
+				unattended: 0,
+				signature: expect.any(String),
+			},
 		},
 		{ type: "done", data: {} },
 	]);
@@ -1268,6 +1274,7 @@ test("with no close match, up to 5 Intentions with the fewest Commitments are su
 					intentionId: intentionIds[index] ?? "",
 					text: `For intention number ${index}`,
 				})),
+				unattended: 0,
 				signature: expect.any(String),
 			},
 		},
@@ -1304,6 +1311,53 @@ test("Unattended Intentions lead the fallback, oldest first, before the fewest-c
 	]);
 });
 
+const unattendedOf = (events: SearchEvent[]) => {
+	const shown = events.find((event) => event.type === "suggestions");
+	return shown?.type === "suggestions" ? shown.data.unattended : undefined;
+};
+
+test("the Suggestions event counts the Unattended Intentions among the shown Suggestions", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.8);
+	await inCatalog(sisterExams, "For my sister's exams", 0.8, {
+		publishedAt: daysAgo(10),
+	});
+	await inCatalog(friendHealth, "For my friend's health", 0.8, {
+		publishedAt: daysAgo(10),
+	});
+	await inCatalog(neighbourMove, "For my neighbour's move", 0.8, {
+		publishedAt: daysAgo(10),
+	});
+	await committedBy(friendHealth, 1);
+	const app = createTestApp({
+		embed: embedsQuery,
+		agent: searchesAndPresents([brotherJob, sisterExams, friendHealth]),
+	});
+
+	const events = await eventsOf(await send(app, "Someone looking for work"));
+
+	expect(unattendedOf(events)).toBe(1);
+});
+
+test("the Suggestions event counts Unattended Intentions shown as a fallback", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.1, {
+		publishedAt: daysAgo(2),
+	});
+	await inCatalog(sisterExams, "For my sister's exams", 0.1, {
+		publishedAt: daysAgo(10),
+	});
+	await inCatalog(friendHealth, "For my friend's health", 0.1, {
+		publishedAt: daysAgo(20),
+	});
+	const app = createTestApp({
+		embed: embedsQuery,
+		agent: searchesAndPresents([]),
+	});
+
+	const events = await eventsOf(await send(app, "Someone looking for work"));
+
+	expect(unattendedOf(events)).toBe(2);
+});
+
 test("the fallback only suggests Intentions in the Entry's Language", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.1, {
 		language: "en",
@@ -1337,6 +1391,7 @@ test("a Catalog with no Intentions in the Entry's Language falls back to no Sugg
 		data: {
 			match: "empty_catalog",
 			suggestions: [],
+			unattended: 0,
 			signature: expect.any(String),
 		},
 	});
@@ -1352,7 +1407,12 @@ test("an agent that presents nothing without searching gets no fallback", async 
 
 	expect(events).toContainEqual({
 		type: "suggestions",
-		data: { match: "close", suggestions: [], signature: expect.any(String) },
+		data: {
+			match: "close",
+			suggestions: [],
+			unattended: 0,
+			signature: expect.any(String),
+		},
 	});
 });
 

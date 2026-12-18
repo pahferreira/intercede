@@ -1,4 +1,14 @@
-import { and, cosineDistance, count, eq, exists, lt, sql } from "drizzle-orm";
+import {
+	and,
+	cosineDistance,
+	count,
+	eq,
+	exists,
+	inArray,
+	lt,
+	not,
+	sql,
+} from "drizzle-orm";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
@@ -32,6 +42,15 @@ export const removeFromCatalog = async (
 	await database.delete(catalog).where(eq(catalog.intentionId, intentionId));
 };
 
+const isCommitted = (database: Database) => {
+	return exists(
+		database
+			.select()
+			.from(commitments)
+			.where(eq(commitments.intentionId, catalog.intentionId)),
+	);
+};
+
 type CandidateSearch = {
 	embedding: number[];
 	language: Language;
@@ -60,12 +79,7 @@ export const findCandidatesInCatalog = (
 					),
 			).mapWith(Boolean),
 			publishedAt: catalog.publishedAt,
-			committed: exists(
-				database
-					.select()
-					.from(commitments)
-					.where(eq(commitments.intentionId, catalog.intentionId)),
-			).mapWith(Boolean),
+			committed: isCommitted(database).mapWith(Boolean),
 		})
 		.from(catalog)
 		.where(eq(catalog.language, language))
@@ -95,4 +109,23 @@ export const findFallbackInCatalog = (
 			sql`random()`,
 		)
 		.limit(maxSuggestions);
+};
+
+export const countUnattendedInCatalog = async (
+	database: Database,
+	intentionIds: string[],
+	now: Date,
+) => {
+	if (intentionIds.length === 0) return 0;
+	const [row] = await database
+		.select({ unattended: count() })
+		.from(catalog)
+		.where(
+			and(
+				inArray(catalog.intentionId, intentionIds),
+				lt(catalog.publishedAt, unattendedPublishedBefore(now)),
+				not(isCommitted(database)),
+			),
+		);
+	return row?.unattended ?? 0;
 };

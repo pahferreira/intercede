@@ -396,7 +396,8 @@ sequenceDiagram
                 S->>DB: fallback: Unattended oldest first,<br/>then fewest Commitments, in language
             end
             S->>DB: INSERT suggestions (visitorId, intentionId)
-            S-->>I: event suggestions {match, suggestions, signature if Refinements remain}
+            S->>DB: count Unattended among the shown
+            S-->>I: event suggestions {match, suggestions, unattended, signature if Refinements remain}
             S-->>I: event done
         else tool ask_clarifying_question (first turn only)
             S-->>I: event question {question, signature}

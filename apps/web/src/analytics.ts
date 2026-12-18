@@ -23,7 +23,7 @@ const events = {
 	entry_sent: {},
 	clarifying_question_shown: {},
 	refinement_sent: { n: "count" },
-	suggestions_shown: { count: "count", fallback: "flag" },
+	suggestions_shown: { count: "count", fallback: "flag", unattended: "count" },
 	commit_clicked: { count: "count" },
 	followup_link_copied: {},
 	followup_viewed: {},

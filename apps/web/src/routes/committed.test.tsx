@@ -34,7 +34,11 @@ const answered: SearchEvent[] = [
 	{ type: "note_delta", data: { text: "Here are some people to pray for." } },
 	{
 		type: "suggestions",
-		data: { match: "close", suggestions: [brotherJob, motherSurgery] },
+		data: {
+			match: "close",
+			suggestions: [brotherJob, motherSurgery],
+			unattended: 0,
+		},
 	},
 	{ type: "done", data: {} },
 ];
