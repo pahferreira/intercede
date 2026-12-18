@@ -210,6 +210,11 @@ export const createSearch = ({
 							(suggestion) => suggestion.intentionId,
 						);
 						await recordSuggestions(database, visitorId, shownIds);
+						const unattended = await countUnattendedInCatalog(
+							database,
+							shownIds,
+							now,
+						);
 						const turns = [
 							...transcript,
 							{
@@ -224,11 +229,7 @@ export const createSearch = ({
 							data: {
 								match: toMatch(fallback),
 								suggestions,
-								unattended: await countUnattendedInCatalog(
-									database,
-									shownIds,
-									now,
-								),
+								unattended,
 								...(transcript.length < maxRefinements && {
 									signature: transcriptSigner.sign(
 										transcriptPayloadOf(visitorId, turns),

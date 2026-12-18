@@ -11,7 +11,8 @@ const daysBefore = (days: number) => {
 	return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 };
 
-const published = async (intentionId: string, publishedAt: Date) => {
+const published = async (publishedAt: Date) => {
+	const intentionId = crypto.randomUUID();
 	await putInCatalog(testDatabase(), {
 		intentionId,
 		text: "For my brother's new job",
@@ -19,40 +20,37 @@ const published = async (intentionId: string, publishedAt: Date) => {
 		embedding: Array.from({ length: embeddingDimensions }, () => 0.1),
 		publishedAt,
 	});
+	return intentionId;
 };
 
-const ids = Array.from(
-	{ length: 5 },
-	(_, index) => `0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a8${index}`,
-);
+const measure = () => {
+	return createMeasureUnattendedShare({ database: testDatabase() })(now);
+};
 
 test("the Unattended share is the part of the Intentions published more than 7 days ago that have no Commitments", async () => {
-	const [first, second, third, fourth, recent] = ids as [
-		string,
-		string,
-		string,
-		string,
-		string,
-	];
-	await published(first, daysBefore(8));
-	await published(second, daysBefore(20));
-	await published(third, daysBefore(30));
-	await published(fourth, daysBefore(10));
-	await published(recent, daysBefore(2));
+	await published(daysBefore(8));
+	await published(daysBefore(20));
+	await published(daysBefore(10));
+	await published(daysBefore(2));
+	const committed = await published(daysBefore(30));
 	await recordCommitments(testDatabase(), {
 		visitorId: crypto.randomUUID(),
-		intentionIds: [third],
+		intentionIds: [committed],
 	});
 
-	expect(
-		await createMeasureUnattendedShare({ database: testDatabase() })(now),
-	).toEqual({ publishedOverAWeekAgo: 4, unattended: 3, share: 0.75 });
+	expect(await measure()).toEqual({
+		publishedMoreThan7DaysAgo: 4,
+		unattended: 3,
+		share: 0.75,
+	});
 });
 
 test("with no Intention published more than 7 days ago, the Unattended share is 0", async () => {
-	await published(ids[0] ?? "", daysBefore(2));
+	await published(daysBefore(2));
 
-	expect(
-		await createMeasureUnattendedShare({ database: testDatabase() })(now),
-	).toEqual({ publishedOverAWeekAgo: 0, unattended: 0, share: 0 });
+	expect(await measure()).toEqual({
+		publishedMoreThan7DaysAgo: 0,
+		unattended: 0,
+		share: 0,
+	});
 });

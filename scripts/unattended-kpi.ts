@@ -7,9 +7,11 @@ import {
 const measure = createMeasureUnattendedShare({
 	database: createDatabase(localOrConfiguredDatabaseUrl()),
 });
-const { publishedOverAWeekAgo, unattended, share } = await measure(new Date());
+const { publishedMoreThan7DaysAgo, unattended, share } = await measure(
+	new Date(),
+);
 
 console.info(
-	`Unattended: ${unattended} of ${publishedOverAWeekAgo} Intentions published more than 7 days ago (${(share * 100).toFixed(1)}%)`,
+	`Unattended: ${unattended} of ${publishedMoreThan7DaysAgo} Intentions published more than 7 days ago (${(share * 100).toFixed(1)}%)`,
 );
 process.exit(0);

@@ -51,6 +51,13 @@ const isCommitted = (database: Database) => {
 	);
 };
 
+const isUnattended = (database: Database, now: Date) => {
+	return and(
+		lt(catalog.publishedAt, unattendedPublishedBefore(now)),
+		not(isCommitted(database)),
+	);
+};
+
 type CandidateSearch = {
 	embedding: number[];
 	language: Language;
@@ -93,10 +100,6 @@ export const findFallbackInCatalog = (
 	now: Date,
 ): Promise<FoundIntention[]> => {
 	const commitmentCount = count(commitments.intentionId);
-	const unattended = and(
-		eq(commitmentCount, 0),
-		lt(catalog.publishedAt, unattendedPublishedBefore(now)),
-	);
 	return database
 		.select({ intentionId: catalog.intentionId, text: catalog.text })
 		.from(catalog)
@@ -104,7 +107,7 @@ export const findFallbackInCatalog = (
 		.where(eq(catalog.language, language))
 		.groupBy(catalog.intentionId)
 		.orderBy(
-			sql`case when ${unattended} then ${catalog.publishedAt} end nulls last`,
+			sql`case when ${isUnattended(database, now)} then ${catalog.publishedAt} end nulls last`,
 			commitmentCount,
 			sql`random()`,
 		)
@@ -123,26 +126,27 @@ export const countUnattendedInCatalog = async (
 		.where(
 			and(
 				inArray(catalog.intentionId, intentionIds),
-				lt(catalog.publishedAt, unattendedPublishedBefore(now)),
-				not(isCommitted(database)),
+				isUnattended(database, now),
 			),
 		);
 	return row?.unattended ?? 0;
 };
 
-export const countPublishedOverAWeekAgo = async (
+export const countUnattendedAmongPublishedMoreThan7DaysAgo = async (
 	database: Database,
 	now: Date,
 ) => {
 	const [row] = await database
 		.select({
-			publishedOverAWeekAgo: count(),
-			unattended: count(sql`case when not ${isCommitted(database)} then 1 end`),
+			publishedMoreThan7DaysAgo: count(),
+			unattended: count(
+				sql`case when ${isUnattended(database, now)} then 1 end`,
+			),
 		})
 		.from(catalog)
 		.where(lt(catalog.publishedAt, unattendedPublishedBefore(now)));
 	return {
-		publishedOverAWeekAgo: row?.publishedOverAWeekAgo ?? 0,
+		publishedMoreThan7DaysAgo: row?.publishedMoreThan7DaysAgo ?? 0,
 		unattended: row?.unattended ?? 0,
 	};
 };
