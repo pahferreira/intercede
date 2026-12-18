@@ -83,6 +83,23 @@ In CI, the `moderation-eval` job runs the eval on PRs that touch the moderation 
 
 When the base has no baseline yet, its baseline can't be read in the current format, or the labelled set's fingerprint differs from the base's, it checks freshness only.
 
+## Backfilling Translations
+
+```sh
+bun run backfill:translations
+```
+
+Stores an English Translation for every `pt` Intention in the Catalog that has none yet, the ones published before the sweeper started translating. It translates with Nova Lite and embeds with Titan on Bedrock, so it needs AWS credentials that may invoke both in `us-east-1`. It prints how many Translations it stored and how many failed, and exits 1 when any failed. It is idempotent: running it again skips the Intentions that already have a Translation and retries only the failures. Archived Intentions have left the Catalog, so they are never translated. When `POSTHOG_KEY` is set, it reports each model call's cost like the sweeper does.
+
+Run it once per environment, after the deploy that adds Translations and before tiered search ships:
+
+- **Locally:** against the dev database, with no `DATABASE_URL` set.
+- **Prod:** with `DATABASE_URL` set to Neon's connection string (the `DATABASE_URL` deploy secret) and your own AWS credentials:
+
+  ```sh
+  DATABASE_URL=<neon url> AWS_REGION=us-east-1 bun run backfill:translations
+  ```
+
 ## Architecture
 
 ### Infrastructure

@@ -2,12 +2,9 @@ import type { IntentionEvent } from "../../intentions";
 import type { Analytics } from "../../platform/analytics-port";
 import type { Database } from "../../platform/database";
 import type { Result } from "../../platform/result";
-import {
-	type CatalogEntry,
-	putInCatalog,
-	removeFromCatalog,
-} from "../adapters/persistence/catalog-store";
+import { removeFromCatalog } from "../adapters/persistence/catalog-store";
 import type { Embed, EmbeddingUnavailable } from "./embed";
+import { createProjectIntoCatalog } from "./project-into-catalog";
 import type { Translate, TranslationUnavailable } from "./translate";
 
 type KeepCatalogInStep = (
@@ -21,38 +18,30 @@ type KeepCatalogInStepDeps = {
 	translate: Translate;
 };
 
-export const createKeepCatalogInStep =
-	({ database, embed, translate }: KeepCatalogInStepDeps): KeepCatalogInStep =>
-	async (event, analytics) => {
+export const createKeepCatalogInStep = (
+	deps: KeepCatalogInStepDeps,
+): KeepCatalogInStep => {
+	const projectIntoCatalog = createProjectIntoCatalog(deps);
+	return async (event, analytics) => {
 		switch (event.type) {
 			case "IntentionArchived":
-				await removeFromCatalog(database, event.payload.intentionId);
+				await removeFromCatalog(deps.database, event.payload.intentionId);
 				return { ok: true, value: undefined };
 			case "IntentionPublished": {
 				const { intentionId, text, language } = event.payload;
-				const publishedAt = new Date(event.payload.publishedAt);
-				const project = async (
-					entry: Pick<CatalogEntry, "text" | "language" | "original">,
-				) => {
-					const embedding = await embed(entry.text, analytics);
-					if (!embedding.ok) return embedding;
-					await putInCatalog(database, {
-						...entry,
-						intentionId,
-						embedding: embedding.value,
-						publishedAt,
-					});
-					return { ok: true as const, value: undefined };
+				const original = {
+					intentionId,
+					text,
+					language,
+					publishedAt: new Date(event.payload.publishedAt),
 				};
-				const projected = await project({ text, language, original: true });
+				const projected = await projectIntoCatalog.original(
+					original,
+					analytics,
+				);
 				if (!projected.ok || language !== "pt") return projected;
-				const translation = await translate(text, analytics);
-				if (!translation.ok) return translation;
-				return project({
-					text: translation.value,
-					language: "en",
-					original: false,
-				});
+				return projectIntoCatalog.translation(original, analytics);
 			}
 		}
 	};
+};
