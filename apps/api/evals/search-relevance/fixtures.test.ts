@@ -10,7 +10,12 @@ test("every relevant Intention is in the Catalog, in the Entry's Language or, fo
 	for (const entry of entries) {
 		for (const key of entry.relevant) {
 			const reachable = entry.language === "en" ? languages : [entry.language];
-			expect(reachable).toContain(languageOf.get(key) ?? key);
+			expect({
+				key,
+				reachable: reachable.some(
+					(language) => language === languageOf.get(key),
+				),
+			}).toEqual({ key, reachable: true });
 		}
 	}
 });
