@@ -55,6 +55,13 @@ export const findCandidatesInCatalog = (
 						),
 					),
 			).mapWith(Boolean),
+			publishedAt: catalog.publishedAt,
+			committed: exists(
+				database
+					.select()
+					.from(commitments)
+					.where(eq(commitments.intentionId, catalog.intentionId)),
+			).mapWith(Boolean),
 		})
 		.from(catalog)
 		.where(eq(catalog.language, language))

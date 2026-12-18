@@ -35,6 +35,7 @@ export const createFindIntentions = ({
 					language,
 					visitorId,
 				}),
+				new Date(),
 			),
 		};
 	};

@@ -67,7 +67,7 @@ Intercession's own view of the Published Intentions it can suggest.
 _Avoid_: Index, feed
 
 **Unattended Intention**:
-A Published Intention that has received no Commitments for a while and deserves to be surfaced.
+A Published Intention that has never received a Commitment and was published more than 7 days ago. Search ranks it above slightly closer matches so it gets surfaced.
 _Avoid_: Neglected intention, forgotten intention
 
 ## Scripture context (Phase 2, not built)
