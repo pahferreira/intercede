@@ -32,6 +32,14 @@ export const parseBaseline = (json: string): Baseline => {
 	return baselineSchema.parse(JSON.parse(json));
 };
 
+export const parseBaseBaseline = (json: string): Baseline | null => {
+	try {
+		return parseBaseline(json);
+	} catch {
+		return null;
+	}
+};
+
 export const fingerprintLabelledSet = (labelledSet: LabelledText[]) => {
 	const canonical = JSON.stringify(
 		labelledSet.map(({ text, language, reasons }) => [text, language, reasons]),
@@ -97,6 +105,7 @@ type Freshness = (typeof Freshness)[keyof typeof Freshness];
 export const GateStatus = {
 	Passed: "passed",
 	Regressed: "regressed",
+	Overridden: "overridden",
 	LabelledSetChanged: "labelledSetChanged",
 	ModeratorChanged: "moderatorChanged",
 	NoBaseline: "noBaseline",
@@ -106,6 +115,7 @@ export const GateStatus = {
 type Gate =
 	| { status: typeof GateStatus.Passed }
 	| { status: typeof GateStatus.Regressed; cells: string[] }
+	| { status: typeof GateStatus.Overridden; cells: string[] }
 	| { status: typeof GateStatus.LabelledSetChanged }
 	| { status: typeof GateStatus.ModeratorChanged }
 	| { status: typeof GateStatus.NoBaseline }
@@ -114,25 +124,28 @@ type Gate =
 export type ComparisonInput = {
 	head: Baseline;
 	committed: Baseline | null;
+	base: Baseline | null;
 	labelledSet: LabelledText[];
 	unavailable: number;
+	mixedChange: boolean;
+	acceptRegression: boolean;
 };
 
 const updateCommand = "`bun run eval:moderation -- --update`";
 
 const judgeGate = (input: ComparisonInput): Gate => {
-	const { head, committed, unavailable } = input;
+	const { head, base, unavailable } = input;
 	if (unavailable > 0) return { status: GateStatus.Incomplete, unavailable };
-	if (!committed) return { status: GateStatus.NoBaseline };
-	if (committed.moderator !== head.moderator)
+	if (!base) return { status: GateStatus.NoBaseline };
+	if (base.moderator !== head.moderator)
 		return { status: GateStatus.ModeratorChanged };
-	if (committed.fingerprint !== head.fingerprint)
+	if (base.fingerprint !== head.fingerprint)
 		return { status: GateStatus.LabelledSetChanged };
 	const metrics = ["precision", "recall"] as const;
 	const cells = scopes.flatMap((scope) =>
 		rejectionReasons.flatMap((reason) =>
 			metrics.flatMap((metric) => {
-				const before = committed.scores[scope][reason][metric];
+				const before = base.scores[scope][reason][metric];
 				const now = head.scores[scope][reason][metric];
 				const dropped = before !== null && now !== null && now < before;
 				return dropped ? [`${scope} ${reason} ${metric}`] : [];
@@ -140,7 +153,9 @@ const judgeGate = (input: ComparisonInput): Gate => {
 		),
 	);
 	if (cells.length === 0) return { status: GateStatus.Passed };
-	return { status: GateStatus.Regressed, cells };
+	return input.acceptRegression
+		? { status: GateStatus.Overridden, cells }
+		: { status: GateStatus.Regressed, cells };
 };
 
 const percent = (value: number | null) => {
@@ -189,6 +204,8 @@ const gateLine = (gate: Gate) => {
 			return "Gate: passed";
 		case GateStatus.Regressed:
 			return `Gate: regressed in ${gate.cells.join(", ")}`;
+		case GateStatus.Overridden:
+			return `Gate: overridden by label, regressed in ${gate.cells.join(", ")}`;
 		case GateStatus.LabelledSetChanged:
 			return "Gate: labelled set changed, deltas skipped";
 		case GateStatus.ModeratorChanged:
@@ -266,18 +283,30 @@ const statusLine = (freshness: Freshness | null, gate: Gate) => {
 };
 
 export const compareWithBaseline = (input: ComparisonInput) => {
-	const { head, committed } = input;
+	const { head, base } = input;
 	const gate = judgeGate(input);
 	const freshness = judgeFreshness(input, gate);
+	const failed =
+		freshness === Freshness.Stale ||
+		gate.status === GateStatus.Regressed ||
+		gate.status === GateStatus.Incomplete ||
+		input.mixedChange;
 	const comparable =
-		gate.status === GateStatus.Passed || gate.status === GateStatus.Regressed
-			? committed
+		gate.status === GateStatus.Passed ||
+		gate.status === GateStatus.Regressed ||
+		gate.status === GateStatus.Overridden
+			? base
 			: null;
 	const sections = [
 		"### Moderation",
 		scoreTables(head, comparable),
 		...(comparable ? textSections(head, comparable, input.labelledSet) : []),
+		...(input.mixedChange
+			? [
+					"Mixed change: this PR changes the labelled set and moderation code together. Split it into two PRs.",
+				]
+			: []),
 		statusLine(freshness, gate),
 	];
-	return { freshness, gate, text: `${sections.join("\n\n")}\n` };
+	return { freshness, gate, failed, text: `${sections.join("\n\n")}\n` };
 };

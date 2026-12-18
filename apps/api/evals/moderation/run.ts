@@ -4,11 +4,13 @@ import {
 	type Moderate,
 } from "../../src/intentions";
 import type { Analytics } from "../../src/platform/analytics-port";
+import { readBaseBaseline, readCiSettings, writeDidNotRunComment } from "../ci";
 import {
 	buildBaseline,
 	compareWithBaseline,
 	fingerprintLabelledSet,
 	type JudgedText,
+	parseBaseBaseline,
 	parseBaseline,
 	scoreTables,
 } from "./compare";
@@ -22,8 +24,10 @@ const moderators = {
 
 const productionModerator: keyof typeof moderators = "nova";
 
+const evalDirectory = import.meta.dir;
 const baselineFile = Bun.file(new URL("baseline.json", import.meta.url));
 const update = process.argv.includes("--update");
+const ciSettings = readCiSettings();
 const moderatorName =
 	process.argv.slice(2).find((argument) => !argument.startsWith("--")) ??
 	productionModerator;
@@ -39,6 +43,19 @@ if (update && moderatorName !== productionModerator) {
 	);
 	process.exit(1);
 }
+if (ciSettings && (update || moderatorName !== productionModerator)) {
+	console.error(
+		`--ci runs the ${productionModerator} moderator without --update.`,
+	);
+	process.exit(1);
+}
+const base = ciSettings
+	? await readBaseBaseline(
+			evalDirectory,
+			ciSettings.EVAL_BASE_SHA,
+			parseBaseBaseline,
+		)
+	: null;
 const moderate: Moderate =
 	moderators[moderatorName as keyof typeof moderators]();
 
@@ -52,30 +69,53 @@ const analytics: Analytics = {
 };
 
 const concurrency = 4;
-const judged: JudgedText[] = [];
-const unavailable: LabelledText[] = [];
-const queue = [...labelledTexts];
 
-const work = async () => {
-	for (let labelled = queue.shift(); labelled; labelled = queue.shift()) {
-		const result = await moderate(labelled.text, analytics);
-		if (result.ok) {
-			judged.push({ labelled, verdict: result.value });
-		} else {
-			unavailable.push(labelled);
+const moderateAll = async (texts: LabelledText[]) => {
+	const queue = [...texts];
+	const judged: JudgedText[] = [];
+	const unavailable: LabelledText[] = [];
+	const work = async () => {
+		for (let labelled = queue.shift(); labelled; labelled = queue.shift()) {
+			const result = await moderate(labelled.text, analytics);
+			if (result.ok) {
+				judged.push({ labelled, verdict: result.value });
+			} else {
+				unavailable.push(labelled);
+			}
 		}
-	}
+	};
+	await Promise.all(Array.from({ length: concurrency }, work));
+	return { judged, unavailable };
+};
+
+const moderateWithRetry = async () => {
+	const first = await moderateAll(labelledTexts);
+	if (!ciSettings || first.unavailable.length === 0) return first;
+	console.log(
+		`Moderation was unavailable for ${first.unavailable.length} labelled texts, retrying them once…\n`,
+	);
+	const retry = await moderateAll(first.unavailable);
+	return {
+		judged: [...first.judged, ...retry.judged],
+		unavailable: retry.unavailable,
+	};
 };
 
 console.log(
 	`Moderating ${labelledTexts.length} labelled texts with ${moderatorName}…\n`,
 );
-await Promise.all(Array.from({ length: concurrency }, work));
+const { judged, unavailable } = await moderateWithRetry();
 
 console.log(`Scored ${judged.length} of ${labelledTexts.length}.\n`);
 if (judged.length === 0) {
 	console.error("Moderation was unavailable for every labelled text.");
 	for (const error of exceptions) console.error(error);
+	if (ciSettings)
+		await writeDidNotRunComment(
+			ciSettings,
+			"Moderation",
+			"Moderation was unavailable for every labelled text, so the eval did not run.",
+		);
 	process.exit(1);
 }
 
@@ -134,11 +174,18 @@ if (update) {
 	const committed = (await baselineFile.exists())
 		? parseBaseline(await baselineFile.text())
 		: null;
-	const { text } = compareWithBaseline({
+	const { failed, text } = compareWithBaseline({
 		head,
 		committed,
+		base: ciSettings ? base : committed,
 		labelledSet: labelledTexts,
 		unavailable: unavailable.length,
+		mixedChange: ciSettings?.EVAL_MIXED_CHANGE ?? false,
+		acceptRegression: ciSettings?.EVAL_ACCEPT_REGRESSION ?? false,
 	});
 	console.log(text);
+	if (ciSettings) {
+		await Bun.write(ciSettings.EVAL_COMMENT_FILE, text);
+		if (failed) process.exitCode = 1;
+	}
 }

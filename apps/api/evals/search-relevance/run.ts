@@ -1,5 +1,3 @@
-import { $ } from "bun";
-import { z } from "zod";
 import { createTitanEmbedder } from "../../src/intercession";
 import {
 	beginTestTransaction,
@@ -7,9 +5,9 @@ import {
 	disconnectTestDatabase,
 	testDatabase,
 } from "../../test/database";
+import { readBaseBaseline, readCiSettings, writeDidNotRunComment } from "../ci";
 import { catalog } from "./catalog";
 import {
-	type Baseline,
 	buildBaseline,
 	compareWithBaseline,
 	fingerprintEvalSet,
@@ -23,38 +21,19 @@ import { evaluateSearchRelevance } from "./evaluate";
 const evalDirectory = import.meta.dir;
 const baselineFile = Bun.file(new URL("baseline.json", import.meta.url));
 const update = process.argv.includes("--update");
-const ci = process.argv.includes("--ci");
-
-const flag = z.enum(["true", "false"]).transform((value) => value === "true");
-
-const ciSettingsSchema = z.object({
-	EVAL_BASE_SHA: z.string().regex(/^[0-9a-f]{40}$/),
-	EVAL_MIXED_CHANGE: flag,
-	EVAL_ACCEPT_REGRESSION: flag,
-	EVAL_COMMENT_FILE: z.string().min(1),
-});
-
-const ciSettings = ci ? ciSettingsSchema.parse(process.env) : null;
-
-const readBaseBaseline = async (sha: string): Promise<Baseline | null> => {
-	await $`git cat-file -e ${`${sha}^{commit}`}`.cwd(evalDirectory).quiet();
-	const shown = await $`git show ${`${sha}:./baseline.json`}`
-		.cwd(evalDirectory)
-		.nothrow()
-		.quiet();
-	if (shown.exitCode !== 0) return null;
-	const parsed = parseBaseBaseline(shown.text());
-	if (!parsed)
-		console.error("The base baseline is unreadable, checking freshness only.");
-	return parsed;
-};
+const ciSettings = readCiSettings();
+const ci = ciSettings !== null;
 
 const committed =
 	!update && (await baselineFile.exists())
 		? parseBaseline(await baselineFile.text())
 		: null;
 const base = ciSettings
-	? await readBaseBaseline(ciSettings.EVAL_BASE_SHA)
+	? await readBaseBaseline(
+			evalDirectory,
+			ciSettings.EVAL_BASE_SHA,
+			parseBaseBaseline,
+		)
 	: committed;
 
 const percent = (recall: number) => `${(recall * 100).toFixed(0)}%`.padStart(4);
@@ -85,9 +64,10 @@ await connectTestDatabase();
 try {
 	const report = await evaluate().catch(async (error) => {
 		if (ciSettings)
-			await Bun.write(
-				ciSettings.EVAL_COMMENT_FILE,
-				`### Search relevance\n\nThe eval failed twice and did not run: ${error}\n`,
+			await writeDidNotRunComment(
+				ciSettings,
+				"Search relevance",
+				`The eval failed twice and did not run: ${error}`,
 			);
 		throw error;
 	});
