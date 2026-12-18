@@ -387,7 +387,7 @@ sequenceDiagram
             S->>F: find(query, language, visitorId)
             F->>E: embed(query)
             F->>DB: top 30 by cosine distance, same language,<br/>flag alreadySuggested
-            F->>F: rank: drop similarity below 0.25,<br/>penalise seen by 0.15, keep 10
+            F->>F: rank: drop similarity below 0.25,<br/>penalise seen by 0.15, boost Unattended by 0.10, keep 10
             F-->>S: FoundIntention[] fed back as a step
         else tool present_suggestions
             A-->>S: [{intentionId, whyNote}]

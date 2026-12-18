@@ -49,14 +49,19 @@ const inCatalog = async (
 	text: string,
 	similarity = 0.9,
 	language: Language = "en",
+	publishedAt = new Date(),
 ) => {
 	await putInCatalog(testDatabase(), {
 		intentionId,
 		text,
 		language,
 		embedding: embeddingWithSimilarity(similarity),
-		publishedAt: new Date(),
+		publishedAt,
 	});
+};
+
+const daysAgo = (days: number) => {
+	return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 };
 
 const brotherJob = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a61";
@@ -1004,6 +1009,17 @@ const searchesOnce = () => {
 const sisterExams = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a62";
 const friendHealth = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a63";
 
+const visitor = "5a0f8f4c-1d2e-4b3a-8c9d-0e1f2a3b4c5d";
+
+const committedBy = async (intentionId: string, count: number) => {
+	for (let index = 0; index < count; index += 1) {
+		await recordCommitments(testDatabase(), {
+			visitorId: crypto.randomUUID(),
+			intentionIds: [intentionId],
+		});
+	}
+};
+
 test("find_intentions leaves out Intentions below the minimum similarity", async () => {
 	await inCatalog(brotherJob, "For my brother's new job", 0.5);
 	await inCatalog(sisterExams, "For my sister's exams", 0.1);
@@ -1032,6 +1048,63 @@ test("Intentions already suggested to this Visitor rank below fresh ones of simi
 	expect(
 		await foundBy(app, turns, { cookie: `intercede_visitor=${visitor}` }),
 	).toEqual([brotherJob, friendHealth, sisterExams]);
+});
+
+test("an Unattended Intention ranks above a slightly more similar attended one", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.8);
+	await inCatalog(sisterExams, "For my sister's exams", 0.75, "en", daysAgo(8));
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(await foundBy(app, turns)).toEqual([sisterExams, brotherJob]);
+});
+
+test("an Intention with one Commitment is never boosted", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.8);
+	await inCatalog(
+		sisterExams,
+		"For my sister's exams",
+		0.75,
+		"en",
+		daysAgo(30),
+	);
+	await committedBy(sisterExams, 1);
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(await foundBy(app, turns)).toEqual([brotherJob, sisterExams]);
+});
+
+test("an Intention published 7 days ago or less is not boosted", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.8);
+	await inCatalog(sisterExams, "For my sister's exams", 0.75, "en", daysAgo(6));
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(await foundBy(app, turns)).toEqual([brotherJob, sisterExams]);
+});
+
+test("an Unattended Intention below the minimum similarity is never found", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.5);
+	await inCatalog(sisterExams, "For my sister's exams", 0.2, "en", daysAgo(30));
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(await foundBy(app, turns)).toEqual([brotherJob]);
+});
+
+test("an Unattended Intention already suggested to this Visitor still ranks below a fresh one of similar fit", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.78);
+	await inCatalog(sisterExams, "For my sister's exams", 0.8, "en", daysAgo(30));
+	await testDatabase()
+		.insert(suggestions)
+		.values({ visitorId: visitor, intentionId: sisterExams });
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(
+		await foundBy(app, turns, { cookie: `intercede_visitor=${visitor}` }),
+	).toEqual([brotherJob, sisterExams]);
 });
 
 const intentionIds = Array.from(
@@ -1141,17 +1214,6 @@ test.each([
 		expect(suggestionIdsOf(events)).toEqual([expected]);
 	},
 );
-
-const visitor = "5a0f8f4c-1d2e-4b3a-8c9d-0e1f2a3b4c5d";
-
-const committedBy = async (intentionId: string, count: number) => {
-	for (let index = 0; index < count; index += 1) {
-		await recordCommitments(testDatabase(), {
-			visitorId: crypto.randomUUID(),
-			intentionIds: [intentionId],
-		});
-	}
-};
 
 const searchesAndPresents = (
 	suggested: string[],
