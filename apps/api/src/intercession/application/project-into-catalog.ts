@@ -4,20 +4,20 @@ import type { Result } from "../../platform/result";
 import {
 	type CatalogEntry,
 	putInCatalog,
+	putTranslationInCatalog,
 } from "../adapters/persistence/catalog-store";
+import { translated } from "../domain/translation";
 import type { Embed, EmbeddingUnavailable } from "./embed";
 import type { Translate, TranslationUnavailable } from "./translate";
 
-type Original = Pick<
+export type PublishedIntention = Pick<
 	CatalogEntry,
 	"intentionId" | "text" | "language" | "publishedAt"
 >;
 
-type Projected = Promise<
-	Result<void, EmbeddingUnavailable | TranslationUnavailable>
->;
+type ProjectionFailure = EmbeddingUnavailable | TranslationUnavailable;
 
-type ProjectIntoCatalogDeps = {
+export type ProjectIntoCatalogDeps = {
 	database: Database;
 	embed: Embed;
 	translate: Translate;
@@ -28,34 +28,36 @@ export const createProjectIntoCatalog = ({
 	embed,
 	translate,
 }: ProjectIntoCatalogDeps) => {
-	const project = async (
-		entry: Omit<CatalogEntry, "embedding">,
-		analytics: Analytics,
-	): Projected => {
-		const embedding = await embed(entry.text, analytics);
-		if (!embedding.ok) return embedding;
-		await putInCatalog(database, { ...entry, embedding: embedding.value });
-		return { ok: true, value: undefined };
-	};
 	return {
-		original: (original: Original, analytics: Analytics) => {
-			return project({ ...original, original: true }, analytics);
+		original: async (
+			intention: PublishedIntention,
+			analytics: Analytics,
+		): Promise<Result<void, ProjectionFailure>> => {
+			const embedding = await embed(intention.text, analytics);
+			if (!embedding.ok) return embedding;
+			await putInCatalog(database, {
+				...intention,
+				original: true,
+				embedding: embedding.value,
+			});
+			return { ok: true, value: undefined };
 		},
 		translation: async (
-			original: Original,
+			intention: PublishedIntention,
 			analytics: Analytics,
-		): Projected => {
-			const translation = await translate(original.text, analytics);
+		): Promise<Result<{ stored: boolean }, ProjectionFailure>> => {
+			const translation = await translate(intention.text, analytics);
 			if (!translation.ok) return translation;
-			return project(
-				{
-					...original,
-					text: translation.value,
-					language: "en",
-					original: false,
-				},
-				analytics,
-			);
+			const embedding = await embed(translation.value, analytics);
+			if (!embedding.ok) return embedding;
+			const stored = await putTranslationInCatalog(database, {
+				...intention,
+				text: translation.value,
+				language: translated.into,
+				original: false,
+				embedding: embedding.value,
+			});
+			return { ok: true, value: { stored } };
 		},
 	};
 };
