@@ -57,6 +57,9 @@ export const createNovaModerator = (
 			const toolUse = response.output?.message?.content?.find(
 				(block) => block.toolUse?.name === verdictTool.name,
 			)?.toolUse;
+			if (!toolUse && response.stopReason === "content_filtered") {
+				return { ok: true, value: { publishable: false, reasons: ["abuse"] } };
+			}
 			if (!toolUse) throw new Error("the moderation answer had no verdict");
 			const verdict = answer.parse(toolUse.input);
 			if (verdict.reasons.length === 0) {

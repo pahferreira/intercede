@@ -60,6 +60,20 @@ In CI, the `search-eval` job runs the eval on PRs that touch the Intercession or
 
 When the base has no baseline yet, or its baseline can't be read in the current format, it checks freshness only.
 
+```sh
+bun run eval:moderation
+```
+
+Scores moderation: it sends each labelled text in `apps/api/evals/moderation/labelled-texts.ts` to the Nova moderator on Bedrock (`bun run eval:moderation -- anthropic` uses the Anthropic one) and prints the mismatched Moderation Verdicts and the precision and recall per rejection reason, per Language and overall. Locally it needs AWS credentials for Bedrock. It exits 1 when moderation was unavailable for any labelled text.
+
+The last accepted Nova result is committed as `apps/api/evals/moderation/baseline.json`: the moderator, a fingerprint of the labelled set (each text's text, Language and labelled reasons), precision and recall per rejection reason for each Language and overall (`null` where there's nothing to score), and each labelled text's flagged reasons. Nova at `temperature: 0` gives identical Verdicts run to run, so every run compares itself with it exactly and prints precision and recall as base → head, the labelled texts whose flagged reasons changed, grouped as now wrong (including a text that went from one wrong verdict to another) and now right, with their flagged reasons before and after, a count of the unchanged ones, and a status line saying whether the baseline is fresh and whether any reason × scope cell dropped. A cell going to or from `null` is reported but isn't a drop. The deltas are skipped when the labelled set's fingerprint or the moderator differs from the baseline's, or when moderation was unavailable for some labelled texts. Running with `anthropic` prints the scores and skips the comparison.
+
+```sh
+bun run eval:moderation -- --update
+```
+
+Rewrites the baseline instead of comparing. It refuses when the run is incomplete or the moderator isn't Nova. A PR that changes the moderation instructions or model commits the new baseline, so its diff shows the effect on every labelled text.
+
 ## Architecture
 
 ### Infrastructure

@@ -194,7 +194,7 @@ test("an answer without a verdict makes moderation unavailable", async () => {
 			metrics: { latencyMs: 300 },
 		},
 	}));
-	const { analytics } = recordingAnalytics();
+	const { analytics, exceptions } = recordingAnalytics();
 
 	const verdict = await moderatorFor(bedrock)(
 		"For my brother's new job",
@@ -205,4 +205,39 @@ test("an answer without a verdict makes moderation unavailable", async () => {
 		ok: false,
 		error: { kind: "moderation_unavailable" },
 	});
+	expect(exceptions).toHaveLength(1);
+});
+
+test("a text Bedrock's content filter blocks is rejected for abuse", async () => {
+	const bedrock = fakeBedrock(() => ({
+		status: 200,
+		body: {
+			output: {
+				message: {
+					role: "assistant",
+					content: [
+						{
+							text: " - The generated text has been blocked by our content filters.",
+						},
+					],
+				},
+			},
+			stopReason: "content_filtered",
+			usage: { inputTokens: 1, outputTokens: 0, totalTokens: 1 },
+			metrics: { latencyMs: 300 },
+		},
+	}));
+	const { analytics, generations, exceptions } = recordingAnalytics();
+
+	const verdict = await moderatorFor(bedrock)(
+		"Whoever reads this is a moron and deserves to rot in hell.",
+		analytics,
+	);
+
+	expect(verdict).toEqual({
+		ok: true,
+		value: { publishable: false, reasons: ["abuse"] },
+	});
+	expect(generations).toHaveLength(1);
+	expect(exceptions).toEqual([]);
 });

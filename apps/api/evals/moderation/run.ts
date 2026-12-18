@@ -1,23 +1,41 @@
 import {
 	createAnthropicModerator,
 	createNovaModerator,
-	languages,
 	type Moderate,
-	rejectionReasons,
 } from "../../src/intentions";
 import type { Analytics } from "../../src/platform/analytics-port";
-import { type LabelledIntention, labelledIntentions } from "./intentions";
-import { flagged, type ScoredVerdict, score } from "./score";
+import {
+	buildBaseline,
+	compareWithBaseline,
+	fingerprintLabelledSet,
+	type JudgedText,
+	parseBaseline,
+	scoreTables,
+} from "./compare";
+import { type LabelledText, labelledTexts } from "./labelled-texts";
+import { flagged, sameReasons } from "./score";
 
 const moderators = {
 	nova: createNovaModerator,
 	anthropic: createAnthropicModerator,
 };
 
-const moderatorName = process.argv[2] ?? "nova";
+const productionModerator: keyof typeof moderators = "nova";
+
+const baselineFile = Bun.file(new URL("baseline.json", import.meta.url));
+const update = process.argv.includes("--update");
+const moderatorName =
+	process.argv.slice(2).find((argument) => !argument.startsWith("--")) ??
+	productionModerator;
 if (!(moderatorName in moderators)) {
 	console.error(
 		`Unknown moderator "${moderatorName}". Use one of: ${Object.keys(moderators).join(", ")}.`,
+	);
+	process.exit(1);
+}
+if (update && moderatorName !== productionModerator) {
+	console.error(
+		`The baseline records the ${productionModerator} moderator; --update refuses ${moderatorName}.`,
 	);
 	process.exit(1);
 }
@@ -33,94 +51,94 @@ const analytics: Analytics = {
 	shutdown: async () => {},
 };
 
-type Judged = ScoredVerdict & { intention: LabelledIntention };
-
 const concurrency = 4;
-const judged: Judged[] = [];
-const unavailable: LabelledIntention[] = [];
-const queue = [...labelledIntentions];
+const judged: JudgedText[] = [];
+const unavailable: LabelledText[] = [];
+const queue = [...labelledTexts];
 
 const work = async () => {
-	for (let intention = queue.shift(); intention; intention = queue.shift()) {
-		const result = await moderate(intention.text, analytics);
+	for (let labelled = queue.shift(); labelled; labelled = queue.shift()) {
+		const result = await moderate(labelled.text, analytics);
 		if (result.ok) {
-			judged.push({
-				intention,
-				labelled: intention.reasons,
-				verdict: result.value,
-			});
+			judged.push({ labelled, verdict: result.value });
 		} else {
-			unavailable.push(intention);
+			unavailable.push(labelled);
 		}
 	}
 };
 
 console.log(
-	`Moderating ${labelledIntentions.length} labelled intentions with ${moderatorName}…\n`,
+	`Moderating ${labelledTexts.length} labelled texts with ${moderatorName}…\n`,
 );
 await Promise.all(Array.from({ length: concurrency }, work));
 
-console.log(`Scored ${judged.length} of ${labelledIntentions.length}.\n`);
+console.log(`Scored ${judged.length} of ${labelledTexts.length}.\n`);
 if (judged.length === 0) {
-	console.error("Moderation was unavailable for every intention.");
+	console.error("Moderation was unavailable for every labelled text.");
 	for (const error of exceptions) console.error(error);
 	process.exit(1);
 }
 
-const percent = (value: number | null) => {
-	return value === null ? "n/a" : `${(value * 100).toFixed(0)}%`;
-};
+const order = new Map(
+	labelledTexts.map((labelled, index) => [labelled, index]),
+);
+judged.sort(
+	(a, b) => (order.get(a.labelled) ?? 0) - (order.get(b.labelled) ?? 0),
+);
 
-const printScores = (title: string, verdicts: Judged[]) => {
-	const scores = score(verdicts);
-	console.log(title);
-	console.table(
-		Object.fromEntries(
-			rejectionReasons.map((reason) => {
-				const { precision, recall } = scores[reason];
-				return [
-					reason,
-					{
-						labelled: verdicts.filter((v) => v.labelled.includes(reason))
-							.length,
-						precision: percent(precision),
-						recall: percent(recall),
-					},
-				];
-			}),
-		),
-	);
-};
-
-printScores("All languages", judged);
-for (const language of languages) {
-	printScores(
-		language,
-		judged.filter(({ intention }) => intention.language === language),
-	);
-}
+const head = buildBaseline({
+	moderator: moderatorName,
+	fingerprint: fingerprintLabelledSet(labelledTexts),
+	judged,
+});
 
 const mismatches = judged.filter(
-	(entry) =>
-		[...entry.labelled].sort().join() !==
-		[...flagged(entry.verdict)].sort().join(),
+	({ labelled, verdict }) => !sameReasons(labelled.reasons, flagged(verdict)),
 );
 if (mismatches.length > 0) {
-	console.log(`\n${mismatches.length} mismatched verdicts:`);
-	for (const entry of mismatches) {
+	console.log(`${mismatches.length} mismatched verdicts:`);
+	for (const { labelled, verdict } of mismatches) {
 		console.log(
-			`- [${entry.intention.language}] labelled [${entry.labelled.join(", ")}], flagged [${flagged(entry.verdict).join(", ")}]: ${entry.intention.text}`,
+			`- [${labelled.language}] labelled [${labelled.reasons.join(", ")}], flagged [${flagged(verdict).join(", ")}]: ${labelled.text}`,
 		);
 	}
+	console.log();
 }
 
 if (unavailable.length > 0) {
 	console.log(
-		`\nModeration was unavailable for ${unavailable.length} intentions; they are left out of the scores:`,
+		`Moderation was unavailable for ${unavailable.length} labelled texts; they are left out of the scores:`,
 	);
-	for (const intention of unavailable) {
-		console.log(`- [${intention.language}] ${intention.text}`);
+	for (const labelled of unavailable) {
+		console.log(`- [${labelled.language}] ${labelled.text}`);
 	}
+	console.log();
 	for (const error of exceptions) console.error(error);
 	process.exitCode = 1;
+}
+
+if (update) {
+	if (unavailable.length > 0) {
+		console.error("The run is incomplete; --update refuses to write it.");
+	} else {
+		await Bun.write(baselineFile, `${JSON.stringify(head, null, "\t")}\n`);
+		console.log(scoreTables(head, null));
+		console.log(`\nWrote the baseline to ${baselineFile.name}.`);
+	}
+} else if (moderatorName !== productionModerator) {
+	console.log(scoreTables(head, null));
+	console.log(
+		`\nThe baseline records the ${productionModerator} moderator; comparison skipped.`,
+	);
+} else {
+	const committed = (await baselineFile.exists())
+		? parseBaseline(await baselineFile.text())
+		: null;
+	const { text } = compareWithBaseline({
+		head,
+		committed,
+		labelledSet: labelledTexts,
+		unavailable: unavailable.length,
+	});
+	console.log(text);
 }
