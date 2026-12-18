@@ -6,7 +6,7 @@ One-time stack that the rest of `infra/` depends on. It creates, in `us-east-1`:
 - No GitHub Actions OIDC provider. An account holds only one provider per URL, and this account shares it with other projects, so the stack looks it up rather than owning it. It must already exist and accept the `sts.amazonaws.com` audience; on a fresh account, create it once by hand first.
 - `github-actions-intercede-plan`: assumable from `pahferreira/intercede` on `main` and on pull requests. Read-only, plus writing `*.tflock` lock files in the state bucket.
 - `github-actions-intercede-apply`: assumable only from `main`. Power-user access, IAM limited to roles and policies named `intercede-*`, and no changes to the state bucket's configuration.
-- `github-actions-intercede-search-eval`: assumable only from pull requests. It may only call `bedrock:InvokeModel` on Titan Text Embeddings v2 (`amazon.titan-embed-text-v2:0` in `us-east-1`), so CI can run the search relevance eval and nothing else.
+- `github-actions-intercede-search-eval`: assumable only from pull requests. It may only call `bedrock:InvokeModel` on Titan Text Embeddings v2 (`amazon.titan-embed-text-v2:0`) and Nova Lite (`amazon.nova-lite-v1:0`), both in `us-east-1`, so CI can run the search relevance and moderation evals and nothing else.
 - `github-actions-intercede-workload-boundary`: the permissions boundary every role the apply role creates must carry. It blocks IAM and role chaining, so a workload role can never grant more than the apply role already has.
 
 The repository uses GitHub's immutable OIDC subject, so tokens name the owner and repository by id as well as by name: `repo:pahferreira@28626385/intercede@1457058709:<context>`. All three roles trust only that form, so a renamed or recreated repository with the same name can't assume them. Check the prefix with `gh api repos/pahferreira/intercede/actions/oidc/customization/sub`.
@@ -40,7 +40,7 @@ gh variable set AWS_EVAL_ROLE_ARN -R pahferreira/intercede --body "$(terraform o
 
 Or set it under Settings → Secrets and variables → Actions → Variables.
 
-The eval workflow (#133) must configure AWS credentials with `aws-region: us-east-1`, since the role only allows the Titan model ARN in `us-east-1`.
+The eval workflow (#133) must configure AWS credentials with `aws-region: us-east-1`, since the role only allows the Titan and Nova Lite model ARNs in `us-east-1`.
 
 This stack keeps its state locally in `terraform.tfstate`, which is gitignored. Keep it somewhere safe; if it is lost, `terraform import` the resources before changing them. The bucket has `prevent_destroy`.
 
