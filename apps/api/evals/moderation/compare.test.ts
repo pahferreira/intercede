@@ -132,6 +132,17 @@ describe("fingerprintLabelledSet", () => {
 		).not.toBe(fingerprint);
 	});
 
+	test("changes when a text's text changes", () => {
+		expect(
+			fingerprintLabelledSet([
+				insult,
+				{ ...job, text: "For my sister's job" },
+				saude,
+				phone,
+			]),
+		).not.toBe(fingerprint);
+	});
+
 	test("changes when a text's Language changes", () => {
 		expect(
 			fingerprintLabelledSet([
@@ -177,12 +188,15 @@ describe("freshness", () => {
 	});
 
 	test("is stale when there is no committed baseline", () => {
-		const { freshness } = compareWithBaseline({
+		const { freshness, gate, text } = compareWithBaseline({
 			...local(allRight),
 			committed: null,
 		});
 
 		expect(freshness).toBe("stale");
+		expect(gate).toEqual({ status: GateStatus.NoBaseline });
+		expect(text).not.toContain("→");
+		expect(text).toContain("Gate: no baseline, deltas skipped");
 	});
 });
 
@@ -276,7 +290,7 @@ describe("skipped deltas", () => {
 		expect(text).not.toContain("→");
 		expect(text).not.toContain("Baseline:");
 		expect(text).toContain(
-			"Run incomplete: moderation was unavailable for 2 labelled texts, deltas skipped",
+			"Gate: run incomplete, moderation was unavailable for 2 labelled texts, deltas skipped",
 		);
 	});
 });

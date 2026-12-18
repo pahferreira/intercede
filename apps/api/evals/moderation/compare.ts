@@ -7,7 +7,7 @@ import {
 	rejectionReasons,
 } from "../../src/intentions";
 import type { LabelledText } from "./labelled-texts";
-import { flagged, score } from "./score";
+import { flagged, sameReasons, score } from "./score";
 
 const scopes = [...languages, "overall"] as const;
 
@@ -196,16 +196,12 @@ const gateLine = (gate: Gate) => {
 		case GateStatus.NoBaseline:
 			return "Gate: no baseline, deltas skipped";
 		case GateStatus.Incomplete:
-			return `Run incomplete: moderation was unavailable for ${labelledTextCount(gate.unavailable)}, deltas skipped`;
+			return `Gate: run incomplete, moderation was unavailable for ${labelledTextCount(gate.unavailable)}, deltas skipped`;
 	}
 };
 
 const reasonList = (reasons: RejectionReason[]) => {
 	return reasons.join(", ") || "none";
-};
-
-const sameReasons = (a: RejectionReason[], b: RejectionReason[]) => {
-	return [...a].sort().join() === [...b].sort().join();
 };
 
 type Change = {
@@ -252,6 +248,14 @@ const textSections = (
 	];
 };
 
+const judgeFreshness = (input: ComparisonInput, gate: Gate) => {
+	if (gate.status === GateStatus.Incomplete) return null;
+	const { head, committed } = input;
+	return committed && JSON.stringify(head) === JSON.stringify(committed)
+		? Freshness.Fresh
+		: Freshness.Stale;
+};
+
 const statusLine = (freshness: Freshness | null, gate: Gate) => {
 	if (freshness === null) return gateLine(gate);
 	const freshnessLine =
@@ -264,12 +268,7 @@ const statusLine = (freshness: Freshness | null, gate: Gate) => {
 export const compareWithBaseline = (input: ComparisonInput) => {
 	const { head, committed } = input;
 	const gate = judgeGate(input);
-	const freshness: Freshness | null =
-		gate.status === GateStatus.Incomplete
-			? null
-			: committed && JSON.stringify(head) === JSON.stringify(committed)
-				? Freshness.Fresh
-				: Freshness.Stale;
+	const freshness = judgeFreshness(input, gate);
 	const comparable =
 		gate.status === GateStatus.Passed || gate.status === GateStatus.Regressed
 			? committed

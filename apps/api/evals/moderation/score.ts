@@ -19,6 +19,10 @@ export const flagged = (verdict: ModerationVerdict) => {
 	return verdict.publishable ? [] : verdict.reasons;
 };
 
+export const sameReasons = (a: RejectionReason[], b: RejectionReason[]) => {
+	return [...a].sort().join() === [...b].sort().join();
+};
+
 export const score = (verdicts: ScoredVerdict[]) => {
 	return Object.fromEntries(
 		rejectionReasons.map((reason) => {

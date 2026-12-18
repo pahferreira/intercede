@@ -13,14 +13,14 @@ import {
 	scoreTables,
 } from "./compare";
 import { type LabelledText, labelledTexts } from "./labelled-texts";
-import { flagged } from "./score";
+import { flagged, sameReasons } from "./score";
 
 const moderators = {
 	nova: createNovaModerator,
 	anthropic: createAnthropicModerator,
 };
 
-const productionModerator = "nova";
+const productionModerator: keyof typeof moderators = "nova";
 
 const baselineFile = Bun.file(new URL("baseline.json", import.meta.url));
 const update = process.argv.includes("--update");
@@ -93,8 +93,7 @@ const head = buildBaseline({
 });
 
 const mismatches = judged.filter(
-	({ labelled, verdict }) =>
-		[...labelled.reasons].sort().join() !== [...flagged(verdict)].sort().join(),
+	({ labelled, verdict }) => !sameReasons(labelled.reasons, flagged(verdict)),
 );
 if (mismatches.length > 0) {
 	console.log(`${mismatches.length} mismatched verdicts:`);
