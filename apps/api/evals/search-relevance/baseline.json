@@ -1,9 +1,9 @@
 {
-	"fingerprint": "74f7d14095938da9bdb6ce254436c7541f6851f8d939596a531fcd717d46460d",
+	"fingerprint": "ff804398c39bb281e263240a7f6be00c1801ef79e45f989e5c15e8539f52af4c",
 	"recall": {
 		"pt": 0.6785714285714286,
-		"en": 0.6923076923076923,
-		"overall": 0.6851851851851852
+		"en": 0.5294117647058824,
+		"overall": 0.5967741935483871
 	},
 	"entries": {
 		"en: people fighting cancer": {
@@ -169,6 +169,22 @@
 				"pt-gravidez-risco",
 				"pt-cirurgia-filho"
 			]
+		},
+		"en: communities hit by floods": {
+			"recall": 0,
+			"ranked": []
+		},
+		"en: farmers suffering from drought": {
+			"recall": 0,
+			"ranked": []
+		},
+		"en: immigrants starting a new life abroad": {
+			"recall": 0,
+			"ranked": []
+		},
+		"en: peace in violent neighbourhoods": {
+			"recall": 0,
+			"ranked": []
 		}
 	}
 }
