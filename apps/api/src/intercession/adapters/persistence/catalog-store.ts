@@ -73,7 +73,7 @@ export const findCandidatesInCatalog = (
 		.limit(candidatesPerSearch);
 };
 
-export const findFewestCommittedInCatalog = (
+export const findFallbackInCatalog = (
 	database: Database,
 	language: Language,
 	now: Date,
@@ -90,7 +90,7 @@ export const findFewestCommittedInCatalog = (
 		.where(eq(catalog.language, language))
 		.groupBy(catalog.intentionId)
 		.orderBy(
-			sql`case when ${unattended} then ${catalog.publishedAt} end`,
+			sql`case when ${unattended} then ${catalog.publishedAt} end nulls last`,
 			commitmentCount,
 			sql`random()`,
 		)

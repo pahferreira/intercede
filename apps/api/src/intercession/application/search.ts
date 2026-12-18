@@ -5,7 +5,7 @@ import type { Result } from "../../platform/result";
 import type { Signer } from "../../platform/signature-port";
 import type { TokenBudget } from "../../platform/token-budget-port";
 import type { VerifyTurnstile } from "../../platform/turnstile-port";
-import { findFewestCommittedInCatalog } from "../adapters/persistence/catalog-store";
+import { findFallbackInCatalog } from "../adapters/persistence/catalog-store";
 import { recordSuggestions } from "../adapters/persistence/suggestion-store";
 import {
 	type FoundIntention,
@@ -199,11 +199,7 @@ export const createSearch = ({
 						const language = steps.flat().at(-1)?.call.language;
 						const fallback =
 							presented.length === 0 && language !== undefined
-								? await findFewestCommittedInCatalog(
-										database,
-										language,
-										new Date(),
-									)
+								? await findFallbackInCatalog(database, language, new Date())
 								: undefined;
 						const suggestions = fallback ?? presented;
 						await recordSuggestions(
