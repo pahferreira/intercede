@@ -5,16 +5,15 @@ import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
 import { type Candidate, candidatesPerSearch } from "../../domain/ranking";
 import { catalog, commitments, suggestions } from "./schema";
 
-export const putInCatalog = async (
-	database: Database,
-	entry: {
-		intentionId: string;
-		text: string;
-		language: Language;
-		embedding: number[];
-		publishedAt: Date;
-	},
-) => {
+type CatalogEntry = {
+	intentionId: string;
+	text: string;
+	language: Language;
+	embedding: number[];
+	publishedAt: Date;
+};
+
+export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
 	const { intentionId, ...rest } = entry;
 	await database
 		.insert(catalog)

@@ -39,7 +39,7 @@ const quietly = async (run: () => Promise<void>) => {
 	}
 };
 
-test("a published Intention enters the Catalog with its language and embedding", async () => {
+test("a published Intention enters the Catalog with its language, embedding and publishedAt", async () => {
 	await publish("Pela saúde da minha mãe", "pt");
 
 	await quietly(createTestSweep({ embed: embeds }));
@@ -85,7 +85,7 @@ test("an archived Intention leaves the Catalog", async () => {
 	expect(await catalogIntentionIds()).toEqual([]);
 });
 
-test("an event dispatched again leaves a single Catalog entry with its publishedAt", async () => {
+test("an event dispatched again leaves its Catalog entry unchanged, publishedAt included", async () => {
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
 	const before = await testDatabase().select().from(catalog);
