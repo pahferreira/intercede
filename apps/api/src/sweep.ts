@@ -1,21 +1,31 @@
 import { createDrainOutbox } from "./intentions";
-import { createKeepCatalogInStep, type Embed } from "./intercession";
+import {
+	createKeepCatalogInStep,
+	type Embed,
+	type Translate,
+} from "./intercession";
 import type { OpenAnalytics } from "./platform/analytics-port";
 import type { Database } from "./platform/database";
 
 type SweepDependencies = {
 	database: Database;
 	embed: Embed;
+	translate: Translate;
 	openAnalytics: OpenAnalytics;
 };
 
 export const createSweep = ({
 	database,
 	embed,
+	translate,
 	openAnalytics,
 }: SweepDependencies) => {
 	const drainOutbox = createDrainOutbox(database);
-	const keepCatalogInStep = createKeepCatalogInStep({ database, embed });
+	const keepCatalogInStep = createKeepCatalogInStep({
+		database,
+		embed,
+		translate,
+	});
 	return async () => {
 		const analytics = openAnalytics();
 		try {

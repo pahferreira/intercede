@@ -22,7 +22,12 @@ export const findCommittable = (
 				),
 			),
 		)
-		.where(inArray(catalog.intentionId, intentionIds));
+		.where(
+			and(
+				inArray(catalog.intentionId, intentionIds),
+				eq(catalog.original, true),
+			),
+		);
 };
 
 export const recordCommitments = async (

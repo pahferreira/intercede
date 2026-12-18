@@ -44,18 +44,27 @@ const embeddingWithSimilarity = (similarity: number) => {
 	return embedding;
 };
 
-type CatalogOptions = { language?: Language; publishedAt?: Date };
+type CatalogOptions = {
+	language?: Language;
+	original?: boolean;
+	publishedAt?: Date;
+};
 
 const inCatalog = async (
 	intentionId: string,
 	text: string,
 	similarity = 0.9,
-	{ language = "en", publishedAt = new Date() }: CatalogOptions = {},
+	{
+		language = "en",
+		original = true,
+		publishedAt = new Date(),
+	}: CatalogOptions = {},
 ) => {
 	await putInCatalog(testDatabase(), {
 		intentionId,
 		text,
 		language,
+		original,
 		embedding: embeddingWithSimilarity(similarity),
 		publishedAt,
 	});
@@ -1037,6 +1046,21 @@ test("find_intentions leaves out Intentions below the minimum similarity", async
 	expect(await foundBy(app, turns)).toEqual([brotherJob]);
 });
 
+test("find_intentions does not find Translations yet", async () => {
+	await inCatalog(sisterExamsInPortuguese, "Pela prova da minha irmã", 0.1, {
+		language: "pt",
+	});
+	await inCatalog(sisterExamsInPortuguese, "For my sister's exam", 0.9, {
+		language: "en",
+		original: false,
+	});
+	await inCatalog(brotherJob, "For my brother's new job", 0.5);
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(await foundBy(app, turns)).toEqual([brotherJob]);
+});
+
 test("Intentions already suggested to this Visitor rank below fresh ones of similar fit, but are still found", async () => {
 	const visitor = "5a0f8f4c-1d2e-4b3a-8c9d-0e1f2a3b4c5e";
 	const otherVisitor = "5a0f8f4c-1d2e-4b3a-8c9d-0e1f2a3b4c5f";
@@ -1373,6 +1397,25 @@ test("the fallback only suggests Intentions in the Entry's Language", async () =
 	const events = await eventsOf(await send(app, "Alguém procurando trabalho"));
 
 	expect(suggestionIdsOf(events)).toEqual([sisterExamsInPortuguese]);
+});
+
+test("the fallback does not suggest Translations yet", async () => {
+	await inCatalog(sisterExamsInPortuguese, "Pela prova da minha irmã", 0.1, {
+		language: "pt",
+	});
+	await inCatalog(sisterExamsInPortuguese, "For my sister's exam", 0.1, {
+		language: "en",
+		original: false,
+	});
+	await inCatalog(brotherJob, "For my brother's new job", 0.1);
+	const app = createTestApp({
+		embed: embedsQuery,
+		agent: searchesAndPresents([]),
+	});
+
+	const events = await eventsOf(await send(app, "Someone looking for work"));
+
+	expect(suggestionIdsOf(events)).toEqual([brotherJob]);
 });
 
 test("a Catalog with no Intentions in the Entry's Language falls back to no Suggestions", async () => {

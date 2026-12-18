@@ -66,6 +66,10 @@ _Avoid_: Choice, selection, pick, like
 Intercession's own view of the Published Intentions it can suggest.
 _Avoid_: Index, feed
 
+**Translation**:
+A Catalog version of a Published Intention in a language other than its own, always shown with its original.
+_Avoid_: Translated intention
+
 **Unattended Intention**:
 A Published Intention that has never received a Commitment and was published more than 7 days ago. Search ranks it above slightly closer matches so it gets surfaced.
 _Avoid_: Neglected intention, forgotten intention

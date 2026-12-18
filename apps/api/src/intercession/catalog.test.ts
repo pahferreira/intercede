@@ -6,6 +6,7 @@ import { createTestSweep } from "../../test/sweep";
 import type { Language } from "../intentions";
 import { catalog } from "./adapters/persistence/schema";
 import { type Embed, embeddingDimensions } from "./application/embed";
+import type { Translate } from "./application/translate";
 
 const embeddingOf = (text: string) => {
 	return Array.from({ length: embeddingDimensions }, (_, index) =>
@@ -14,6 +15,21 @@ const embeddingOf = (text: string) => {
 };
 
 const embeds: Embed = async (text) => ({ ok: true, value: embeddingOf(text) });
+
+const translations: Record<string, string> = {
+	"Pela saúde da minha mãe": "For the health of my dear mother",
+	"Pelo emprego do meu irmão": "For my brother's job",
+};
+
+const translates: Translate = async (text) => {
+	const translation = translations[text];
+	if (!translation) throw new Error(`no translation for ${text}`);
+	return { ok: true, value: translation };
+};
+
+const translationUnavailable: Translate = async () => {
+	return { ok: false, error: { kind: "translation_unavailable" } };
+};
 
 const publish = async (text: string, language: Language = "en") => {
 	const app = createTestApp({
@@ -39,25 +55,76 @@ const quietly = async (run: () => Promise<void>) => {
 	}
 };
 
-test("a published Intention enters the Catalog with its language, embedding and publishedAt", async () => {
-	await publish("Pela saúde da minha mãe", "pt");
-
-	await quietly(createTestSweep({ embed: embeds }));
-
+const publishedIntention = async () => {
 	const [published] = await testDatabase().execute<{
 		id: string;
 		published_at: string;
 	}>(sql`select id, published_at from intentions.intentions`);
 	if (!published) throw new Error("the Intention was not published");
+	return {
+		intentionId: published.id,
+		publishedAt: new Date(published.published_at),
+	};
+};
+
+test("a published en Intention enters the Catalog with its language, embedding and publishedAt, and no Translation", async () => {
+	await publish("For my brother's new job", "en");
+
+	await quietly(createTestSweep({ embed: embeds }));
+
 	expect(await testDatabase().select().from(catalog)).toEqual([
 		{
-			intentionId: published.id,
-			text: "Pela saúde da minha mãe",
-			language: "pt",
-			embedding: embeddingOf("Pela saúde da minha mãe"),
-			publishedAt: new Date(published.published_at),
+			...(await publishedIntention()),
+			text: "For my brother's new job",
+			language: "en",
+			original: true,
+			embedding: embeddingOf("For my brother's new job"),
 		},
 	]);
+});
+
+test("a published pt Intention also enters the Catalog as an en Translation with its own embedding", async () => {
+	await publish("Pela saúde da minha mãe", "pt");
+
+	await quietly(createTestSweep({ embed: embeds, translate: translates }));
+
+	const published = await publishedIntention();
+	expect(
+		await testDatabase().select().from(catalog).orderBy(catalog.language),
+	).toEqual([
+		{
+			...published,
+			text: "For the health of my dear mother",
+			language: "en",
+			original: false,
+			embedding: embeddingOf("For the health of my dear mother"),
+		},
+		{
+			...published,
+			text: "Pela saúde da minha mãe",
+			language: "pt",
+			original: true,
+			embedding: embeddingOf("Pela saúde da minha mãe"),
+		},
+	]);
+});
+
+test("a failed Translation still stores the original and is stored on a later tick", async () => {
+	await publish("Pela saúde da minha mãe", "pt");
+
+	await quietly(
+		createTestSweep({ embed: embeds, translate: translationUnavailable }),
+	);
+	expect(
+		(await testDatabase().select().from(catalog)).map((entry) => entry.text),
+	).toEqual(["Pela saúde da minha mãe"]);
+
+	await quietly(createTestSweep({ embed: embeds, translate: translates }));
+	expect(
+		(await testDatabase().select().from(catalog).orderBy(catalog.language)).map(
+			(entry) => entry.text,
+		),
+	).toEqual(["For the health of my dear mother", "Pela saúde da minha mãe"]);
 });
 
 const catalogIntentionIds = async () => {
@@ -72,6 +139,17 @@ const archive = async (intentionId: string) => {
 			values ('IntentionArchived', ${JSON.stringify({ intentionId })}::jsonb, now() + interval '90 days')`,
 	);
 };
+
+test("an archived pt Intention leaves the Catalog with its Translation", async () => {
+	await publish("Pela saúde da minha mãe", "pt");
+	await quietly(createTestSweep({ embed: embeds, translate: translates }));
+	const { intentionId } = await publishedIntention();
+
+	await archive(intentionId);
+	await quietly(createTestSweep());
+
+	expect(await catalogIntentionIds()).toEqual([]);
+});
 
 test("an archived Intention leaves the Catalog", async () => {
 	await publish("For my brother's new job");

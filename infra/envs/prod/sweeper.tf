@@ -51,7 +51,10 @@ resource "aws_iam_role_policy" "sweeper_bedrock" {
     Statement = [{
       Effect   = "Allow"
       Action   = "bedrock:InvokeModel"
-      Resource = "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+      Resource = [
+        "arn:aws:bedrock:us-east-1::foundation-model/${local.embedding_model}",
+        "arn:aws:bedrock:us-east-1::foundation-model/${local.language_model}",
+      ]
     }]
   })
 }

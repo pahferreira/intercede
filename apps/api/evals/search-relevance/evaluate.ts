@@ -3,6 +3,7 @@ import {
 	createFindIntentions,
 	createKeepCatalogInStep,
 	type Embed,
+	type Translate,
 } from "../../src/intercession";
 import type { Analytics } from "../../src/platform/analytics-port";
 import type { Database } from "../../src/platform/database";
@@ -36,7 +37,7 @@ export type RelevanceReport = {
 	recall: Record<Language | "overall", number>;
 };
 
-type EvaluateDeps = { database: Database; embed: Embed };
+type EvaluateDeps = { database: Database; embed: Embed; translate: Translate };
 
 const noAnalytics: Analytics = {
 	captureException: () => {},
@@ -49,10 +50,14 @@ const mean = (values: number[]) => {
 };
 
 export const evaluateSearchRelevance = async (
-	{ database, embed }: EvaluateDeps,
+	{ database, embed, translate }: EvaluateDeps,
 	{ catalog, entries }: EvalSet,
 ): Promise<RelevanceReport> => {
-	const keepCatalogInStep = createKeepCatalogInStep({ database, embed });
+	const keepCatalogInStep = createKeepCatalogInStep({
+		database,
+		embed,
+		translate,
+	});
 	const findIntentions = createFindIntentions({ database, embed });
 	const keyById = new Map<string, string>();
 	for (const { key, language, text } of catalog) {
@@ -70,7 +75,8 @@ export const evaluateSearchRelevance = async (
 			},
 			noAnalytics,
 		);
-		if (!published.ok) throw new Error(`could not embed "${key}"`);
+		if (!published.ok)
+			throw new Error(`could not project "${key}" into the Catalog`);
 	}
 
 	const visitorId = Bun.randomUUIDv7();
