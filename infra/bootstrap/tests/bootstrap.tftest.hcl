@@ -189,7 +189,7 @@ run "eval_role_is_assumable_from_pull_requests_only" {
   }
 }
 
-run "eval_role_can_only_embed_with_titan" {
+run "eval_role_can_only_invoke_the_eval_models" {
   command = apply
 
   assert {
@@ -203,8 +203,11 @@ run "eval_role_can_only_embed_with_titan" {
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role_policy.eval_bedrock.policy).Statement[0].Resource == "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
-    error_message = "The eval role may only invoke the Titan embedding model."
+    condition = toset(jsondecode(aws_iam_role_policy.eval_bedrock.policy).Statement[0].Resource) == toset([
+      "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
+      "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0",
+    ])
+    error_message = "The eval role may only invoke Titan embeddings and Nova Lite."
   }
 
   assert {

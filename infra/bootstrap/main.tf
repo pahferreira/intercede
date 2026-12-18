@@ -8,6 +8,7 @@ locals {
   managed_iam_prefix   = "intercede-"
   read_only_policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
   eval_embedding_model = "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+  eval_language_model  = "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0"
 }
 
 data "aws_caller_identity" "current" {}
@@ -159,14 +160,14 @@ resource "aws_iam_role" "eval" {
 }
 
 resource "aws_iam_role_policy" "eval_bedrock" {
-  name = "titan-embeddings"
+  name = "eval-models"
   role = aws_iam_role.eval.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
       Action   = "bedrock:InvokeModel"
-      Resource = local.eval_embedding_model
+      Resource = [local.eval_embedding_model, local.eval_language_model]
     }]
   })
 }
