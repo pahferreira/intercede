@@ -7,6 +7,7 @@ import {
 	compareWithBaseline,
 	fingerprintLabelledSet,
 	GateStatus,
+	parseBaseBaseline,
 	parseBaseline,
 } from "./compare";
 import type { LabelledText } from "./labelled-texts";
@@ -72,7 +73,19 @@ const run = (verdicts: {
 const allRight = run({});
 
 const local = (head: Baseline): ComparisonInput => {
-	return { head, committed: allRight, labelledSet, unavailable: 0 };
+	return {
+		head,
+		committed: allRight,
+		base: allRight,
+		labelledSet,
+		unavailable: 0,
+		mixedChange: false,
+		acceptRegression: false,
+	};
+};
+
+const against = (committed: Baseline | null) => {
+	return { committed, base: committed };
 };
 
 describe("buildBaseline", () => {
@@ -168,6 +181,23 @@ describe("parseBaseline", () => {
 	});
 });
 
+describe("parseBaseBaseline", () => {
+	test("reads a base baseline written as JSON", () => {
+		expect(parseBaseBaseline(JSON.stringify(allRight))).toEqual(allRight);
+	});
+
+	test("treats a base baseline in another format as missing", () => {
+		const { overall: _, ...scores } = allRight.scores;
+		expect(parseBaseBaseline(JSON.stringify({ ...allRight, scores }))).toBe(
+			null,
+		);
+	});
+
+	test("treats a base baseline that isn't JSON as missing", () => {
+		expect(parseBaseBaseline("<<<<<<< HEAD\n{}")).toBe(null);
+	});
+});
+
 describe("freshness", () => {
 	test("is fresh when the run equals the committed baseline", () => {
 		const { freshness, text } = compareWithBaseline(local(allRight));
@@ -190,7 +220,7 @@ describe("freshness", () => {
 	test("is stale when there is no committed baseline", () => {
 		const { freshness, gate, text } = compareWithBaseline({
 			...local(allRight),
-			committed: null,
+			...against(null),
 		});
 
 		expect(freshness).toBe("stale");
@@ -271,7 +301,7 @@ describe("skipped deltas", () => {
 	test("are skipped when the baseline came from another moderator", () => {
 		const { gate, text } = compareWithBaseline({
 			...local(allRight),
-			committed: { ...allRight, moderator: "anthropic" },
+			...against({ ...allRight, moderator: "anthropic" }),
 		});
 
 		expect(gate).toEqual({ status: GateStatus.ModeratorChanged });
@@ -317,7 +347,7 @@ describe("changed labelled texts", () => {
 	test("lists a text that was wrong and is now right", () => {
 		const { text } = compareWithBaseline({
 			...local(allRight),
-			committed: run({ insult: publishable("en") }),
+			...against(run({ insult: publishable("en") })),
 		});
 
 		expect(text).toContain(
@@ -335,7 +365,7 @@ describe("changed labelled texts", () => {
 	test("lists a text that changed from one wrong verdict to another as now wrong", () => {
 		const { text } = compareWithBaseline({
 			...local(run({ phone: rejected("personal_data", "spam") })),
-			committed: run({ phone: rejected("spam") }),
+			...against(run({ phone: rejected("spam") })),
 		});
 
 		expect(text).toContain(
@@ -352,7 +382,7 @@ describe("changed labelled texts", () => {
 	test("reads tables, Now wrong, Now right, unchanged count, then the status line", () => {
 		const { text } = compareWithBaseline({
 			...local(run({ job: rejected("abuse") })),
-			committed: run({ insult: publishable("en") }),
+			...against(run({ insult: publishable("en") })),
 		});
 
 		const order = [
@@ -366,5 +396,130 @@ describe("changed labelled texts", () => {
 		].map((section) => text.indexOf(section));
 		expect(order.every((position) => position >= 0)).toBe(true);
 		expect(order).toEqual([...order].sort((a, b) => a - b));
+	});
+});
+
+describe("in CI", () => {
+	test("judges regressions against the base baseline, not the committed one", () => {
+		const regressed = run({ job: rejected("abuse") });
+
+		const { freshness, gate, failed, text } = compareWithBaseline({
+			...local(regressed),
+			committed: regressed,
+			base: allRight,
+		});
+
+		expect(freshness).toBe("fresh");
+		expect(gate).toEqual({
+			status: GateStatus.Regressed,
+			cells: ["en abuse precision", "overall abuse precision"],
+		});
+		expect(failed).toBe(true);
+		expect(text).toContain(
+			"| abuse | 100.0% → 50.0% (−50.0) | 100.0% → 100.0% (±0.0) |",
+		);
+		expect(text).toContain("#### Now wrong (1)");
+	});
+
+	test("passes a regression the label accepts, and says the label overrode it", () => {
+		const regressed = run({ job: rejected("abuse") });
+
+		const { gate, failed, text } = compareWithBaseline({
+			...local(regressed),
+			committed: regressed,
+			acceptRegression: true,
+		});
+
+		expect(gate).toEqual({
+			status: GateStatus.Overridden,
+			cells: ["en abuse precision", "overall abuse precision"],
+		});
+		expect(failed).toBe(false);
+		expect(text).toContain("#### Now wrong (1)");
+		expect(text).toContain(
+			"Baseline: fresh · Gate: overridden by label, regressed in en abuse precision, overall abuse precision",
+		);
+	});
+
+	test("fails a mixed change even when the gate passes, and asks to split it", () => {
+		const { gate, failed, text } = compareWithBaseline({
+			...local(allRight),
+			mixedChange: true,
+		});
+
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(true);
+		expect(text).toContain(
+			"Mixed change: this PR changes the labelled set and moderation code together. Split it into two PRs.",
+		);
+	});
+
+	test("passes when the baseline is fresh and nothing regressed against the base", () => {
+		const { gate, failed } = compareWithBaseline(local(allRight));
+
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(false);
+	});
+
+	test("fails when the committed baseline is stale, even with no regression", () => {
+		const improved = run({ insult: rejected("abuse") });
+
+		const { freshness, gate, failed } = compareWithBaseline({
+			...local(improved),
+			committed: run({ insult: publishable("en") }),
+			base: run({ insult: publishable("en") }),
+		});
+
+		expect(freshness).toBe("stale");
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(true);
+	});
+
+	test("checks freshness only when the base has no baseline", () => {
+		const fresh = compareWithBaseline({ ...local(allRight), base: null });
+		const stale = compareWithBaseline({
+			...local(allRight),
+			committed: null,
+			base: null,
+		});
+
+		expect(fresh.gate).toEqual({ status: GateStatus.NoBaseline });
+		expect(fresh.failed).toBe(false);
+		expect(fresh.text).not.toContain("→");
+		expect(stale.failed).toBe(true);
+	});
+
+	test("checks freshness only when the labelled set differs from the base's", () => {
+		const { gate, failed, text } = compareWithBaseline({
+			...local(allRight),
+			base: { ...run({ job: publishable("en") }), fingerprint: "another" },
+		});
+
+		expect(gate).toEqual({ status: GateStatus.LabelledSetChanged });
+		expect(failed).toBe(false);
+		expect(text).not.toContain("→");
+	});
+
+	test("fails when the committed baseline records a different moderator", () => {
+		const { gate, failed } = compareWithBaseline({
+			...local(allRight),
+			committed: { ...allRight, moderator: "anthropic" },
+		});
+
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(true);
+	});
+
+	test("fails an incomplete run, with the incomplete message", () => {
+		const { gate, failed, text } = compareWithBaseline({
+			...local(allRight),
+			unavailable: 1,
+		});
+
+		expect(gate).toEqual({ status: GateStatus.Incomplete, unavailable: 1 });
+		expect(failed).toBe(true);
+		expect(text).toContain(
+			"Gate: run incomplete, moderation was unavailable for 1 labelled text, deltas skipped",
+		);
 	});
 });

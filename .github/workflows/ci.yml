@@ -29,6 +29,9 @@ jobs:
       search-eval: ${{ steps.filter.outputs.search-eval }}
       search-logic: ${{ steps.filter.outputs.search-logic }}
       eval-set: ${{ steps.filter.outputs.eval-set }}
+      moderation-eval: ${{ steps.filter.outputs.moderation-eval }}
+      moderation-logic: ${{ steps.filter.outputs.moderation-logic }}
+      labelled-set: ${{ steps.filter.outputs.labelled-set }}
       postgres-image: ${{ steps.postgres.outputs.image }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -85,6 +88,20 @@ jobs:
             eval-set:
               - apps/api/evals/search-relevance/catalog.ts
               - apps/api/evals/search-relevance/entries.ts
+            moderation-logic: &moderation-logic
+              - apps/api/src/intentions/adapters/llm/**
+              - apps/api/src/intentions/application/moderate.ts
+              - apps/api/src/intentions/domain/**
+            moderation-code: &moderation-code
+              - *ci
+              - *moderation-logic
+              - apps/api/package.json
+              - bun.lock
+            moderation-eval:
+              - *moderation-code
+              - apps/api/evals/moderation/**
+            labelled-set:
+              - apps/api/evals/moderation/labelled-texts.ts
       - id: postgres
         run: |
           image=$(yq -e '.services.postgres.image' docker-compose.yml)
@@ -232,6 +249,53 @@ jobs:
             printf '### Search relevance\n\nThe eval did not run. See the job log.\n' > "$COMMENT_FILE"
           fi
           .github/scripts/upsert-pr-comment.sh "$PR_NUMBER" "<!-- intercede-search-eval -->" "$COMMENT_FILE"
+
+  moderation-eval:
+    needs: changes
+    if: needs.changes.outputs.moderation-eval == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      COMMENT_FILE: ${{ github.workspace }}/moderation-eval-comment.md
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-bun
+      - env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE_SHA"
+      - id: label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          accept=$(gh pr view "$PR_NUMBER" --json labels --jq 'any(.labels[]; .name == "eval:accept-moderation-regression")')
+          echo "accept-regression=$accept" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_EVAL_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Moderation eval
+        env:
+          EVAL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVAL_MIXED_CHANGE: ${{ needs.changes.outputs.labelled-set == 'true' && needs.changes.outputs.moderation-logic == 'true' }}
+          EVAL_ACCEPT_REGRESSION: ${{ steps.label.outputs.accept-regression }}
+          EVAL_COMMENT_FILE: ${{ env.COMMENT_FILE }}
+        run: bun run eval:moderation -- --ci
+      - if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f "$COMMENT_FILE" ]; then
+            printf '### Moderation\n\nThe eval did not run. See the job log.\n' > "$COMMENT_FILE"
+          fi
+          .github/scripts/upsert-pr-comment.sh "$PR_NUMBER" "<!-- intercede-moderation-eval -->" "$COMMENT_FILE"
 
   terraform-checks:
     needs: changes

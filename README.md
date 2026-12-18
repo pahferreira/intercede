@@ -74,6 +74,15 @@ bun run eval:moderation -- --update
 
 Rewrites the baseline instead of comparing. It refuses when the run is incomplete or the moderator isn't Nova. A PR that changes the moderation instructions or model commits the new baseline, so its diff shows the effect on every labelled text.
 
+In CI, the `moderation-eval` job runs the eval on PRs that touch the moderation adapters (`apps/api/src/intentions/adapters/llm/`), `moderate.ts`, the Intentions domain, the API's dependencies, the moderation eval or the CI files; it's skipped on fork PRs. It reaches Bedrock through the same `AWS_EVAL_ROLE_ARN` role, re-moderates once the labelled texts for which moderation was unavailable, checks that the committed baseline is fresh, compares the run with the PR base's baseline, and posts the comparison as a sticky PR comment. It fails when:
+
+- the committed baseline is stale, including when it records another moderator;
+- precision or recall drops in any rejection reason × scope cell against the base, unless the PR has the `eval:accept-moderation-regression` label, which the comment then reports as overridden (add the label, then re-run the job). It's separate from `eval:accept-regression`, so one label never overrides both gates;
+- the PR changes the labelled set together with moderation logic (the moderation adapters, `moderate.ts` or the Intentions domain);
+- moderation is still unavailable for some labelled texts after the retry.
+
+When the base has no baseline yet, its baseline can't be read in the current format, or the labelled set's fingerprint differs from the base's, it checks freshness only.
+
 ## Architecture
 
 ### Infrastructure
