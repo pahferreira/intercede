@@ -35,6 +35,7 @@ const labels = {
 		committed: "You committed to pray for these intentions:",
 		failed: "Something went wrong.",
 		retry: "Retry",
+		searching: "Looking for intentions…",
 	},
 	"pt-BR": {
 		title: "Quem mais precisa de oração",
@@ -47,6 +48,7 @@ const labels = {
 		committed: "Você se comprometeu a rezar por estas intenções:",
 		failed: "Algo deu errado.",
 		retry: "Tentar de novo",
+		searching: "Procurando intenções…",
 	},
 } as const;
 
@@ -140,20 +142,24 @@ test.each(["en", "pt-BR"] as const)(
 );
 
 test.each(["en", "pt-BR"] as const)(
-	"in %s, a failure offers Retry, which shows the Intentions",
+	"in %s, a failure offers Retry, which loads and then shows the Intentions",
 	async (locale) => {
+		const answered = Promise.withResolvers<MostNeededIntention[]>();
 		let fails = true;
 		await openMostNeeded(locale, async () => {
 			if (fails) {
 				fails = false;
 				throw new Error("database unreachable");
 			}
-			return fiveIntentions;
+			return answered.promise;
 		});
 
 		expect(await screen.findByText(labels[locale].failed)).toBeDefined();
 		fireEvent.click(screen.getByRole("button", { name: labels[locale].retry }));
 
+		expect(await screen.findByText(labels[locale].searching)).toBeDefined();
+		expect(screen.queryByText(labels[locale].failed)).toBeNull();
+		answered.resolve(fiveIntentions);
 		expect(await screen.findByText("Intention number 1")).toBeDefined();
 		expect(screen.queryByText(labels[locale].failed)).toBeNull();
 	},

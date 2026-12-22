@@ -34,8 +34,8 @@ export function useMostNeededRoute() {
 
 	return {
 		suggestions,
-		loading: query.isPending,
-		failed: query.isError,
+		loading: query.isFetching,
+		failed: query.isError && !query.isFetching,
 		retry: () => query.refetch(),
 		selected,
 		toggle,
