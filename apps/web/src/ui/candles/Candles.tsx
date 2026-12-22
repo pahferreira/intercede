@@ -1,4 +1,4 @@
-import { clsx } from "clsx";
+import { CandleDot } from "../CandleDot";
 import { useCandles } from "./useCandles";
 
 export function Candles() {
@@ -11,16 +11,12 @@ export function Candles() {
 			className="pointer-events-none absolute inset-x-0 top-0 h-candle-strip md:bottom-0 md:left-candle-inset md:h-auto"
 		>
 			{candles.map((candle) => (
-				<span
+				<CandleDot
 					key={candle.id}
-					style={{ left: `${candle.x}%`, top: `${candle.y}%` }}
-					className={clsx(
-						"absolute -translate-1/2 rounded-full transition-candle motion-reduce:transition-none",
-						candle.lit
-							? "size-candle-lit bg-flame shadow-candle"
-							: "size-dot bg-ivory-muted shadow-candle-out",
-						candle.moving ? "z-2" : "z-1",
-					)}
+					x={candle.x}
+					y={candle.y}
+					lit={candle.lit}
+					moving={candle.moving}
 				/>
 			))}
 		</div>

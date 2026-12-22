@@ -14,7 +14,7 @@ export type ConsentChoice = (typeof consentChoices)[number];
 const events = {
 	home_viewed: {},
 	home_door_clicked: {
-		door: ["request", "pray"],
+		door: ["request", "pray", "most-needed"],
 		position: ["hero", "section", "closing"],
 	},
 	submit_viewed: {},

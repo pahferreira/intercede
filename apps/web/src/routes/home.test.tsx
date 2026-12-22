@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { FakePostHog } from "../../test/posthog";
-import { renderAt } from "../../test/render";
+import { renderAt, type SuggestMostNeeded } from "../../test/render";
 import { initAnalytics } from "../analytics";
 import { rememberSubmitted } from "../submit-gate";
 
@@ -12,6 +12,7 @@ const copy = {
 			"Where faith is shared and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met.",
 		request: "Share your intention",
 		pray: "Pray for an intention",
+		mostNeeded: "See who needs prayer most",
 		submitHeading: "Share your intention",
 		entry: "What would you like to pray for today?",
 	},
@@ -21,6 +22,7 @@ const copy = {
 			"Onde a fé é compartilhada e as intenções são alcançadas. Um lugar para confiar seus pedidos mais íntimos e fazer a diferença nas intenções de quem você nunca conheceu.",
 		request: "Compartilhar sua intenção",
 		pray: "Rezar por uma intenção",
+		mostNeeded: "Ver quem mais precisa de oração",
 		submitHeading: "Compartilhe sua intenção",
 		entry: "Pelo que você quer interceder hoje?",
 	},
@@ -153,6 +155,7 @@ const page = {
 			"Our mission",
 			"Need prayer?",
 			"Want to pray for someone?",
+			"Who needs prayer most",
 			"Why you can trust it",
 		],
 		paragraphs: [
@@ -162,6 +165,7 @@ const page = {
 			"Intercede brings together those who need prayer and those who want to pray for someone. No names, no sign-up, nothing in return: only prayer, with purpose, freely offered, so that no intention is left without someone to pray for it.",
 			"Write your intention and entrust it to God, knowing that others can intercede for you. In the Church, a prayer request is called an intention.",
 			"Share what's on your heart today and what you want to intercede for, and receive the intentions of people who need prayer.",
+			"Some intentions are still waiting for someone to pray for them. No need to write anything: see the ones that need prayer most right now.",
 			"Independent: Intercede is an independent Catholic lay initiative, not linked to any parish or diocese. These are not Mass intentions.",
 			"First of all, then, I ask that supplications, prayers, petitions, and thanksgivings be offered for everyone, for kings and for all in authority, that we may lead a quiet and tranquil life in all devotion and dignity.",
 			"Therefore, confess your sins to one another and pray for one another, that you may be healed. The fervent prayer of a righteous person is very powerful.",
@@ -195,6 +199,7 @@ const page = {
 			"Missão",
 			"Precisa de oração?",
 			"Quer rezar por alguém?",
+			"Quem mais precisa de oração",
 			"Confiança",
 		],
 		paragraphs: [
@@ -204,6 +209,7 @@ const page = {
 			"O Intercede une quem precisa de oração a quem deseja rezar por alguém. Sem nomes, sem cadastro, sem nada em troca: só oração, com propósito, oferecida de graça, para que nenhuma intenção fique sem alguém que reze por ela.",
 			"Escreva sua intenção e confie a Deus na certeza de que outros podem interceder por você. Na Igreja, um pedido de oração se chama intenção.",
 			"Partilhe o que está no seu coração hoje, pelo que você deseja interceder e receba intenções de pessoas que precisam de oração.",
+			"Algumas intenções ainda esperam por alguém que reze por elas. Não precisa escrever nada: veja as que mais precisam de oração agora.",
 			"Independente: o Intercede é uma iniciativa leiga católica, sem vínculo com paróquia ou diocese. Não são intenções de Missa.",
 			"Recomendo-te, pois, antes de tudo, que se façam súplicas, orações, petições e ações de graças por todos os homens, pelos reis e por todos os que estão constituídos em dignidade, para que levemos uma vida sossegada e tranquila, em toda piedade e honestidade.",
 			"Confessem mutuamente os próprios pecados e rezem uns pelos outros, para serem curados. A oração do justo, feita com insistência, tem muita força.",
@@ -276,7 +282,7 @@ test.each(locales)(
 			page[locale].praySteps.map((step, index) => `${index + 1}${step}`),
 		);
 		const trust = screen.getByRole("region", {
-			name: page[locale].sections[4],
+			name: page[locale].sections[5],
 		});
 		expect(
 			within(trust)
@@ -400,5 +406,49 @@ test.each(
 		expect(
 			posthog.events.filter(({ event }) => event === "home_door_clicked"),
 		).toHaveLength(1);
+	},
+);
+
+test.each(locales)(
+	"in %s, the Most Needed band has one door, counted once, and shows no Intentions",
+	async (locale) => {
+		const suggestMostNeeded: SuggestMostNeeded = async () => {
+			return { ok: true, value: [] };
+		};
+		const { history } = await renderAt(
+			"/",
+			locale,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			suggestMostNeeded,
+		);
+		const band = await screen.findByRole("region", {
+			name: page[locale].sections[4],
+		});
+		expect(within(band).queryByRole("article")).toBeNull();
+		const doors = within(band).getAllByRole("link");
+		expect(doors.map((door) => door.textContent)).toEqual([
+			copy[locale].mostNeeded,
+		]);
+
+		fireEvent.click(doors[0] as HTMLElement);
+
+		expect(
+			await screen.findByRole("heading", {
+				level: 1,
+				name: page[locale].sections[4],
+			}),
+		).toBeDefined();
+		expect(history.location.pathname).toBe("/pray/most-needed");
+		expect(
+			posthog.events.filter(({ event }) => event === "home_door_clicked"),
+		).toEqual([
+			{
+				event: "home_door_clicked",
+				properties: { door: "most-needed", position: "section" },
+			},
+		]);
 	},
 );
