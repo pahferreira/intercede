@@ -18,10 +18,16 @@ export const mostNeededRoutes = (suggestMostNeeded: SuggestMostNeeded) => {
 	return new Hono<AnalyticsEnv>()
 		.use("/most-needed", visitorCookie)
 		.post("/most-needed", zValidator("json", mostNeededRequest), async (c) => {
-			const suggestions = await suggestMostNeeded({
+			const suggested = await suggestMostNeeded({
 				language: c.req.valid("json").locale,
 				visitorId: c.var.visitorId,
 			});
-			return c.json({ status: "suggested", suggestions } as const, 200);
+			if (!suggested.ok) {
+				return c.json({ status: "limit_reached" } as const, 429);
+			}
+			return c.json(
+				{ status: "suggested", suggestions: suggested.value } as const,
+				200,
+			);
 		});
 };

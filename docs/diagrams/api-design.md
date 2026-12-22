@@ -188,6 +188,7 @@ classDiagram
         <<adapter: platform/rate-limit.ts>>
         createSubmissionLimit (3/day)
         createSearchTurnLimit (20/hour)
+        createMostNeededLimit (20/hour)
     }
     ConsumeRateLimit <|.. RateLimit
 
@@ -231,7 +232,8 @@ Notes:
   - `createSearch` uses `Embed`, `SearchAgent`, `Signer`, `VerifyTurnstile`, `ConsumeRateLimit` and `TokenBudget`.
   - `createKeepCatalogInStep` uses `Embed`.
   - `createDrainOutbox` uses `DispatchIntentionEvent`.
-  - `createCommit`, `createSuggestMostNeeded` and `createCountCommitments` take only `Database`.
+  - `createSuggestMostNeeded` uses `ConsumeRateLimit`.
+  - `createCommit` and `createCountCommitments` take only `Database`.
 - Tests replace Bedrock, Turnstile and PostHog with fakes but use the real Postgres (ADR-0013, `docs/agents/testing.md`).
 - If a renderer rejects this block, the likeliest causes are the commas inside `~...~` generics and the `/` and `:` inside the `<<...>>` labels.
 
@@ -247,6 +249,7 @@ flowchart LR
         SG["createHmacSigner(TRANSCRIPT_SIGNING_KEY)"]
         SL["createSubmissionLimit"]
         STL["createSearchTurnLimit"]
+        MNL["createMostNeededLimit"]
         TB["createSearchTokenBudget"]
     end
 
@@ -287,6 +290,7 @@ flowchart LR
     TB -- tokenBudget --> CS
     DB --> CS
     DB --> CC
+    MNL -- consumeMostNeeded --> SMN
     DB --> SMN
     Probe -- isDatabaseReachable --> CA
     AN -- openAnalytics --> CA
@@ -316,7 +320,7 @@ Notes:
 - **HTTP routes** validate input with Zod, attach `visitorCookie` (`platform/visitor.ts`) and map each `Result` error kind to a status code:
   - `POST /intentions` returns 201, 422, 429, 403 or 503.
   - `POST /commitments` returns 201 or 422.
-  - `POST /most-needed` returns 200, with the Suggestions it recorded. It is a POST so nothing prefetches or caches it.
+  - `POST /most-needed` returns 200, with the Suggestions it recorded, or 429, with nothing recorded. It is a POST so nothing prefetches or caches it.
   - `POST /search` always opens an SSE stream and reports errors as `error` events.
 
 ## 4. Sequence: Requester submits an Intention

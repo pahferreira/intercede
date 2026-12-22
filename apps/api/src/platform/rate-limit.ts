@@ -27,6 +27,10 @@ export const searchTurnsPerHour = (env: Env = process.env) => {
 	return positiveIntegerSetting(env, "SEARCH_TURNS_PER_VISITOR_PER_HOUR", 20);
 };
 
+export const mostNeededPerHour = (env: Env = process.env) => {
+	return positiveIntegerSetting(env, "MOST_NEEDED_PER_VISITOR_PER_HOUR", 20);
+};
+
 const windowStarts = {
 	day: (at: Date) => {
 		return new Date(
@@ -123,5 +127,16 @@ export const createSearchTurnLimit = (
 		action: "search_turn",
 		per: "hour",
 		limit: searchTurnsPerHour(env),
+	});
+};
+
+export const createMostNeededLimit = (
+	database: Database,
+	env: Env = process.env,
+) => {
+	return createRateLimit(database, {
+		action: "most_needed",
+		per: "hour",
+		limit: mostNeededPerHour(env),
 	});
 };
