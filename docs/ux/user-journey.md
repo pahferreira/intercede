@@ -12,6 +12,7 @@ The brief for the visual design sessions. It fixes flows, states, rules and copy
 | `/request-intention` | Submit screen                                                         |
 | `/pray`              | Entry screen, which becomes the fullscreen chat after the first Entry |
 | `/pray/committed`    | Commitment confirmation                                               |
+| `/pray/most-needed`  | The Most Needed, with no Entry                                        |
 | `/intention/:code`   | Follow-up page for a Requester                                        |
 
 No locale prefix. The Intercede logo opens `/` on every screen. "Ask for prayer" always opens `/request-intention`.
@@ -67,7 +68,13 @@ Design: `Committed` · `Desktop-Committed`.
 
 "You committed to pray for these intentions:", the committed Intentions as full-text cards, and "Have a good prayer". Two quiet actions: **New search**, and **Ask for prayer** (hidden if this Visitor submitted an Intention in the last 24 h). The committed cards are kept in `sessionStorage` so a refresh does not lose them.
 
-## 6. Follow-up page (`/intention/:code`)
+## 6. Most Needed (`/pray/most-needed`)
+
+Design: `MostNeeded`, `MostNeeded-Few`, `MostNeeded-Empty` · `Desktop-MostNeeded`, `Desktop-MostNeeded-Few`, `Desktop-MostNeeded-Empty`.
+
+"Who needs prayer most", then up to 5 Suggestion cards with no Entry: Unattended Intentions first (oldest first), then the fewest Commitments, without the ones this Visitor already committed to. Only Unattended cards carry "No one has committed to pray for this yet"; no counts are shown. Selecting and **I commit!** work as in the chat and land on `/pray/committed`. No "Show others" and no link to write an Entry.
+
+## 7. Follow-up page (`/intention/:code`)
 
 Design: `FollowUp` · `Desktop-FollowUp`.
 
@@ -79,7 +86,7 @@ The Intention text, its publication date, and "**N people committed to pray for 
 
 - UI language comes from `navigator.language` on first visit (`pt-*` → pt-BR, else en), switchable by a toggle on every screen, kept in `localStorage`.
 - An Intention's language is detected during moderation; the Requester never picks it.
-- Suggestions only include Intentions in the Entry's language.
+- Suggestions only include Intentions in the Entry's language. The Most Needed follow the UI language.
 
 ### State and privacy
 

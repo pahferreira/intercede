@@ -11,7 +11,11 @@ import {
 } from "drizzle-orm";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
-import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
+import {
+	type FoundIntention,
+	type MostNeededIntention,
+	maxSuggestions,
+} from "../../domain/presentation";
 import {
 	type Candidate,
 	candidatesPerSearch,
@@ -42,12 +46,19 @@ export const removeFromCatalog = async (
 	await database.delete(catalog).where(eq(catalog.intentionId, intentionId));
 };
 
-const isCommitted = (database: Database) => {
+const isCommitted = (database: Database, visitorId?: string) => {
 	return exists(
 		database
 			.select()
 			.from(commitments)
-			.where(eq(commitments.intentionId, catalog.intentionId)),
+			.where(
+				and(
+					eq(commitments.intentionId, catalog.intentionId),
+					visitorId === undefined
+						? undefined
+						: eq(commitments.visitorId, visitorId),
+				),
+			),
 	);
 };
 
@@ -94,24 +105,64 @@ export const findCandidatesInCatalog = (
 		.limit(candidatesPerSearch);
 };
 
-export const findFallbackInCatalog = (
+type NeedSearch = {
+	language: Language;
+	now: Date;
+	notCommittedBy?: string;
+};
+
+const findByNeedInCatalog = (
 	database: Database,
-	language: Language,
-	now: Date,
-): Promise<FoundIntention[]> => {
+	{ language, now, notCommittedBy }: NeedSearch,
+): Promise<MostNeededIntention[]> => {
 	const commitmentCount = count(commitments.intentionId);
+	const unattended = isUnattended(database, now);
 	return database
-		.select({ intentionId: catalog.intentionId, text: catalog.text })
+		.select({
+			intentionId: catalog.intentionId,
+			text: catalog.text,
+			unattended: sql`${unattended}`.mapWith(Boolean),
+		})
 		.from(catalog)
 		.leftJoin(commitments, eq(commitments.intentionId, catalog.intentionId))
-		.where(eq(catalog.language, language))
+		.where(
+			and(
+				eq(catalog.language, language),
+				notCommittedBy === undefined
+					? undefined
+					: not(isCommitted(database, notCommittedBy)),
+			),
+		)
 		.groupBy(catalog.intentionId)
 		.orderBy(
-			sql`case when ${isUnattended(database, now)} then ${catalog.publishedAt} end nulls last`,
+			sql`case when ${unattended} then ${catalog.publishedAt} end nulls last`,
 			commitmentCount,
 			sql`random()`,
 		)
 		.limit(maxSuggestions);
+};
+
+export const findFallbackInCatalog = async (
+	database: Database,
+	language: Language,
+	now: Date,
+): Promise<FoundIntention[]> => {
+	const found = await findByNeedInCatalog(database, { language, now });
+	return found.map(({ intentionId, text }) => ({ intentionId, text }));
+};
+
+type MostNeededSearch = { language: Language; visitorId: string };
+
+export const findMostNeededInCatalog = (
+	database: Database,
+	{ language, visitorId }: MostNeededSearch,
+	now: Date,
+) => {
+	return findByNeedInCatalog(database, {
+		language,
+		now,
+		notCommittedBy: visitorId,
+	});
 };
 
 export const countUnattendedInCatalog = async (

@@ -10,6 +10,7 @@ import {
 	createCountCommitments,
 	createNovaSearchAgent,
 	createSearch,
+	createSuggestMostNeeded,
 	createTitanEmbedder,
 } from "../intercession";
 import {
@@ -64,5 +65,6 @@ export const handler = streamHandle(
 			tokenBudget: createSearchTokenBudget(database),
 		}),
 		commit: createCommit({ database }),
+		suggestMostNeeded: createSuggestMostNeeded({ database }),
 	}),
 );

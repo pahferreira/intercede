@@ -10,6 +10,7 @@ import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useOnline } from "../hooks/useOnline";
 import { useTurnstile } from "../hooks/useTurnstile";
 import { Button } from "../ui/Button";
+import { CommitBar } from "../ui/CommitBar";
 import { Hero } from "../ui/Hero";
 import { Link } from "../ui/Link";
 import {
@@ -20,7 +21,7 @@ import {
 } from "../ui/Message";
 import { MessageBox } from "../ui/MessageBox";
 import { StatusMessage } from "../ui/StatusMessage";
-import { SuggestionCard } from "../ui/SuggestionCard";
+import { SuggestionList } from "../ui/SuggestionList";
 import { Textarea } from "../ui/Textarea";
 import { Composer, type Exchange, useChat } from "./useChat";
 import type { CommitControls } from "./useCommit";
@@ -217,20 +218,12 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 				</p>
 			)}
 			{exchange.suggestions.length > 0 && !failed && (
-				<ul aria-label={t`Suggestions`} className="flex flex-col gap-space-3">
-					{exchange.suggestions.map((suggestion) => (
-						<li key={suggestion.intentionId}>
-							<SuggestionCard
-								text={suggestion.text}
-								whyNote={suggestion.whyNote}
-								checked={props.selected.has(suggestion.intentionId)}
-								onCheckedChange={(checked) =>
-									props.onToggle(suggestion.intentionId, checked)
-								}
-							/>
-						</li>
-					))}
-				</ul>
+				<SuggestionList
+					label={t`Suggestions`}
+					suggestions={exchange.suggestions}
+					selected={props.selected}
+					onToggle={props.onToggle}
+				/>
 			)}
 			{failed && (
 				<div className="self-end">
@@ -266,36 +259,15 @@ function Chat(props: ChatProps) {
 						onRetry={props.onRetry}
 					/>
 				))}
-				{props.commit.unavailable && (
-					<StatusMessage tone="notice">
-						<Trans>
-							Some of the intentions you chose are no longer available.
-						</Trans>
-					</StatusMessage>
-				)}
-				{props.selected.size > 0 && (
-					<div className="sticky bottom-above-consent-space-4 flex flex-col items-center gap-space-2 pt-space-3">
-						{props.commit.failed && (
-							<StatusMessage
-								tone="danger"
-								onRetry={props.commit.retry}
-								retryDisabled={!props.online}
-							>
-								<Trans>Couldn't save your commitment.</Trans>
-							</StatusMessage>
-						)}
-						<Button
-							variant="primary"
-							size="lg"
-							disabled={!props.online}
-							loading={props.commit.pending}
-							loadingLabel={<Trans>Committing…</Trans>}
-							onClick={props.commit.commit}
-						>
-							<Trans>I commit!</Trans>
-						</Button>
-					</div>
-				)}
+				<CommitBar
+					count={props.selected.size}
+					online={props.online}
+					pending={props.commit.pending}
+					failed={props.commit.failed}
+					unavailable={props.commit.unavailable}
+					onCommit={props.commit.commit}
+					onRetry={props.commit.retry}
+				/>
 			</Thread>
 			{composer === Composer.Finished && (
 				<div className="mx-auto flex w-full max-w-column-chat justify-center">

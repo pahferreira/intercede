@@ -8,6 +8,7 @@ import {
 	createCommit,
 	createCountCommitments,
 	createSearch,
+	createSuggestMostNeeded,
 	type Embed,
 	type SearchAgent,
 } from "../src/intercession";
@@ -85,6 +86,7 @@ export const createTestApp = ({
 			tokenBudget,
 		}),
 		commit: createCommit({ database: testDatabase() }),
+		suggestMostNeeded: createSuggestMostNeeded({ database: testDatabase() }),
 		...overrides,
 	});
 };

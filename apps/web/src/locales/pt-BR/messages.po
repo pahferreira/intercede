@@ -77,11 +77,11 @@ msgid "As one candle lights another, may your <0>sincere prayer</0> set the worl
 msgstr "Como uma vela que acende a outra, que a sua <0>oração sincera</0> incendeie o mundo de amor, e faça de nós, Igreja, \"um só coração e uma só alma\" <1>(At 4,32)</1>."
 
 #: src/routes/committed.tsx:37
-#: src/routes/pray.tsx:141
+#: src/routes/pray.tsx:142
 msgid "Ask for prayer"
 msgstr "Pedir oração"
 
-#: src/routes/pray.tsx:215
+#: src/routes/pray.tsx:216
 msgid "Be the first to ask for prayer"
 msgstr "Seja a primeira pessoa a pedir oração"
 
@@ -97,7 +97,7 @@ msgstr "Catecismo da Igreja Católica, §2635"
 msgid "Closing"
 msgstr "Fechamento"
 
-#: src/ui/SuggestionCard.tsx:53
+#: src/ui/SuggestionCard.tsx:69
 msgid "Commit to pray for this intention"
 msgstr "Comprometer-me a rezar por esta intenção"
 
@@ -105,15 +105,15 @@ msgstr "Comprometer-me a rezar por esta intenção"
 msgid "Committed intentions"
 msgstr "Intenções assumidas"
 
-#: src/routes/pray.tsx:292
+#: src/ui/CommitBar.tsx:41
 msgid "Committing…"
 msgstr "Salvando…"
 
-#: src/routes/pray.tsx:73
+#: src/routes/pray.tsx:74
 msgid "Copied"
 msgstr "Copiado"
 
-#: src/routes/pray.tsx:73
+#: src/routes/pray.tsx:74
 msgid "Copy link"
 msgstr "Copiar link"
 
@@ -121,7 +121,7 @@ msgstr "Copiar link"
 msgid "Couldn't load this intention."
 msgstr "Não foi possível carregar esta intenção."
 
-#: src/routes/pray.tsx:284
+#: src/ui/CommitBar.tsx:33
 msgid "Couldn't save your commitment."
 msgstr "Não foi possível salvar seu compromisso."
 
@@ -129,7 +129,7 @@ msgstr "Não foi possível salvar seu compromisso."
 msgid "Couldn't verify, try again."
 msgstr "Não foi possível verificar. Tente novamente."
 
-#: src/routes/pray.tsx:78
+#: src/routes/pray.tsx:79
 msgid "Dismiss"
 msgstr "Fechar"
 
@@ -145,7 +145,7 @@ msgstr "Recomendo-te, pois, antes de tudo, que se façam súplicas, orações, p
 msgid "For Catholic communities and groups"
 msgstr "Pelas comunidades e grupos católicos"
 
-#: src/routes/pray.tsx:135
+#: src/routes/pray.tsx:136
 msgid "For example: {firstSample}"
 msgstr "Por exemplo: {firstSample}"
 
@@ -169,17 +169,21 @@ msgstr "Tenha uma boa oração"
 msgid "https://www.vatican.va/archive/ENG0015/__P98.HTM"
 msgstr "https://www.vatican.va/archive/cathechism_po/index_new/p4s1cap1_2566-2649_po.html"
 
-#: src/routes/pray.tsx:295
+#: src/ui/CommitBar.tsx:44
 msgid "I commit!"
 msgstr "Eu me comprometo!"
 
-#: src/routes/pray.tsx:207
+#: src/routes/pray.tsx:208
 msgid "I couldn't find a close match. These are still waiting for prayer:"
 msgstr "Não encontrei nada muito próximo. Estas intenções ainda esperam por oração:"
 
-#: src/routes/pray.tsx:59
+#: src/routes/pray.tsx:60
 msgid "Intention {code}"
 msgstr "Intenção {code}"
+
+#: src/routes/most-needed.tsx:40
+msgid "Intentions that need prayer most"
+msgstr "Intenções que mais precisam de oração"
 
 #: src/routes/home.tsx:207
 msgid "Intercede brings together those who need prayer and those who want to pray for someone. No names, no sign-up, nothing in return: only prayer, with purpose, freely offered, so that no intention is left without someone to pray for it."
@@ -193,7 +197,7 @@ msgstr "Tg 5,16"
 msgid "Keep it respectful: leave out insults and offensive language."
 msgstr "Mantenha o respeito: não use insultos nem linguagem ofensiva."
 
-#: src/routes/pray.tsx:63
+#: src/routes/pray.tsx:64
 msgid "Keep this link to see how many people commit to pray for it."
 msgstr "Guarde este link para ver quantas pessoas se comprometem a rezar pela sua intenção."
 
@@ -219,13 +223,17 @@ msgstr "Precisa de oração?"
 
 #: src/layout.tsx:33
 #: src/routes/committed.tsx:33
-#: src/routes/pray.tsx:303
+#: src/routes/pray.tsx:275
 msgid "New search"
 msgstr "Nova busca"
 
-#: src/routes/pray.tsx:213
+#: src/routes/pray.tsx:214
 msgid "No intentions yet."
 msgstr "Ainda não há intenções."
+
+#: src/ui/SuggestionCard.tsx:101
+msgid "No one has committed to pray for this yet"
+msgstr "Ninguém se comprometeu a rezar por esta intenção ainda"
 
 #: src/ui/Message.tsx:44
 msgid "Not sent."
@@ -263,8 +271,8 @@ msgstr "Reze por alguém também"
 msgid "Privacy choices"
 msgstr "Escolhas de privacidade"
 
-#: src/routes/pray.tsx:46
-#: src/routes/pray.tsx:55
+#: src/routes/pray.tsx:47
+#: src/routes/pray.tsx:56
 msgid "Published"
 msgstr "Publicada"
 
@@ -307,11 +315,11 @@ msgctxt "submit heading"
 msgid "Share your intention"
 msgstr "Compartilhe sua intenção"
 
-#: src/ui/SuggestionCard.tsx:89
+#: src/ui/SuggestionCard.tsx:111
 msgid "Show less"
 msgstr "Mostrar menos"
 
-#: src/ui/SuggestionCard.tsx:89
+#: src/ui/SuggestionCard.tsx:111
 msgid "Show more"
 msgstr "Mostrar mais"
 
@@ -319,11 +327,12 @@ msgstr "Mostrar mais"
 msgid "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
 msgstr "Interceder, pedir em favor de outro, desde Abraão, é próprio de um <0>coração que está em consonância com a misericórdia de Deus</0>. No tempo da Igreja, a intercessão cristã participa da de Cristo; é a expressão da comunhão dos santos. Na intercessão, aquele que ora 'não procura seus próprios interesses, mas pensa sobretudo nos dos outros' (Fl 2,4) e reza por aqueles que lhe fazem mal."
 
-#: src/routes/pray.tsx:271
+#: src/ui/CommitBar.tsx:20
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Algumas das intenções que você escolheu não estão mais disponíveis."
 
-#: src/routes/pray.tsx:242
+#: src/routes/most-needed.tsx:35
+#: src/routes/pray.tsx:235
 msgid "Something went wrong."
 msgstr "Algo deu errado."
 
@@ -331,7 +340,7 @@ msgstr "Algo deu errado."
 msgid "Something went wrong. Please try again."
 msgstr "Algo deu errado. Tente novamente."
 
-#: src/routes/pray.tsx:150
+#: src/routes/pray.tsx:151
 msgid "Start"
 msgstr "Começar"
 
@@ -343,21 +352,25 @@ msgstr "Enviar"
 msgid "Submitting…"
 msgstr "Enviando…"
 
-#: src/routes/pray.tsx:220
+#: src/routes/pray.tsx:222
 msgid "Suggestions"
 msgstr "Sugestões"
 
-#: src/routes/pray.tsx:323
+#: src/routes/pray.tsx:295
 msgid "Tell me more, or refine your search…"
 msgstr "Conte-me mais ou refine sua busca…"
 
-#: src/routes/pray.tsx:324
+#: src/routes/pray.tsx:296
 msgid "Tell me more…"
 msgstr "Conte-me mais…"
 
 #: src/routes/home.tsx:373
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Confessem mutuamente os próprios pecados e <0>rezem uns pelos outros</0>, para serem curados. A oração do justo, feita com insistência, tem muita força."
+
+#: src/routes/most-needed.tsx:22
+msgid "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
+msgstr "Estas intenções são as que mais esperam por alguém que reze por elas. Escolha as que você quer levar em oração hoje."
 
 #: src/ui/IntentionCard.tsx:44
 msgid "This intention is no longer being suggested"
@@ -383,13 +396,17 @@ msgstr "Contamos as visitas de forma anônima para melhorar o Intercede. Podemos
 msgid "Welcome to"
 msgstr "Bem-vindo ao"
 
-#: src/routes/pray.tsx:126
+#: src/routes/pray.tsx:127
 msgid "What would you like to pray for today?"
 msgstr "Pelo que você quer interceder hoje?"
 
 #: src/routes/home.tsx:110
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Onde <0>a fé é compartilhada</0> e as intenções são alcançadas. Um lugar para confiar seus pedidos mais íntimos e fazer a diferença nas intenções de quem você nunca conheceu."
+
+#: src/routes/most-needed.tsx:19
+msgid "Who needs prayer most"
+msgstr "Quem mais precisa de oração"
 
 #: src/routes/home.tsx:312
 msgid "Why you can trust it"
@@ -411,7 +428,7 @@ msgstr "Você está offline. Você poderá enviar e se comprometer de novo quand
 msgid "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 msgstr "Você atingiu o limite de intenções de hoje. Volte amanhã ou vá rezar pelos outros."
 
-#: src/routes/pray.tsx:328
+#: src/routes/pray.tsx:300
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "Você já buscou bastante hoje. Volte mais tarde. Enquanto isso, as intenções com que você se comprometeu esperam pela sua oração."
 

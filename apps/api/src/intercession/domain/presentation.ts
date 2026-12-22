@@ -7,6 +7,8 @@ export const suggestionWindowHours = 24;
 
 export type FoundIntention = { intentionId: string; text: string };
 
+export type MostNeededIntention = FoundIntention & { unattended: boolean };
+
 export type PresentedSuggestion = { intentionId: string; whyNote: string };
 
 export const toSuggestions = (

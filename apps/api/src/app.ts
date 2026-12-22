@@ -7,7 +7,9 @@ import {
 import {
 	type Commit,
 	commitRoutes,
+	mostNeededRoutes,
 	type Search,
+	type SuggestMostNeeded,
 	searchRoutes,
 } from "./intercession";
 import type {
@@ -45,6 +47,7 @@ export type AppDependencies = {
 	findFollowUp: FindFollowUp;
 	search: Search;
 	commit: Commit;
+	suggestMostNeeded: SuggestMostNeeded;
 };
 
 export const createApp = ({
@@ -54,6 +57,7 @@ export const createApp = ({
 	findFollowUp,
 	search,
 	commit,
+	suggestMostNeeded,
 }: AppDependencies) => {
 	return new Hono<AnalyticsEnv>()
 		.basePath("/api")
@@ -88,13 +92,15 @@ export const createApp = ({
 		})
 		.route("/", intentionRoutes({ submitIntention, findFollowUp }))
 		.route("/", searchRoutes(search))
-		.route("/", commitRoutes(commit));
+		.route("/", commitRoutes(commit))
+		.route("/", mostNeededRoutes(suggestMostNeeded));
 };
 
 export type AppType = ReturnType<typeof createApp>;
 export type {
 	Clarification,
 	Commitment,
+	MostNeededIntention,
 	SearchEvent,
 	SignedClarification,
 	SignedTranscript,

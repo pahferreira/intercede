@@ -9,6 +9,7 @@ import {
 	createCountCommitments,
 	createNovaSearchAgent,
 	createSearch,
+	createSuggestMostNeeded,
 	createTitanEmbedder,
 } from "./intercession";
 import { createPostHogAnalytics, postHogSettings } from "./platform/analytics";
@@ -62,6 +63,7 @@ const server = Bun.serve({
 			tokenBudget: createSearchTokenBudget(database),
 		}),
 		commit: createCommit({ database }),
+		suggestMostNeeded: createSuggestMostNeeded({ database }),
 	}).fetch,
 });
 

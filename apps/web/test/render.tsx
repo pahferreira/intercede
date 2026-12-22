@@ -13,6 +13,8 @@ export type Search = AppDependencies["search"];
 
 export type Commit = AppDependencies["commit"];
 
+export type SuggestMostNeeded = AppDependencies["suggestMostNeeded"];
+
 export type FindFollowUp = AppDependencies["findFollowUp"];
 
 const submissionNotExpected: SubmitIntention = async () => {
@@ -29,6 +31,10 @@ const commitNotExpected: Commit = async () => {
 
 const followUpNotExpected: FindFollowUp = async () => {
 	throw new Error("this test does not expect a follow-up");
+};
+
+const mostNeededNotExpected: SuggestMostNeeded = async () => {
+	throw new Error("this test does not expect the Most Needed");
 };
 
 export function searchOf(events: SearchEvent[]): Search {
@@ -88,6 +94,7 @@ export async function renderAt(
 	search = searchNotExpected,
 	commit = commitNotExpected,
 	findFollowUp = followUpNotExpected,
+	suggestMostNeeded = mostNeededNotExpected,
 ) {
 	await switchLocale(locale);
 	const app = createApp({
@@ -101,6 +108,7 @@ export async function renderAt(
 		findFollowUp,
 		search,
 		commit,
+		suggestMostNeeded,
 	});
 	const client = createApiClient(app.request);
 	const history = createMemoryHistory({ initialEntries: [path] });
