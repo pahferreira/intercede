@@ -181,7 +181,7 @@ msgstr "Não encontrei nada muito próximo. Estas intenções ainda esperam por 
 msgid "Intention {code}"
 msgstr "Intenção {code}"
 
-#: src/routes/most-needed.tsx:40
+#: src/routes/most-needed.tsx:75
 msgid "Intentions that need prayer most"
 msgstr "Intenções que mais precisam de oração"
 
@@ -239,6 +239,10 @@ msgstr "Ninguém se comprometeu a rezar por esta intenção ainda"
 msgid "Not sent."
 msgstr "Não enviada."
 
+#: src/routes/most-needed.tsx:16
+msgid "Nothing left to pray for"
+msgstr "Nenhuma intenção esperando por oração"
+
 #: src/routes/home.tsx:107
 #: src/routes/home.tsx:397
 msgid "One candle lights another."
@@ -255,6 +259,7 @@ msgstr "Motivação"
 #: src/routes/home.tsx:132
 #: src/routes/home.tsx:301
 #: src/routes/home.tsx:385
+#: src/routes/most-needed.tsx:27
 msgid "Pray for an intention"
 msgstr "Rezar por uma intenção"
 
@@ -307,6 +312,7 @@ msgstr "Partilhe o que está no seu coração hoje, pelo que você deseja <0>int
 #: src/routes/home.tsx:124
 #: src/routes/home.tsx:258
 #: src/routes/home.tsx:368
+#: src/routes/most-needed.tsx:30
 msgid "Share your intention"
 msgstr "Compartilhar sua intenção"
 
@@ -331,7 +337,7 @@ msgstr "Interceder, pedir em favor de outro, desde Abraão, é próprio de um <0
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Algumas das intenções que você escolheu não estão mais disponíveis."
 
-#: src/routes/most-needed.tsx:35
+#: src/routes/most-needed.tsx:69
 #: src/routes/pray.tsx:235
 msgid "Something went wrong."
 msgstr "Algo deu errado."
@@ -368,7 +374,7 @@ msgstr "Conte-me mais…"
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Confessem mutuamente os próprios pecados e <0>rezem uns pelos outros</0>, para serem curados. A oração do justo, feita com insistência, tem muita força."
 
-#: src/routes/most-needed.tsx:22
+#: src/routes/most-needed.tsx:59
 msgid "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
 msgstr "Estas intenções são as que mais esperam por alguém que reze por elas. Escolha as que você quer levar em oração hoje."
 
@@ -404,7 +410,7 @@ msgstr "Pelo que você quer interceder hoje?"
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Onde <0>a fé é compartilhada</0> e as intenções são alcançadas. Um lugar para confiar seus pedidos mais íntimos e fazer a diferença nas intenções de quem você nunca conheceu."
 
-#: src/routes/most-needed.tsx:19
+#: src/routes/most-needed.tsx:55
 msgid "Who needs prayer most"
 msgstr "Quem mais precisa de oração"
 
@@ -419,6 +425,10 @@ msgstr "Escreva sua <0>intenção</0> e confie a Deus na certeza de que outros p
 #: src/routes/committed.tsx:12
 msgid "You committed to pray for these intentions:"
 msgstr "Você se comprometeu a rezar por estas intenções:"
+
+#: src/routes/most-needed.tsx:22
+msgid "You're already praying for everyone here. Thank you."
+msgstr "Você já está rezando por todos aqui. Obrigado."
 
 #: src/layout.tsx:46
 msgid "You're offline. Sending and committing will come back when you reconnect."

@@ -74,6 +74,9 @@ Design: `MostNeeded`, `MostNeeded-Few`, `MostNeeded-Empty` · `Desktop-MostNeede
 
 "Who needs prayer most", then up to 5 Suggestion cards with no Entry: Unattended Intentions first (oldest first), then the fewest Commitments, without the ones this Visitor already committed to. Only Unattended cards carry "No one has committed to pray for this yet"; no counts are shown. Selecting and **I commit!** work as in the chat and land on `/pray/committed`. No "Show others" and no link to write an Entry.
 
+- **1 to 4 left**: shown as they are, with no filler or notice.
+- **None left**: the intro gives way to "You're already praying for everyone here. Thank you.", with links to `/pray` and `/request-intention`.
+
 ## 7. Follow-up page (`/intention/:code`)
 
 Design: `FollowUp` · `Desktop-FollowUp`.
