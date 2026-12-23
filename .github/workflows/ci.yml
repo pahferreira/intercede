@@ -41,7 +41,7 @@ jobs:
           predicate-quantifier: some-with-excludes
           filters: |
             ci: &ci
-              - .github-none/**
+              - .github/**
               - '!**/*.md'
             workspace: &workspace
               - *ci
