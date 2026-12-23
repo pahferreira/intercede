@@ -45,7 +45,7 @@ test("an Intercessor answers a Clarifying Question, refines twice and starts ove
 	await expectSuggestions(page, 2, seededIntentions.unemployment);
 
 	await send(page, refinementBox, "And students preparing for exams");
-	await expectSuggestions(page, 3, "TEMPORARY: this text is never shown");
+	await expectSuggestions(page, 3, seededIntentions.exams);
 
 	const newSearch = page.getByRole("button", { name: "New search" });
 	await expect(newSearch).toBeVisible();
