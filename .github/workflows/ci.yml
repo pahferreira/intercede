@@ -15,7 +15,6 @@ env:
 
 jobs:
   changes:
-    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -42,7 +41,7 @@ jobs:
           predicate-quantifier: some-with-excludes
           filters: |
             ci: &ci
-              - .github/**
+              - .github-none/**
               - '!**/*.md'
             workspace: &workspace
               - *ci
