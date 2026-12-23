@@ -4,7 +4,7 @@ import type { Database } from "../../platform/database";
 import type { Result } from "../../platform/result";
 import { findCandidatesInCatalog } from "../adapters/persistence/catalog-store";
 import type { FoundIntention } from "../domain/presentation";
-import { rank } from "../domain/ranking";
+import { rankOriginalsFirst } from "../domain/ranking";
 import type { Embed, EmbeddingUnavailable } from "./embed";
 
 type IntentionSearch = {
@@ -27,16 +27,14 @@ export const createFindIntentions = ({
 	return async ({ query, language, visitorId }, analytics) => {
 		const embedding = await embed(query, analytics);
 		if (!embedding.ok) return embedding;
+		const search = { embedding: embedding.value, language, visitorId };
+		const [originals, translations] = await Promise.all([
+			findCandidatesInCatalog(database, { ...search, translations: false }),
+			findCandidatesInCatalog(database, { ...search, translations: true }),
+		]);
 		return {
 			ok: true,
-			value: rank(
-				await findCandidatesInCatalog(database, {
-					embedding: embedding.value,
-					language,
-					visitorId,
-				}),
-				new Date(),
-			),
+			value: rankOriginalsFirst({ originals, translations }, new Date()),
 		};
 	};
 };
