@@ -1,58 +1,49 @@
 import type { IntentionEvent } from "../../intentions";
 import type { Analytics } from "../../platform/analytics-port";
-import type { Database } from "../../platform/database";
 import type { Result } from "../../platform/result";
+import { removeFromCatalog } from "../adapters/persistence/catalog-store";
+import { translated } from "../domain/translation";
+import type { EmbeddingUnavailable } from "./embed";
 import {
-	type CatalogEntry,
-	putInCatalog,
-	removeFromCatalog,
-} from "../adapters/persistence/catalog-store";
-import type { Embed, EmbeddingUnavailable } from "./embed";
-import type { Translate, TranslationUnavailable } from "./translate";
+	createProjectIntoCatalog,
+	type ProjectIntoCatalogDeps,
+} from "./project-into-catalog";
+import type { TranslationUnavailable } from "./translate";
 
 type KeepCatalogInStep = (
 	event: IntentionEvent,
 	analytics: Analytics,
 ) => Promise<Result<void, EmbeddingUnavailable | TranslationUnavailable>>;
 
-type KeepCatalogInStepDeps = {
-	database: Database;
-	embed: Embed;
-	translate: Translate;
-};
-
-export const createKeepCatalogInStep =
-	({ database, embed, translate }: KeepCatalogInStepDeps): KeepCatalogInStep =>
-	async (event, analytics) => {
+export const createKeepCatalogInStep = (
+	deps: ProjectIntoCatalogDeps,
+): KeepCatalogInStep => {
+	const projectIntoCatalog = createProjectIntoCatalog(deps);
+	return async (event, analytics) => {
 		switch (event.type) {
 			case "IntentionArchived":
-				await removeFromCatalog(database, event.payload.intentionId);
+				await removeFromCatalog(deps.database, event.payload.intentionId);
 				return { ok: true, value: undefined };
 			case "IntentionPublished": {
 				const { intentionId, text, language } = event.payload;
-				const publishedAt = new Date(event.payload.publishedAt);
-				const project = async (
-					entry: Pick<CatalogEntry, "text" | "language" | "original">,
-				) => {
-					const embedding = await embed(entry.text, analytics);
-					if (!embedding.ok) return embedding;
-					await putInCatalog(database, {
-						...entry,
-						intentionId,
-						embedding: embedding.value,
-						publishedAt,
-					});
-					return { ok: true as const, value: undefined };
+				const intention = {
+					intentionId,
+					text,
+					language,
+					publishedAt: new Date(event.payload.publishedAt),
 				};
-				const projected = await project({ text, language, original: true });
-				if (!projected.ok || language !== "pt") return projected;
-				const translation = await translate(text, analytics);
+				const projected = await projectIntoCatalog.original(
+					intention,
+					analytics,
+				);
+				if (!projected.ok || language !== translated.from) return projected;
+				const translation = await projectIntoCatalog.translation(
+					intention,
+					analytics,
+				);
 				if (!translation.ok) return translation;
-				return project({
-					text: translation.value,
-					language: "en",
-					original: false,
-				});
+				return { ok: true, value: undefined };
 			}
 		}
 	};
+};

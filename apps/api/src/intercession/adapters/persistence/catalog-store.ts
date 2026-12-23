@@ -9,6 +9,7 @@ import {
 	not,
 	sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import { type FoundIntention, maxSuggestions } from "../../domain/presentation";
@@ -17,6 +18,7 @@ import {
 	candidatesPerSearch,
 	unattendedPublishedBefore,
 } from "../../domain/ranking";
+import { translated } from "../../domain/translation";
 import { catalog, commitments, suggestions } from "./schema";
 
 export type CatalogEntry = {
@@ -27,6 +29,8 @@ export type CatalogEntry = {
 	embedding: number[];
 	publishedAt: Date;
 };
+
+export const isOriginal = eq(catalog.original, true);
 
 export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
 	const { intentionId, language, ...rest } = entry;
@@ -39,13 +43,67 @@ export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
 		});
 };
 
-export const isOriginal = eq(catalog.original, true);
+const lockOriginal = async (database: Database, intentionId: string) => {
+	const locked = await database
+		.select({ intentionId: catalog.intentionId })
+		.from(catalog)
+		.where(and(eq(catalog.intentionId, intentionId), isOriginal))
+		.for("update");
+	return locked.length > 0;
+};
+
+export const putTranslationInCatalog = (
+	database: Database,
+	translation: CatalogEntry,
+) => {
+	return database.transaction(async (tx) => {
+		if (!(await lockOriginal(tx, translation.intentionId))) return false;
+		await putInCatalog(tx, translation);
+		return true;
+	});
+};
 
 export const removeFromCatalog = async (
 	database: Database,
 	intentionId: string,
 ) => {
-	await database.delete(catalog).where(eq(catalog.intentionId, intentionId));
+	await database.transaction(async (tx) => {
+		// Waits for an in-flight Translation write, so the delete sees its row.
+		await lockOriginal(tx, intentionId);
+		await tx.delete(catalog).where(eq(catalog.intentionId, intentionId));
+	});
+};
+
+export const findUntranslatedInCatalog = (database: Database) => {
+	const translation = alias(catalog, "translation");
+	return database
+		.select({
+			intentionId: catalog.intentionId,
+			text: catalog.text,
+			language: catalog.language,
+			publishedAt: catalog.publishedAt,
+		})
+		.from(catalog)
+		.where(
+			and(
+				eq(catalog.language, translated.from),
+				isOriginal,
+				not(
+					exists(
+						database
+							.select()
+							.from(translation)
+							.where(
+								and(
+									eq(translation.intentionId, catalog.intentionId),
+									eq(translation.language, translated.into),
+								),
+							),
+					),
+				),
+			),
+		)
+		.orderBy(catalog.publishedAt);
 };
 
 const isCommitted = (database: Database) => {
