@@ -1,6 +1,6 @@
 import type { Embed, Translate } from "../src/intercession";
 import { createPostHogAnalytics } from "../src/platform/analytics";
-import { createSweep } from "../src/sweep";
+import { createSweep, createSweeperHandler } from "../src/sweep";
 import { testDatabase } from "./database";
 
 const embeddingNotExpected: Embed = async () => {
@@ -16,11 +16,11 @@ type TestSweepOverrides = {
 	translate?: Translate;
 };
 
-export const createTestSweep = ({
+const testSweepDeps = ({
 	embed = embeddingNotExpected,
 	translate = translationNotExpected,
-}: TestSweepOverrides = {}) => {
-	return createSweep({
+}: TestSweepOverrides) => {
+	return {
 		database: testDatabase(),
 		embed,
 		translate,
@@ -28,5 +28,15 @@ export const createTestSweep = ({
 			key: undefined,
 			host: "http://posthog.invalid",
 		}),
-	});
+	};
+};
+
+export const createTestSweep = (overrides: TestSweepOverrides = {}) => {
+	return createSweep(testSweepDeps(overrides));
+};
+
+export const createTestSweeperHandler = (
+	overrides: TestSweepOverrides = {},
+) => {
+	return createSweeperHandler(testSweepDeps(overrides));
 };
