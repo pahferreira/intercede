@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useOnline } from "../hooks/useOnline";
 import { useTurnstile } from "../hooks/useTurnstile";
+import { translationSourceOf } from "../translation-source";
 import { Button } from "../ui/Button";
 import { Hero } from "../ui/Hero";
 import { Link } from "../ui/Link";
@@ -223,6 +224,7 @@ function ExchangeMessages(props: ExchangeMessagesProps) {
 							<SuggestionCard
 								text={suggestion.text}
 								whyNote={suggestion.whyNote}
+								translationSource={translationSourceOf(suggestion)}
 								checked={props.selected.has(suggestion.intentionId)}
 								onCheckedChange={(checked) =>
 									props.onToggle(suggestion.intentionId, checked)
