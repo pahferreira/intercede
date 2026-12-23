@@ -12,7 +12,7 @@ import {
 	type SearchAgent,
 } from "../src/intercession";
 import { createPostHogAnalytics } from "../src/platform/analytics";
-import { createDatabaseProbe } from "../src/platform/database";
+import { createDatabaseProbe, type Database } from "../src/platform/database";
 import {
 	createSearchTurnLimit,
 	createSubmissionLimit,
@@ -26,6 +26,7 @@ import type { VerifyTurnstile } from "../src/platform/turnstile-port";
 import { testDatabase } from "./database";
 
 type TestAppOverrides = Partial<AppDependencies> & {
+	database?: Database;
 	moderate?: Moderate;
 	verifyTurnstile?: VerifyTurnstile;
 	embed?: Embed;
@@ -50,33 +51,34 @@ const agentNotExpected: SearchAgent = () => {
 };
 
 export const createTestApp = ({
+	database = testDatabase(),
 	moderate = moderationNotExpected,
 	verifyTurnstile = passesTurnstile,
 	embed = embeddingNotExpected,
 	agent = agentNotExpected,
-	consumeSearchTurn = createSearchTurnLimit(testDatabase(), {}),
-	tokenBudget = createSearchTokenBudget(testDatabase(), {}),
+	consumeSearchTurn = createSearchTurnLimit(database, {}),
+	tokenBudget = createSearchTokenBudget(database, {}),
 	transcriptSigner = createHmacSigner("test-transcript-key"),
 	...overrides
 }: TestAppOverrides = {}) => {
 	return createApp({
-		isDatabaseReachable: createDatabaseProbe(testDatabase()),
+		isDatabaseReachable: createDatabaseProbe(database),
 		openAnalytics: createPostHogAnalytics({
 			key: undefined,
 			host: "http://posthog.invalid",
 		}),
 		submitIntention: createSubmitIntention({
-			database: testDatabase(),
+			database,
 			moderate,
 			verifyTurnstile,
-			consumeSubmissionLimit: createSubmissionLimit(testDatabase(), {}),
+			consumeSubmissionLimit: createSubmissionLimit(database, {}),
 		}),
 		findFollowUp: createFindFollowUp({
-			database: testDatabase(),
-			countCommitments: createCountCommitments({ database: testDatabase() }),
+			database,
+			countCommitments: createCountCommitments({ database }),
 		}),
 		search: createSearch({
-			database: testDatabase(),
+			database,
 			embed,
 			agent,
 			transcriptSigner,
@@ -84,7 +86,7 @@ export const createTestApp = ({
 			consumeSearchTurn,
 			tokenBudget,
 		}),
-		commit: createCommit({ database: testDatabase() }),
+		commit: createCommit({ database }),
 		...overrides,
 	});
 };

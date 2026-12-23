@@ -35,6 +35,12 @@ bun run test
 
 Tests need the local Postgres (`docker compose up -d --wait`). They create and migrate a separate `intercede_test` database on it, so the dev `intercede` database is never touched, and roll back each test's writes. The Compose project is named `intercede`, so every worktree shares one container; stop it with `docker compose down` when you are done.
 
+```sh
+bun run test:e2e
+```
+
+Runs the end-to-end journeys in `apps/e2e` with Playwright: Chromium, the production web build, the API with fake AI, and a new database on the local Postgres that is dropped at the end. The first run downloads Playwright's Chromium. It needs no AWS credentials, and neither `bun run test` nor the pre-push hook runs it. In CI, the `e2e` job uploads the Playwright trace when a journey fails.
+
 ## Evals
 
 ```sh

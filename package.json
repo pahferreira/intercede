@@ -11,6 +11,7 @@
 		"lint:deps": "depcruise apps/api/src apps/api/evals --config .dependency-cruiser.cjs",
 		"typecheck": "bun run --filter '*' typecheck",
 		"test": "bun run --filter '*' test",
+		"test:e2e": "bun run --cwd apps/e2e test:e2e",
 		"eval:search": "bun run --cwd apps/api eval:search",
 		"eval:moderation": "bun run --cwd apps/api eval:moderation",
 		"db:migrate": "bun run --filter @intercede/api db:migrate",

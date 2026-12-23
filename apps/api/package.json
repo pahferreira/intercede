@@ -6,7 +6,8 @@
 		".": {
 			"types": "./src/app.ts"
 		},
-		"./testing": "./src/app.ts"
+		"./testing": "./src/app.ts",
+		"./testing/e2e": "./test/e2e/contract.ts"
 	},
 	"scripts": {
 		"dev": "bun --watch src/dev.ts",
