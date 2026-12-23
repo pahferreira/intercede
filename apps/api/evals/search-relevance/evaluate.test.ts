@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Embed } from "../../src/intercession";
+import type { Embed, Translate } from "../../src/intercession";
 import { testDatabase } from "../../test/database";
 import { evaluateSearchRelevance } from "./evaluate";
 
@@ -20,9 +20,13 @@ const embedsByTopic: Embed = async (text) => {
 	};
 };
 
+const translates: Translate = async (text) => {
+	return { ok: true, value: `Translated: ${text}` };
+};
+
 test("scores recall@5 for each Entry, each Language and overall", async () => {
 	const report = await evaluateSearchRelevance(
-		{ database: testDatabase(), embed: embedsByTopic },
+		{ database: testDatabase(), embed: embedsByTopic, translate: translates },
 		{
 			catalog: [
 				{

@@ -19,21 +19,27 @@ import {
 } from "../../domain/ranking";
 import { catalog, commitments, suggestions } from "./schema";
 
-type CatalogEntry = {
+export type CatalogEntry = {
 	intentionId: string;
 	text: string;
 	language: Language;
+	original: boolean;
 	embedding: number[];
 	publishedAt: Date;
 };
 
 export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
-	const { intentionId, ...rest } = entry;
+	const { intentionId, language, ...rest } = entry;
 	await database
 		.insert(catalog)
 		.values(entry)
-		.onConflictDoUpdate({ target: catalog.intentionId, set: rest });
+		.onConflictDoUpdate({
+			target: [catalog.intentionId, catalog.language],
+			set: rest,
+		});
 };
+
+export const isOriginal = eq(catalog.original, true);
 
 export const removeFromCatalog = async (
 	database: Database,
@@ -89,7 +95,7 @@ export const findCandidatesInCatalog = (
 			committed: isCommitted(database).mapWith(Boolean),
 		})
 		.from(catalog)
-		.where(eq(catalog.language, language))
+		.where(and(eq(catalog.language, language), isOriginal))
 		.orderBy(distance)
 		.limit(candidatesPerSearch);
 };
@@ -104,8 +110,8 @@ export const findFallbackInCatalog = (
 		.select({ intentionId: catalog.intentionId, text: catalog.text })
 		.from(catalog)
 		.leftJoin(commitments, eq(commitments.intentionId, catalog.intentionId))
-		.where(eq(catalog.language, language))
-		.groupBy(catalog.intentionId)
+		.where(and(eq(catalog.language, language), isOriginal))
+		.groupBy(catalog.intentionId, catalog.language)
 		.orderBy(
 			sql`case when ${isUnattended(database, now)} then ${catalog.publishedAt} end nulls last`,
 			commitmentCount,
@@ -126,6 +132,7 @@ export const countUnattendedInCatalog = async (
 		.where(
 			and(
 				inArray(catalog.intentionId, intentionIds),
+				isOriginal,
 				isUnattended(database, now),
 			),
 		);
@@ -144,7 +151,9 @@ export const countUnattendedAmongPublishedMoreThan7DaysAgo = async (
 			),
 		})
 		.from(catalog)
-		.where(lt(catalog.publishedAt, unattendedPublishedBefore(now)));
+		.where(
+			and(lt(catalog.publishedAt, unattendedPublishedBefore(now)), isOriginal),
+		);
 	return {
 		publishedMoreThan7DaysAgo: row?.publishedMoreThan7DaysAgo ?? 0,
 		unattended: row?.unattended ?? 0,
