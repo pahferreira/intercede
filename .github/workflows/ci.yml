@@ -106,6 +106,7 @@ jobs:
         run: |
           image=$(yq -e '.services.postgres.image' docker-compose.yml)
           echo "image=$image" >> "$GITHUB_OUTPUT"
+          exit 1
 
   lint:
     needs: changes
