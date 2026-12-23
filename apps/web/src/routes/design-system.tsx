@@ -21,6 +21,7 @@ import lockupOnDark from "../assets/logos/intercede-lockup-on-dark.svg";
 import lockupOnLight from "../assets/logos/intercede-lockup-on-light.svg";
 import markOnDark from "../assets/logos/intercede-mark-on-dark.svg";
 import markOnLight from "../assets/logos/intercede-mark-on-light.svg";
+import type { Translation } from "../translation";
 import { Button } from "../ui/Button";
 import { IntentionCard } from "../ui/IntentionCard";
 import { Link } from "../ui/Link";
@@ -246,6 +247,17 @@ const suggestions = [
 		whyNote: "Fits because you mentioned a family member's health.",
 		checked: false,
 	},
+	{
+		name: "suggestion-translated",
+		text: "I ask for prayers for my aunt L., who has cancer and lives alone. May she feel God close to her.",
+		whyNote: "Fits because you mentioned a family member's health.",
+		translation: {
+			original:
+				"Peço orações pela minha tia L., que está com câncer e mora sozinha. Que ela sinta Deus perto dela.",
+			translatedFrom: "pt",
+		},
+		checked: false,
+	},
 ] as const;
 
 const intentions = [
@@ -300,6 +312,7 @@ function TextareaDemo(
 function SuggestionSample(props: {
 	text: string;
 	whyNote: string;
+	translation?: Translation;
 	checked: boolean;
 }) {
 	const [checked, setChecked] = useState<boolean>(props.checked);
@@ -307,6 +320,7 @@ function SuggestionSample(props: {
 		<SuggestionCard
 			text={props.text}
 			whyNote={props.whyNote}
+			translation={props.translation}
 			checked={checked}
 			onCheckedChange={setChecked}
 		/>

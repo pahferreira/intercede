@@ -105,7 +105,11 @@ export function useChat(options: ChatOptions) {
 		});
 	};
 
-	const commit = useCommit({ selected, onUnavailable: deselect });
+	const commit = useCommit({
+		selected,
+		suggestions: exchanges.flatMap((exchange) => exchange.suggestions),
+		onUnavailable: deselect,
+	});
 
 	useEffect(() => {
 		if (chatOpen) {

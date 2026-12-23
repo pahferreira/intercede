@@ -1,5 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { translationOf } from "../translation";
 import { Link } from "../ui/Link";
+import { TranslationFooter } from "../ui/TranslationFooter";
 import { useCommittedRoute } from "./useCommittedRoute";
 
 export function Committed() {
@@ -15,15 +17,19 @@ export function Committed() {
 				aria-label={t`Committed intentions`}
 				className="flex flex-col gap-space-3"
 			>
-				{commitments.map((commitment) => (
-					<li key={commitment.intentionId}>
-						<article className="rounded-lg border-2 border-line bg-violet-raised p-space-4 shadow-sm">
-							<p className="text-body-lg whitespace-pre-wrap">
-								{commitment.text}
-							</p>
-						</article>
-					</li>
-				))}
+				{commitments.map((commitment) => {
+					const translation = translationOf(commitment);
+					return (
+						<li key={commitment.intentionId}>
+							<article className="flex flex-col gap-space-3 rounded-lg border-2 border-line bg-violet-raised p-space-4 shadow-sm">
+								<p className="text-body-lg whitespace-pre-wrap">
+									{commitment.text}
+								</p>
+								{translation && <TranslationFooter translation={translation} />}
+							</article>
+						</li>
+					);
+				})}
 			</ul>
 			<p className="font-display text-title">
 				<Trans>Have a good prayer</Trans>

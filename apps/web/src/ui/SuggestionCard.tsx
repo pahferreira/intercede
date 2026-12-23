@@ -2,6 +2,9 @@ import { useLingui } from "@lingui/react/macro";
 import { IconCheck } from "@tabler/icons-react";
 import { clsx } from "clsx";
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { Translation } from "../translation";
+import { DisclosureButton } from "./DisclosureButton";
+import { TranslationFooter } from "./TranslationFooter";
 
 const clampedLines = 3;
 
@@ -13,6 +16,7 @@ function overflowsClamp(element: HTMLElement) {
 type SuggestionCardProps = {
 	text: string;
 	whyNote?: string;
+	translation?: Translation;
 	checked: boolean;
 	onCheckedChange: (checked: boolean) => void;
 };
@@ -60,37 +64,40 @@ export function SuggestionCard(props: SuggestionCardProps) {
 					className="pointer-events-none absolute size-space-4 scale-0 text-on-flame transition-transform duration-fast ease-out peer-checked:scale-100 motion-reduce:transition-none"
 				/>
 			</label>
-			{/* biome-ignore lint/a11y/noStaticElementInteractions: tapping the body is a pointer shortcut; the Show more button is the accessible control */}
-			{/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users expand through the Show more button */}
-			<div
-				onClick={() => overflows && setExpanded(!expanded)}
-				className={clsx(
-					"flex min-w-0 flex-1 flex-col gap-space-2",
-					overflows && "cursor-pointer",
-				)}
-			>
-				<p
-					id={textId}
-					ref={textRef}
+			<div className="flex min-w-0 flex-1 flex-col gap-space-3">
+				{/* biome-ignore lint/a11y/noStaticElementInteractions: tapping the body is a pointer shortcut; the Show more button is the accessible control */}
+				{/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users expand through the Show more button */}
+				<div
+					onClick={() => overflows && setExpanded(!expanded)}
 					className={clsx(
-						"overflow-hidden text-body-lg transition-[max-height] [interpolate-size:allow-keywords] duration-slow ease-in-out motion-reduce:transition-none",
-						expanded ? "max-h-max" : "max-h-clamp-3",
+						"flex flex-col gap-space-2",
+						overflows && "cursor-pointer",
 					)}
 				>
-					{props.text}
-				</p>
-				{overflows && (
-					<button
-						type="button"
-						aria-expanded={expanded}
-						aria-controls={textId}
-						className="cursor-pointer self-start rounded-sm text-label underline decoration-line-strong decoration-2 underline-offset-3 transition-colors duration-base ease-out hover:decoration-ivory"
+					<p
+						id={textId}
+						ref={textRef}
+						className={clsx(
+							"overflow-hidden text-body-lg transition-[max-height] [interpolate-size:allow-keywords] duration-slow ease-in-out motion-reduce:transition-none",
+							expanded ? "max-h-max" : "max-h-clamp-3",
+						)}
 					>
-						{expanded ? t`Show less` : t`Show more`}
-					</button>
-				)}
-				{props.whyNote && (
-					<p className="text-small text-ivory-muted">{props.whyNote}</p>
+						{props.text}
+					</p>
+					{overflows && (
+						<DisclosureButton expanded={expanded} controls={textId}>
+							{expanded ? t`Show less` : t`Show more`}
+						</DisclosureButton>
+					)}
+					{props.whyNote && (
+						<p className="text-small text-ivory-muted">{props.whyNote}</p>
+					)}
+				</div>
+				{props.translation && (
+					<TranslationFooter
+						translation={props.translation}
+						highlighted={props.checked}
+					/>
 				)}
 			</div>
 		</article>

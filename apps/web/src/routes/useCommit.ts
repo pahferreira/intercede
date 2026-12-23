@@ -1,3 +1,4 @@
+import type { Suggestion } from "@intercede/api";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { track } from "../analytics";
@@ -5,6 +6,7 @@ import { rememberCommitments } from "../commitments";
 
 type UseCommitOptions = {
 	selected: ReadonlySet<string>;
+	suggestions: Suggestion[];
 	onUnavailable: (intentionIds: string[]) => void;
 };
 
@@ -27,7 +29,17 @@ export function useCommit(options: UseCommitOptions) {
 				options.onUnavailable(result.intentionIds);
 				return;
 			}
-			rememberCommitments(result.commitments);
+			const suggested = new Map(
+				options.suggestions.map((suggestion) => [
+					suggestion.intentionId,
+					suggestion,
+				]),
+			);
+			rememberCommitments(
+				result.commitments.map(
+					(commitment) => suggested.get(commitment.intentionId) ?? commitment,
+				),
+			);
 			return navigate({ to: "/pray/committed" });
 		},
 	});
