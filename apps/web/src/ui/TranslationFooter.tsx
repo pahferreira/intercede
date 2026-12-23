@@ -4,17 +4,19 @@ import { useLingui } from "@lingui/react/macro";
 import { IconLanguage } from "@tabler/icons-react";
 import { clsx } from "clsx";
 import { useId, useState } from "react";
-import type { Translation } from "../translation";
+import type { TranslationSource } from "../translation-source";
 import { DisclosureButton } from "./DisclosureButton";
 
-const languageNames: Record<Translation["translatedFrom"], MessageDescriptor> =
-	{
-		en: msg`English`,
-		pt: msg`Portuguese`,
-	};
+const languageNames: Record<
+	TranslationSource["translatedFrom"],
+	MessageDescriptor
+> = {
+	en: msg`English`,
+	pt: msg`Portuguese`,
+};
 
 type TranslationFooterProps = {
-	translation: Translation;
+	translationSource: TranslationSource;
 	highlighted?: boolean;
 };
 
@@ -22,7 +24,7 @@ export function TranslationFooter(props: TranslationFooterProps) {
 	const { i18n, t } = useLingui();
 	const originalId = useId();
 	const [shown, setShown] = useState(false);
-	const { original, translatedFrom } = props.translation;
+	const { original, translatedFrom } = props.translationSource;
 	const language = i18n._(languageNames[translatedFrom]);
 
 	return (

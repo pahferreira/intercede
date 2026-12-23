@@ -76,7 +76,7 @@ msgstr "Allow"
 msgid "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
 msgstr "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
 
-#: src/routes/committed.tsx:43
+#: src/routes/committed.tsx:45
 #: src/routes/pray.tsx:142
 msgid "Ask for prayer"
 msgstr "Ask for prayer"
@@ -137,7 +137,7 @@ msgstr "Dismiss"
 msgid "Don't allow"
 msgstr "Don't allow"
 
-#: src/ui/TranslationFooter.tsx:11
+#: src/ui/TranslationFooter.tsx:12
 msgid "English"
 msgstr "English"
 
@@ -165,15 +165,15 @@ msgstr "For the health of the elderly"
 msgid "For youth groups"
 msgstr "For youth groups"
 
-#: src/routes/committed.tsx:35
+#: src/routes/committed.tsx:37
 msgid "Have a good prayer"
 msgstr "Have a good prayer"
 
-#: src/ui/TranslationFooter.tsx:49
+#: src/ui/TranslationFooter.tsx:50
 msgid "Hide original"
 msgstr "Hide original"
 
-#: src/ui/TranslationFooter.tsx:42
+#: src/ui/TranslationFooter.tsx:43
 msgid "Hide original in {language}"
 msgstr "Hide original in {language}"
 
@@ -230,7 +230,7 @@ msgid "Need prayer?"
 msgstr "Need prayer?"
 
 #: src/layout.tsx:33
-#: src/routes/committed.tsx:39
+#: src/routes/committed.tsx:41
 #: src/routes/pray.tsx:305
 msgid "New search"
 msgstr "New search"
@@ -256,7 +256,7 @@ msgstr "Our mission"
 msgid "Our motivation"
 msgstr "Our motivation"
 
-#: src/ui/TranslationFooter.tsx:12
+#: src/ui/TranslationFooter.tsx:13
 msgid "Portuguese"
 msgstr "Portuguese"
 
@@ -331,11 +331,11 @@ msgstr "Show less"
 msgid "Show more"
 msgstr "Show more"
 
-#: src/ui/TranslationFooter.tsx:49
+#: src/ui/TranslationFooter.tsx:50
 msgid "Show original"
 msgstr "Show original"
 
-#: src/ui/TranslationFooter.tsx:43
+#: src/ui/TranslationFooter.tsx:44
 msgid "Show original in {language}"
 msgstr "Show original in {language}"
 
@@ -387,7 +387,7 @@ msgstr "Therefore, confess your sins to one another and <0>pray for one another<
 msgid "This intention is no longer being suggested"
 msgstr "This intention is no longer being suggested"
 
-#: src/ui/TranslationFooter.tsx:37
+#: src/ui/TranslationFooter.tsx:38
 msgid "Translated from {language}"
 msgstr "Translated from {language}"
 

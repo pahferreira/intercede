@@ -1,12 +1,12 @@
 import type { Suggestion } from "@intercede/api";
 
-export type Translation = Pick<
+export type TranslationSource = Pick<
 	Extract<Suggestion, { translatedFrom: unknown }>,
 	"original" | "translatedFrom"
 >;
 
-export const translationOf = (
+export const translationSourceOf = (
 	suggestion: Suggestion,
-): Translation | undefined => {
+): TranslationSource | undefined => {
 	return "translatedFrom" in suggestion ? suggestion : undefined;
 };

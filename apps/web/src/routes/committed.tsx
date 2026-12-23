@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { translationOf } from "../translation";
+import { translationSourceOf } from "../translation-source";
 import { Link } from "../ui/Link";
 import { TranslationFooter } from "../ui/TranslationFooter";
 import { useCommittedRoute } from "./useCommittedRoute";
@@ -18,14 +18,16 @@ export function Committed() {
 				className="flex flex-col gap-space-3"
 			>
 				{commitments.map((commitment) => {
-					const translation = translationOf(commitment);
+					const translationSource = translationSourceOf(commitment);
 					return (
 						<li key={commitment.intentionId}>
 							<article className="flex flex-col gap-space-3 rounded-lg border-2 border-line bg-violet-raised p-space-4 shadow-sm">
 								<p className="text-body-lg whitespace-pre-wrap">
 									{commitment.text}
 								</p>
-								{translation && <TranslationFooter translation={translation} />}
+								{translationSource && (
+									<TranslationFooter translationSource={translationSource} />
+								)}
 							</article>
 						</li>
 					);

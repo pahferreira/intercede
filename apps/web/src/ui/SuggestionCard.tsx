@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { IconCheck } from "@tabler/icons-react";
 import { clsx } from "clsx";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import type { Translation } from "../translation";
+import type { TranslationSource } from "../translation-source";
 import { DisclosureButton } from "./DisclosureButton";
 import { TranslationFooter } from "./TranslationFooter";
 
@@ -16,7 +16,7 @@ function overflowsClamp(element: HTMLElement) {
 type SuggestionCardProps = {
 	text: string;
 	whyNote?: string;
-	translation?: Translation;
+	translationSource?: TranslationSource;
 	checked: boolean;
 	onCheckedChange: (checked: boolean) => void;
 };
@@ -93,9 +93,9 @@ export function SuggestionCard(props: SuggestionCardProps) {
 						<p className="text-small text-ivory-muted">{props.whyNote}</p>
 					)}
 				</div>
-				{props.translation && (
+				{props.translationSource && (
 					<TranslationFooter
-						translation={props.translation}
+						translationSource={props.translationSource}
 						highlighted={props.checked}
 					/>
 				)}

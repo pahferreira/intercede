@@ -1,7 +1,14 @@
 import { expect, test } from "bun:test";
 import type { SearchEvent, Suggestion } from "@intercede/api";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	screen,
+	within,
+} from "@testing-library/react";
 import { type Commit, renderAt, searchOf } from "../../test/render";
+import { type Locale, locales } from "../i18n";
 
 const brotherJob: Suggestion = {
 	intentionId: "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a61",
@@ -57,8 +64,6 @@ const labels = {
 	},
 } as const;
 
-type TestLocale = keyof typeof labels;
-
 const commitsWithOriginalText =
 	(batches: string[][]): Commit =>
 	async ({ intentionIds }) => {
@@ -72,13 +77,16 @@ const commitsWithOriginalText =
 		};
 	};
 
-async function openSuggestions(locale: TestLocale, batches: string[][] = []) {
-	await renderAt(
+async function openSuggestions(
+	locale: Locale,
+	commit: Commit = commitsWithOriginalText([]),
+) {
+	const rendered = await renderAt(
 		"/pray",
 		locale,
 		undefined,
 		searchOf(answered),
-		commitsWithOriginalText(batches),
+		commit,
 	);
 	fireEvent.change(
 		await screen.findByRole("textbox", { name: labels[locale].entry }),
@@ -86,6 +94,7 @@ async function openSuggestions(locale: TestLocale, batches: string[][] = []) {
 	);
 	fireEvent.click(screen.getByRole("button", { name: labels[locale].start }));
 	await screen.findByText(fatherChemo.text);
+	return rendered;
 }
 
 function cardOf(text: string) {
@@ -94,7 +103,7 @@ function cardOf(text: string) {
 	return within(card);
 }
 
-function expectOriginalToggles(locale: TestLocale) {
+function expectOriginalToggles(locale: Locale) {
 	const card = cardOf(fatherChemo.text);
 	const { translated, show, showName, hide, hideName } = labels[locale];
 
@@ -118,13 +127,13 @@ function expectOriginalToggles(locale: TestLocale) {
 	expect(original.hidden).toBe(true);
 }
 
-function expectNoTranslation(locale: TestLocale, text: string) {
+function expectNoTranslation(locale: Locale, text: string) {
 	const card = cardOf(text);
 	expect(card.queryByText(labels[locale].translated)).toBeNull();
 	expect(card.queryByRole("button")).toBeNull();
 }
 
-test.each(["en", "pt-BR"] as const)(
+test.each(locales)(
 	"in %s, a translated Suggestion shows where it comes from and its original on demand, without being selected",
 	async (locale) => {
 		await openSuggestions(locale);
@@ -137,7 +146,7 @@ test.each(["en", "pt-BR"] as const)(
 	},
 );
 
-test.each(["en", "pt-BR"] as const)(
+test.each(locales)(
 	"in %s, an untranslated Suggestion shows no label or toggle",
 	async (locale) => {
 		await openSuggestions(locale);
@@ -146,11 +155,11 @@ test.each(["en", "pt-BR"] as const)(
 	},
 );
 
-test.each(["en", "pt-BR"] as const)(
+test.each(locales)(
 	"in %s, a committed Translation keeps its translated text and its original, also after a refresh",
 	async (locale) => {
 		const batches: string[][] = [];
-		await openSuggestions(locale, batches);
+		await openSuggestions(locale, commitsWithOriginalText(batches));
 		for (const box of screen.getAllByRole("checkbox", {
 			name: labels[locale].select,
 		})) {
@@ -174,3 +183,21 @@ test.each(["en", "pt-BR"] as const)(
 		expectOriginalToggles(locale);
 	},
 );
+
+test("a Translation committed just before leaving the chat still keeps its translated text", async () => {
+	const saved = Promise.withResolvers<void>();
+	const { history } = await openSuggestions("en", async (batch) => {
+		await saved.promise;
+		return commitsWithOriginalText([])(batch);
+	});
+	fireEvent.click(cardOf(fatherChemo.text).getByRole("checkbox"));
+	fireEvent.click(screen.getByRole("button", { name: labels.en.commit }));
+
+	history.back();
+	await screen.findByRole("textbox", { name: labels.en.entry });
+	await act(() => Bun.sleep(0));
+	saved.resolve();
+	await screen.findByText(labels.en.committed);
+
+	expectOriginalToggles("en");
+});
