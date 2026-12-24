@@ -2,7 +2,7 @@ import { expect, spyOn, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import { createTestApp } from "../../test/app";
 import { testDatabase } from "../../test/database";
-import { createTestSweep } from "../../test/sweep";
+import { createTestSweep, createTestSweeperHandler } from "../../test/sweep";
 import type { Language } from "../intentions";
 import { catalog } from "./adapters/persistence/schema";
 import { type Embed, embeddingDimensions } from "./application/embed";
@@ -46,7 +46,7 @@ const publish = async (text: string, language: Language = "en") => {
 	expect(response.status).toBe(201);
 };
 
-const quietly = async (run: () => Promise<void>) => {
+const quietly = async (run: () => Promise<unknown>) => {
 	const info = spyOn(console, "info").mockImplementation(() => {});
 	try {
 		await run();
@@ -247,4 +247,59 @@ test("each tick logs how many events it dispatched and how many are left", async
 	} finally {
 		info.mockRestore();
 	}
+});
+
+test("the sweeper handler fails when any event is left pending", async () => {
+	await publish("For my brother's new job");
+	await publish("For my sister's exams");
+	const embedsAllButTheBrother: Embed = async (text, analytics) => {
+		return text.includes("brother")
+			? embeddingUnavailable(text, analytics)
+			: embeds(text, analytics);
+	};
+
+	await expect(
+		quietly(createTestSweeperHandler({ embed: embedsAllButTheBrother })),
+	).rejects.toThrow("1 event left pending");
+
+	expect(
+		(await testDatabase().select().from(catalog)).map((entry) => entry.text),
+	).toEqual(["For my sister's exams"]);
+});
+
+test("the sweeper handler succeeds when no event is left pending", async () => {
+	await publish("For my brother's new job");
+
+	await quietly(createTestSweeperHandler({ embed: embeds }));
+	await quietly(createTestSweeperHandler());
+
+	expect(await testDatabase().select().from(catalog)).toHaveLength(1);
+});
+
+test("two sweeps running at once leave one Catalog row per Intention and Language", async () => {
+	await publish("Pela saúde da minha mãe", "pt");
+	const bothSweepsRead = Promise.withResolvers<void>();
+	let sweepsEmbedding = 0;
+	const embedsOnceBothSweepsRead: Embed = async (text, analytics) => {
+		sweepsEmbedding++;
+		if (sweepsEmbedding === 2) bothSweepsRead.resolve();
+		await bothSweepsRead.promise;
+		return embeds(text, analytics);
+	};
+	const overlapping = createTestSweeperHandler({
+		embed: embedsOnceBothSweepsRead,
+		translate: translates,
+	});
+
+	await quietly(() => Promise.all([overlapping(), overlapping()]));
+
+	expect(sweepsEmbedding).toBe(4);
+	expect(
+		(await testDatabase().select().from(catalog).orderBy(catalog.language)).map(
+			({ language, text }) => ({ language, text }),
+		),
+	).toEqual([
+		{ language: "en", text: "For the health of my dear mother" },
+		{ language: "pt", text: "Pela saúde da minha mãe" },
+	]);
 });

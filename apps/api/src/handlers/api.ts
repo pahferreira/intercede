@@ -26,6 +26,10 @@ import {
 	createSubmissionLimit,
 } from "../platform/rate-limit";
 import { createHmacSigner, requireTranscriptKey } from "../platform/signature";
+import {
+	createLambdaSweepRequest,
+	requireSweeperFunctionName,
+} from "../platform/sweeper";
 import { createSearchTokenBudget } from "../platform/token-budget";
 import {
 	createTurnstileVerifier,
@@ -38,6 +42,9 @@ const openAnalytics = createPostHogAnalytics(requirePostHogSettings());
 const verifyTurnstile = createTurnstileVerifier({
 	secret: requireTurnstileSecret(),
 });
+const requestSweep = createLambdaSweepRequest({
+	functionName: requireSweeperFunctionName(),
+});
 const transcriptSigner = createHmacSigner(requireTranscriptKey());
 
 export const handler = streamHandle(
@@ -49,6 +56,7 @@ export const handler = streamHandle(
 			moderate: createNovaModerator(),
 			verifyTurnstile,
 			consumeSubmissionLimit: createSubmissionLimit(database),
+			requestSweep,
 		}),
 		findFollowUp: createFindFollowUp({
 			database,

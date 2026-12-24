@@ -368,12 +368,12 @@ run "api_may_call_nova_lite_and_titan_only" {
   }
 }
 
-run "sweeper_runs_every_5_minutes_by_default" {
+run "sweeper_runs_daily_by_default" {
   command = apply
 
   assert {
-    condition     = aws_scheduler_schedule.sweeper.schedule_expression == "rate(1 hour)" && aws_scheduler_schedule.sweeper.state == "ENABLED"
-    error_message = "The sweeper must run every hour unless the variable says otherwise (ADR-0005)."
+    condition     = aws_scheduler_schedule.sweeper.schedule_expression == "rate(1 day)" && aws_scheduler_schedule.sweeper.state == "ENABLED"
+    error_message = "The sweeper must run once a day unless the variable says otherwise (ADR-0005)."
   }
 
   assert {
@@ -389,6 +389,32 @@ run "sweeper_runs_every_5_minutes_by_default" {
   assert {
     condition     = one(one(aws_scheduler_schedule.sweeper.target).retry_policy).maximum_retry_attempts == 0
     error_message = "A missed tick must not be retried; the next tick re-dispatches anything left over."
+  }
+}
+
+run "api_may_invoke_only_the_sweeper" {
+  command = apply
+
+  assert {
+    condition = jsondecode(aws_iam_role_policy.api_invoke_sweeper.policy).Statement == [{
+      Effect   = "Allow"
+      Action   = "lambda:InvokeFunction"
+      Resource = "arn:aws:lambda:us-east-1:123456789012:function:intercede-sweeper"
+    }]
+    error_message = "The API may invoke the sweeper and no other function (ADR-0005)."
+  }
+
+  assert {
+    condition     = aws_iam_role_policy.api_invoke_sweeper.role == aws_iam_role.api.id
+    error_message = "The invoke policy must be on the API's role."
+  }
+
+  assert {
+    condition = alltrue([
+      for policy in [aws_iam_role_policy.api_logs, aws_iam_role_policy.api_bedrock] :
+      !strcontains(policy.policy, "lambda:")
+    ])
+    error_message = "The API's other policies must not grant Lambda permissions."
   }
 }
 
