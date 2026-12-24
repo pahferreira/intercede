@@ -43,6 +43,29 @@ const published = async (
 	return intentionId;
 };
 
+type TranslatedOptions = { daysOld?: number; commitments?: number };
+
+const translated = async (
+	original: string,
+	translation: string,
+	{ daysOld = 1, commitments = 0 }: TranslatedOptions = {},
+) => {
+	const intentionId = await published(original, {
+		daysOld,
+		commitments,
+		language: "pt",
+	});
+	await putInCatalog(testDatabase(), {
+		intentionId,
+		text: translation,
+		language: "en",
+		original: false,
+		embedding: Array.from({ length: embeddingDimensions }, () => 0.2),
+		publishedAt: daysAgo(daysOld),
+	});
+	return intentionId;
+};
+
 const post = (path: string, body: unknown, visitorId = visitor) => {
 	return createTestApp().request(path, {
 		method: "POST",
@@ -117,6 +140,48 @@ test.each([
 		expect(textsOf(await mostNeeded(locale))).toEqual([text]);
 	},
 );
+
+test("a Translation in the Visitor's Language qualifies, with its original", async () => {
+	const intentionId = await translated(
+		"Pela saúde da minha mãe",
+		"For the health of my mother",
+		{ daysOld: 8 },
+	);
+
+	expect(await mostNeeded()).toEqual([
+		{
+			intentionId,
+			text: "For the health of my mother",
+			original: "Pela saúde da minha mãe",
+			translatedFrom: "pt",
+			unattended: true,
+		},
+	]);
+});
+
+test("an Unattended Translation ranks above an original that has a Commitment", async () => {
+	await published("attended original", { daysOld: 30, commitments: 1 });
+	await translated("Tradução sem compromisso", "Unattended Translation", {
+		daysOld: 8,
+	});
+
+	expect(textsOf(await mostNeeded())).toEqual([
+		"Unattended Translation",
+		"attended original",
+	]);
+});
+
+test("an older Unattended Translation ranks above a newer Unattended original", async () => {
+	await published("newer Unattended original", { daysOld: 10 });
+	await translated("Tradução mais antiga", "older Unattended Translation", {
+		daysOld: 20,
+	});
+
+	expect(textsOf(await mostNeeded())).toEqual([
+		"older Unattended Translation",
+		"newer Unattended original",
+	]);
+});
 
 test("Intentions this Visitor committed to are left out, and ones only shown before are not", async () => {
 	const committed = await published("committed by this Visitor");

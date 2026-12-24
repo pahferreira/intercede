@@ -59,7 +59,7 @@ An Intention shown to an Intercessor, usually in response to an Entry, with a sh
 _Avoid_: Match, result, recommendation
 
 **Most Needed**:
-The Intentions, up to 5, shown to an Intercessor without an Entry: Unattended Intentions first (oldest first), then those with the fewest Commitments, leaving out the ones this Intercessor already committed to. Each one is a Suggestion without a note.
+The Intentions, up to 5, shown to an Intercessor without an Entry: Unattended Intentions first (oldest first), then those with the fewest Commitments, leaving out the ones this Intercessor already committed to. Translations rank exactly like originals. Each one is a Suggestion without a note.
 _Avoid_: Catalog (Intercession's own view), feed, top intentions
 
 **Commitment**:
