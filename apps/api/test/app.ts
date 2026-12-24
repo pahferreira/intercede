@@ -20,6 +20,7 @@ import {
 import type { ConsumeRateLimit } from "../src/platform/rate-limit-port";
 import { createHmacSigner } from "../src/platform/signature";
 import type { Signer } from "../src/platform/signature-port";
+import type { RequestSweep } from "../src/platform/sweeper-port";
 import { createSearchTokenBudget } from "../src/platform/token-budget";
 import type { TokenBudget } from "../src/platform/token-budget-port";
 import type { VerifyTurnstile } from "../src/platform/turnstile-port";
@@ -29,6 +30,7 @@ type TestAppOverrides = Partial<AppDependencies> & {
 	database?: Database;
 	moderate?: Moderate;
 	verifyTurnstile?: VerifyTurnstile;
+	requestSweep?: RequestSweep;
 	embed?: Embed;
 	agent?: SearchAgent;
 	consumeSearchTurn?: ConsumeRateLimit;
@@ -42,6 +44,8 @@ const moderationNotExpected: Moderate = async () => {
 
 const passesTurnstile: VerifyTurnstile = async () => true;
 
+const acceptsSweep: RequestSweep = async () => ({ ok: true, value: undefined });
+
 const embeddingNotExpected: Embed = async () => {
 	throw new Error("this test does not expect an embedding call");
 };
@@ -54,6 +58,7 @@ export const createTestApp = ({
 	database = testDatabase(),
 	moderate = moderationNotExpected,
 	verifyTurnstile = passesTurnstile,
+	requestSweep = acceptsSweep,
 	embed = embeddingNotExpected,
 	agent = agentNotExpected,
 	consumeSearchTurn = createSearchTurnLimit(database, {}),
@@ -72,6 +77,7 @@ export const createTestApp = ({
 			moderate,
 			verifyTurnstile,
 			consumeSubmissionLimit: createSubmissionLimit(database, {}),
+			requestSweep,
 		}),
 		findFollowUp: createFindFollowUp({
 			database,

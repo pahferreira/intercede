@@ -35,11 +35,24 @@ export const createSweep = ({
 			console.info(
 				`sweeper tick: ${dispatched} events dispatched, ${pending} left for the next tick`,
 			);
+			return { pending };
 		} catch (error) {
 			analytics.captureException(error);
 			throw error;
 		} finally {
 			await analytics.shutdown();
+		}
+	};
+};
+
+export const createSweeperHandler = (deps: SweepDependencies) => {
+	const sweep = createSweep(deps);
+	return async () => {
+		const { pending } = await sweep();
+		if (pending > 0) {
+			throw new Error(
+				`${pending} ${pending === 1 ? "event" : "events"} left pending`,
+			);
 		}
 	};
 };

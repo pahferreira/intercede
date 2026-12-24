@@ -54,7 +54,7 @@ const inCatalog = async (text: string, language: Language) => {
 	return intentionId;
 };
 
-const quietly = async (run: () => Promise<void>) => {
+const quietly = async (run: () => Promise<unknown>) => {
 	const info = spyOn(console, "info").mockImplementation(() => {});
 	try {
 		await run();

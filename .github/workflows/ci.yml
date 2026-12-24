@@ -348,6 +348,28 @@ jobs:
       - run: terraform validate
       - run: terraform test
 
+  ci-passed:
+    needs:
+      [
+        changes,
+        lint,
+        dependency-cruiser,
+        typecheck-api,
+        typecheck-web,
+        test-api,
+        test-web,
+        terraform-checks,
+      ]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e '.changes.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"
+
   terraform-plan:
     needs: changes
     if: needs.changes.outputs.infra == 'true' && github.event.pull_request.head.repo.full_name == github.repository

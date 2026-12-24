@@ -32,6 +32,7 @@ End-to-end journeys in Playwright, run with `bun run test:e2e` (ADR-0017). `bun 
 - **What belongs here:** a failure in the connection between the real browser, API and database that no cheaper test could catch, exercised by a few long journeys. Edge cases go to the screen or endpoint tests.
 - **Stack:** `playwright.config.ts` starts `apps/api/test/e2e/server.ts` (real use cases and persistence on a new `intercede_e2e_*` database, dropped at the end) and a preview of the production web build that forwards `/api` to it. Both pick a free port, so different worktrees can run at the same time; one worktree runs the suite once at a time.
 - **Fakes:** moderation, the search agent, embeddings, translation and Turnstile answer from the text they receive (`apps/api/test/e2e/fakes.ts`). The marker phrases, the seeded Intentions and the Turnstile token prefix are declared once in `contract.ts` beside it; journeys import them from `@intercede/api/testing/e2e`.
+- **Sweep:** publishing an Intention on the test API finishes its sweep before the response is sent, so a journey can search for it right away.
 - **Journeys:** import `test` from `apps/e2e/support/test.ts`. It replaces Cloudflare's Turnstile script and fails the journey on any other request that would leave the machine. Find elements by role and visible text, never by class name, and use no fixed waits.
 - **A failed journey** leaves its trace in `apps/e2e/test-results/`; open it with `bunx playwright show-trace <trace.zip>` from `apps/e2e`.
 

@@ -75,7 +75,8 @@ jobs:
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.CLOUDFLARE_TURNSTILE_SECRET_KEY }}
           TRANSCRIPT_SIGNING_KEY: ${{ secrets.TRANSCRIPT_SIGNING_KEY }}
-        run: .github/scripts/deploy-lambda.sh "$FUNCTION_NAME" api DATABASE_URL POSTHOG_KEY TURNSTILE_SECRET_KEY TRANSCRIPT_SIGNING_KEY
+          SWEEPER_FUNCTION_NAME: ${{ steps.terraform.outputs.sweeper-function }}
+        run: .github/scripts/deploy-lambda.sh "$FUNCTION_NAME" api DATABASE_URL POSTHOG_KEY TURNSTILE_SECRET_KEY TRANSCRIPT_SIGNING_KEY SWEEPER_FUNCTION_NAME
 
       - name: Release the sweeper
         env:
