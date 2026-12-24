@@ -28,10 +28,13 @@ const withDatabaseName = (url: URL, name: string) => {
 	return renamed.toString();
 };
 
-export const testDatabaseUrl = (env = process.env) => {
+export const testDatabaseUrl = (
+	env = process.env,
+	name: string = testDatabaseName,
+) => {
 	return withDatabaseName(
 		requireLocalUrl(localOrConfiguredDatabaseUrl(env)),
-		testDatabaseName,
+		name,
 	);
 };
 
@@ -73,6 +76,19 @@ export const prepareTestDatabase = async (url: string) => {
 		});
 	} finally {
 		await database.$client.end();
+	}
+};
+
+export const dropTestDatabase = async (url: string) => {
+	const parsed = requireLocalUrl(url);
+	const name = parsed.pathname.slice(1);
+	const admin = createSetupDatabase(
+		withDatabaseName(parsed, "postgres"),
+	).$client;
+	try {
+		await admin.unsafe(`drop database if exists "${name}" with (force)`);
+	} finally {
+		await admin.end();
 	}
 };
 
