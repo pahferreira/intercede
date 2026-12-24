@@ -1,42 +1,49 @@
 import type { IntentionEvent } from "../../intentions";
 import type { Analytics } from "../../platform/analytics-port";
-import type { Database } from "../../platform/database";
 import type { Result } from "../../platform/result";
+import { removeFromCatalog } from "../adapters/persistence/catalog-store";
+import { translated } from "../domain/translation";
+import type { EmbeddingUnavailable } from "./embed";
 import {
-	putInCatalog,
-	removeFromCatalog,
-} from "../adapters/persistence/catalog-store";
-import type { Embed, EmbeddingUnavailable } from "./embed";
+	createProjectIntoCatalog,
+	type ProjectIntoCatalogDeps,
+} from "./project-into-catalog";
+import type { TranslationUnavailable } from "./translate";
 
 type KeepCatalogInStep = (
 	event: IntentionEvent,
 	analytics: Analytics,
-) => Promise<Result<void, EmbeddingUnavailable>>;
+) => Promise<Result<void, EmbeddingUnavailable | TranslationUnavailable>>;
 
-type KeepCatalogInStepDeps = {
-	database: Database;
-	embed: Embed;
-};
-
-export const createKeepCatalogInStep =
-	({ database, embed }: KeepCatalogInStepDeps): KeepCatalogInStep =>
-	async (event, analytics) => {
+export const createKeepCatalogInStep = (
+	deps: ProjectIntoCatalogDeps,
+): KeepCatalogInStep => {
+	const projectIntoCatalog = createProjectIntoCatalog(deps);
+	return async (event, analytics) => {
 		switch (event.type) {
 			case "IntentionArchived":
-				await removeFromCatalog(database, event.payload.intentionId);
+				await removeFromCatalog(deps.database, event.payload.intentionId);
 				return { ok: true, value: undefined };
 			case "IntentionPublished": {
-				const { intentionId, text, language, publishedAt } = event.payload;
-				const embedding = await embed(text, analytics);
-				if (!embedding.ok) return embedding;
-				await putInCatalog(database, {
+				const { intentionId, text, language } = event.payload;
+				const intention = {
 					intentionId,
 					text,
 					language,
-					embedding: embedding.value,
-					publishedAt: new Date(publishedAt),
-				});
+					publishedAt: new Date(event.payload.publishedAt),
+				};
+				const projected = await projectIntoCatalog.original(
+					intention,
+					analytics,
+				);
+				if (!projected.ok || language !== translated.from) return projected;
+				const translation = await projectIntoCatalog.translation(
+					intention,
+					analytics,
+				);
+				if (!translation.ok) return translation;
 				return { ok: true, value: undefined };
 			}
 		}
 	};
+};

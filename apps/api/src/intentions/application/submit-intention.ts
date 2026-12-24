@@ -2,6 +2,7 @@ import type { Analytics } from "../../platform/analytics-port";
 import type { Database } from "../../platform/database";
 import type { ConsumeRateLimit } from "../../platform/rate-limit-port";
 import type { Result } from "../../platform/result";
+import type { RequestSweep } from "../../platform/sweeper-port";
 import type { VerifyTurnstile } from "../../platform/turnstile-port";
 import { createPublishIntention } from "../adapters/persistence/intention-store";
 import type { RejectionReason } from "../domain/moderation-verdict";
@@ -28,11 +29,13 @@ export const createSubmitIntention = ({
 	moderate,
 	verifyTurnstile,
 	consumeSubmissionLimit,
+	requestSweep,
 }: {
 	database: Database;
 	moderate: Moderate;
 	verifyTurnstile: VerifyTurnstile;
 	consumeSubmissionLimit: ConsumeRateLimit;
+	requestSweep: RequestSweep;
 }): SubmitIntention => {
 	const publish = createPublishIntention(database, issueIntentionCode);
 	return async ({ text, turnstileToken, visitorId }, analytics) => {
@@ -54,6 +57,8 @@ export const createSubmitIntention = ({
 			text,
 			language: verdict.value.language,
 		});
+		const requested = await requestSweep();
+		if (!requested.ok) analytics.captureException(requested.error);
 		return { ok: true, value: published };
 	};
 };

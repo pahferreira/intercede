@@ -67,6 +67,19 @@ resource "aws_iam_role_policy" "api_bedrock" {
   })
 }
 
+resource "aws_iam_role_policy" "api_invoke_sweeper" {
+  name = "invoke-sweeper"
+  role = aws_iam_role.api.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "lambda:InvokeFunction"
+      Resource = aws_lambda_function.sweeper.arn
+    }]
+  })
+}
+
 resource "aws_lambda_function" "api" {
   function_name = local.api_function_name
   role          = aws_iam_role.api.arn

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+	boolean,
 	date,
 	index,
 	pgSchema,
@@ -14,13 +15,18 @@ import { embeddingDimensions } from "../../application/embed";
 
 export const intercessionSchema = pgSchema("intercession");
 
-export const catalog = intercessionSchema.table("catalog", {
-	intentionId: uuid("intention_id").primaryKey(),
-	text: text().notNull(),
-	language: text().$type<Language>().notNull(),
-	embedding: vector({ dimensions: embeddingDimensions }).notNull(),
-	publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
-});
+export const catalog = intercessionSchema.table(
+	"catalog",
+	{
+		intentionId: uuid("intention_id").notNull(),
+		text: text().notNull(),
+		language: text().$type<Language>().notNull(),
+		original: boolean().notNull().default(true),
+		embedding: vector({ dimensions: embeddingDimensions }).notNull(),
+		publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.intentionId, table.language] })],
+);
 
 export const suggestions = intercessionSchema.table(
 	"suggestions",

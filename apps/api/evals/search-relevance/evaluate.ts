@@ -3,6 +3,7 @@ import {
 	createFindIntentions,
 	createKeepCatalogInStep,
 	type Embed,
+	type Translate,
 } from "../../src/intercession";
 import type { Analytics } from "../../src/platform/analytics-port";
 import type { Database } from "../../src/platform/database";
@@ -36,12 +37,18 @@ export type RelevanceReport = {
 	recall: Record<Language | "overall", number>;
 };
 
-type EvaluateDeps = { database: Database; embed: Embed };
+type EvaluateDeps = { database: Database; embed: Embed; translate: Translate };
 
-const noAnalytics: Analytics = {
-	captureException: () => {},
-	captureLlmGeneration: () => {},
-	shutdown: async () => {},
+const collectExceptions = () => {
+	const exceptions: unknown[] = [];
+	const analytics: Analytics = {
+		captureException: (error) => {
+			exceptions.push(error);
+		},
+		captureLlmGeneration: () => {},
+		shutdown: async () => {},
+	};
+	return { analytics, lastException: () => exceptions.at(-1) };
 };
 
 const mean = (values: number[]) => {
@@ -49,11 +56,16 @@ const mean = (values: number[]) => {
 };
 
 export const evaluateSearchRelevance = async (
-	{ database, embed }: EvaluateDeps,
+	{ database, embed, translate }: EvaluateDeps,
 	{ catalog, entries }: EvalSet,
 ): Promise<RelevanceReport> => {
-	const keepCatalogInStep = createKeepCatalogInStep({ database, embed });
+	const keepCatalogInStep = createKeepCatalogInStep({
+		database,
+		embed,
+		translate,
+	});
 	const findIntentions = createFindIntentions({ database, embed });
+	const { analytics, lastException } = collectExceptions();
 	const keyById = new Map<string, string>();
 	for (const { key, language, text } of catalog) {
 		const intentionId = Bun.randomUUIDv7();
@@ -68,9 +80,12 @@ export const evaluateSearchRelevance = async (
 					publishedAt: new Date().toISOString(),
 				},
 			},
-			noAnalytics,
+			analytics,
 		);
-		if (!published.ok) throw new Error(`could not embed "${key}"`);
+		if (!published.ok)
+			throw new Error(`could not project "${key}" into the Catalog`, {
+				cause: lastException(),
+			});
 	}
 
 	const visitorId = Bun.randomUUIDv7();
@@ -78,9 +93,12 @@ export const evaluateSearchRelevance = async (
 	for (const { text, language, relevant } of entries) {
 		const found = await findIntentions(
 			{ query: text, language, visitorId },
-			noAnalytics,
+			analytics,
 		);
-		if (!found.ok) throw new Error(`could not embed the Entry "${text}"`);
+		if (!found.ok)
+			throw new Error(`could not embed the Entry "${text}"`, {
+				cause: lastException(),
+			});
 		const ranked = found.value
 			.slice(0, k)
 			.map(({ intentionId }) => keyById.get(intentionId) ?? intentionId);

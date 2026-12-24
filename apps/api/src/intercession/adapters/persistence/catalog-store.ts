@@ -2,6 +2,7 @@ import {
 	and,
 	cosineDistance,
 	count,
+	desc,
 	eq,
 	exists,
 	inArray,
@@ -9,6 +10,7 @@ import {
 	not,
 	sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import {
@@ -21,29 +23,92 @@ import {
 	candidatesPerSearch,
 	unattendedPublishedBefore,
 } from "../../domain/ranking";
+import { translated } from "../../domain/translation";
 import { catalog, commitments, suggestions } from "./schema";
 
-type CatalogEntry = {
+export type CatalogEntry = {
 	intentionId: string;
 	text: string;
 	language: Language;
+	original: boolean;
 	embedding: number[];
 	publishedAt: Date;
 };
 
+export const isOriginal = eq(catalog.original, true);
+
 export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
-	const { intentionId, ...rest } = entry;
+	const { intentionId, language, ...rest } = entry;
 	await database
 		.insert(catalog)
 		.values(entry)
-		.onConflictDoUpdate({ target: catalog.intentionId, set: rest });
+		.onConflictDoUpdate({
+			target: [catalog.intentionId, catalog.language],
+			set: rest,
+		});
+};
+
+const lockOriginal = async (database: Database, intentionId: string) => {
+	const locked = await database
+		.select({ intentionId: catalog.intentionId })
+		.from(catalog)
+		.where(and(eq(catalog.intentionId, intentionId), isOriginal))
+		.for("update");
+	return locked.length > 0;
+};
+
+export const putTranslationInCatalog = (
+	database: Database,
+	translation: CatalogEntry,
+) => {
+	return database.transaction(async (tx) => {
+		if (!(await lockOriginal(tx, translation.intentionId))) return false;
+		await putInCatalog(tx, translation);
+		return true;
+	});
 };
 
 export const removeFromCatalog = async (
 	database: Database,
 	intentionId: string,
 ) => {
-	await database.delete(catalog).where(eq(catalog.intentionId, intentionId));
+	await database.transaction(async (tx) => {
+		// Waits for an in-flight Translation write, so the delete sees its row.
+		await lockOriginal(tx, intentionId);
+		await tx.delete(catalog).where(eq(catalog.intentionId, intentionId));
+	});
+};
+
+export const findUntranslatedInCatalog = (database: Database) => {
+	const translation = alias(catalog, "translation");
+	return database
+		.select({
+			intentionId: catalog.intentionId,
+			text: catalog.text,
+			language: catalog.language,
+			publishedAt: catalog.publishedAt,
+		})
+		.from(catalog)
+		.where(
+			and(
+				eq(catalog.language, translated.from),
+				isOriginal,
+				not(
+					exists(
+						database
+							.select()
+							.from(translation)
+							.where(
+								and(
+									eq(translation.intentionId, catalog.intentionId),
+									eq(translation.language, translated.into),
+								),
+							),
+					),
+				),
+			),
+		)
+		.orderBy(catalog.publishedAt);
 };
 
 const isCommitted = (database: Database, visitorId?: string) => {
@@ -69,21 +134,47 @@ const isUnattended = (database: Database, now: Date) => {
 	);
 };
 
+const originals = alias(catalog, "originals");
+
+type MaybeTranslation = {
+	original: string | null;
+	translatedFrom: Language | null;
+};
+
+const withOriginal = <Row extends MaybeTranslation>({
+	original,
+	translatedFrom,
+	...rest
+}: Row) => {
+	return original !== null && translatedFrom !== null
+		? { ...rest, original, translatedFrom }
+		: rest;
+};
+
+const originalOfTranslation = and(
+	eq(originals.intentionId, catalog.intentionId),
+	eq(originals.original, true),
+	not(isOriginal),
+);
+
 type CandidateSearch = {
 	embedding: number[];
 	language: Language;
 	visitorId: string;
+	translations: boolean;
 };
 
-export const findCandidatesInCatalog = (
+export const findCandidatesInCatalog = async (
 	database: Database,
-	{ embedding, language, visitorId }: CandidateSearch,
+	{ embedding, language, visitorId, translations }: CandidateSearch,
 ): Promise<Candidate[]> => {
 	const distance = cosineDistance(catalog.embedding, embedding);
-	return database
+	const rows = await database
 		.select({
 			intentionId: catalog.intentionId,
 			text: catalog.text,
+			original: originals.text,
+			translatedFrom: originals.language,
 			similarity: sql<number>`1 - (${distance})`.mapWith(Number),
 			alreadySuggested: exists(
 				database
@@ -100,9 +191,13 @@ export const findCandidatesInCatalog = (
 			committed: isCommitted(database).mapWith(Boolean),
 		})
 		.from(catalog)
-		.where(eq(catalog.language, language))
+		.leftJoin(originals, originalOfTranslation)
+		.where(
+			and(eq(catalog.language, language), eq(catalog.original, !translations)),
+		)
 		.orderBy(distance)
 		.limit(candidatesPerSearch);
+	return rows.map(withOriginal);
 };
 
 type NeedSearch = {
@@ -111,19 +206,22 @@ type NeedSearch = {
 	notCommittedBy?: string;
 };
 
-const findByNeedInCatalog = (
+const findByNeedInCatalog = async (
 	database: Database,
 	{ language, now, notCommittedBy }: NeedSearch,
 ): Promise<MostNeededIntention[]> => {
 	const commitmentCount = count(commitments.intentionId);
 	const unattended = isUnattended(database, now);
-	return database
+	const rows = await database
 		.select({
 			intentionId: catalog.intentionId,
 			text: catalog.text,
+			original: originals.text,
+			translatedFrom: originals.language,
 			unattended: sql`${unattended}`.mapWith(Boolean),
 		})
 		.from(catalog)
+		.leftJoin(originals, originalOfTranslation)
 		.leftJoin(commitments, eq(commitments.intentionId, catalog.intentionId))
 		.where(
 			and(
@@ -133,13 +231,20 @@ const findByNeedInCatalog = (
 					: not(isCommitted(database, notCommittedBy)),
 			),
 		)
-		.groupBy(catalog.intentionId)
+		.groupBy(
+			catalog.intentionId,
+			catalog.language,
+			originals.intentionId,
+			originals.language,
+		)
 		.orderBy(
+			desc(catalog.original),
 			sql`case when ${unattended} then ${catalog.publishedAt} end nulls last`,
 			commitmentCount,
 			sql`random()`,
 		)
 		.limit(maxSuggestions);
+	return rows.map(withOriginal);
 };
 
 export const findFallbackInCatalog = async (
@@ -148,7 +253,7 @@ export const findFallbackInCatalog = async (
 	now: Date,
 ): Promise<FoundIntention[]> => {
 	const found = await findByNeedInCatalog(database, { language, now });
-	return found.map(({ intentionId, text }) => ({ intentionId, text }));
+	return found.map(({ unattended, ...intention }) => intention);
 };
 
 type MostNeededSearch = { language: Language; visitorId: string };
@@ -177,6 +282,7 @@ export const countUnattendedInCatalog = async (
 		.where(
 			and(
 				inArray(catalog.intentionId, intentionIds),
+				isOriginal,
 				isUnattended(database, now),
 			),
 		);
@@ -195,7 +301,9 @@ export const countUnattendedAmongPublishedMoreThan7DaysAgo = async (
 			),
 		})
 		.from(catalog)
-		.where(lt(catalog.publishedAt, unattendedPublishedBefore(now)));
+		.where(
+			and(lt(catalog.publishedAt, unattendedPublishedBefore(now)), isOriginal),
+		);
 	return {
 		publishedMoreThan7DaysAgo: row?.publishedMoreThan7DaysAgo ?? 0,
 		unattended: row?.unattended ?? 0,

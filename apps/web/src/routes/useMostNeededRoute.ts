@@ -30,7 +30,11 @@ export function useMostNeededRoute() {
 			.map((suggestion) => suggestion.intentionId)
 			.filter((intentionId) => chosen.has(intentionId)),
 	);
-	const commit = useCommit({ selected, onUnavailable: deselect });
+	const commit = useCommit({
+		selected,
+		suggestions,
+		onUnavailable: deselect,
+	});
 
 	return {
 		suggestions,

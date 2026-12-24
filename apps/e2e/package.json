@@ -1,0 +1,14 @@
+{
+	"name": "@intercede/e2e",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"test:e2e": "playwright install --only-shell chromium && playwright test"
+	},
+	"devDependencies": {
+		"@intercede/api": "workspace:*",
+		"@playwright/test": "^1.66.1",
+		"@types/node": "^24.19.2"
+	}
+}

@@ -1,8 +1,6 @@
-export type Suggestion = {
-	intentionId: string;
-	text: string;
-	whyNote?: string;
-};
+import type { FoundIntention } from "./presentation";
+
+export type Suggestion = FoundIntention & { whyNote?: string };
 
 export const SuggestionMatch = {
 	Close: "close",

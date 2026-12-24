@@ -161,4 +161,19 @@ export const catalog: CatalogIntention[] = [
 		language: "pt",
 		text: "Meu filho de quatro anos vai operar o coração. Orem pelos médicos.",
 	},
+	{
+		key: "pt-seca",
+		language: "pt",
+		text: "Aqui no sertão não chove há meses e perdemos a plantação. Orem pela chuva.",
+	},
+	{
+		key: "pt-imigrante",
+		language: "pt",
+		text: "Me mudei sozinho para Portugal e está difícil me adaptar. Orem para eu encontrar trabalho e amigos.",
+	},
+	{
+		key: "pt-violencia",
+		language: "pt",
+		text: "Nosso bairro está muito violento e tenho medo pelos meus filhos. Orem pela paz.",
+	},
 ];

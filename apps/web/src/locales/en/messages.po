@@ -76,7 +76,7 @@ msgstr "Allow"
 msgid "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
 msgstr "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
 
-#: src/routes/committed.tsx:37
+#: src/routes/committed.tsx:45
 #: src/routes/pray.tsx:142
 msgid "Ask for prayer"
 msgstr "Ask for prayer"
@@ -97,11 +97,11 @@ msgstr "Catechism of the Catholic Church, §2635"
 msgid "Closing"
 msgstr "Closing"
 
-#: src/ui/SuggestionCard.tsx:69
+#: src/ui/SuggestionCard.tsx:73
 msgid "Commit to pray for this intention"
 msgstr "Commit to pray for this intention"
 
-#: src/routes/committed.tsx:15
+#: src/routes/committed.tsx:17
 msgid "Committed intentions"
 msgstr "Committed intentions"
 
@@ -137,6 +137,10 @@ msgstr "Dismiss"
 msgid "Don't allow"
 msgstr "Don't allow"
 
+#: src/ui/TranslationFooter.tsx:14
+msgid "English"
+msgstr "English"
+
 #: src/routes/home.tsx:355
 msgid "First of all, then, I ask that supplications, prayers, petitions, and thanksgivings be offered for <0>everyone</0>, for kings and for all in authority, that we may lead a quiet and tranquil life in all devotion and dignity."
 msgstr "First of all, then, I ask that supplications, prayers, petitions, and thanksgivings be offered for <0>everyone</0>, for kings and for all in authority, that we may lead a quiet and tranquil life in all devotion and dignity."
@@ -161,9 +165,17 @@ msgstr "For the health of the elderly"
 msgid "For youth groups"
 msgstr "For youth groups"
 
-#: src/routes/committed.tsx:29
+#: src/routes/committed.tsx:37
 msgid "Have a good prayer"
 msgstr "Have a good prayer"
+
+#: src/ui/TranslationFooter.tsx:52
+msgid "Hide original"
+msgstr "Hide original"
+
+#: src/ui/TranslationFooter.tsx:45
+msgid "Hide original in {language}"
+msgstr "Hide original in {language}"
 
 #: src/routes/home.tsx:182
 msgid "https://www.vatican.va/archive/ENG0015/__P98.HTM"
@@ -222,7 +234,7 @@ msgid "Need prayer?"
 msgstr "Need prayer?"
 
 #: src/layout.tsx:33
-#: src/routes/committed.tsx:33
+#: src/routes/committed.tsx:41
 #: src/routes/pray.tsx:275
 msgid "New search"
 msgstr "New search"
@@ -231,7 +243,7 @@ msgstr "New search"
 msgid "No intentions yet."
 msgstr "No intentions yet."
 
-#: src/ui/SuggestionCard.tsx:101
+#: src/ui/SuggestionCard.tsx:106
 msgid "No one has committed to pray for this yet"
 msgstr "No one has committed to pray for this yet"
 
@@ -255,6 +267,10 @@ msgstr "Our mission"
 #: src/routes/home.tsx:145
 msgid "Our motivation"
 msgstr "Our motivation"
+
+#: src/ui/TranslationFooter.tsx:15
+msgid "Portuguese"
+msgstr "Portuguese"
 
 #: src/routes/home.tsx:132
 #: src/routes/home.tsx:301
@@ -329,6 +345,14 @@ msgstr "Show less"
 msgid "Show more"
 msgstr "Show more"
 
+#: src/ui/TranslationFooter.tsx:52
+msgid "Show original"
+msgstr "Show original"
+
+#: src/ui/TranslationFooter.tsx:46
+msgid "Show original in {language}"
+msgstr "Show original in {language}"
+
 #: src/routes/home.tsx:195
 msgid "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
 msgstr "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
@@ -382,6 +406,10 @@ msgstr "These intentions have waited longest for someone to pray for them. Choos
 msgid "This intention is no longer being suggested"
 msgstr "This intention is no longer being suggested"
 
+#: src/ui/TranslationFooter.tsx:40
+msgid "Translated from {language}"
+msgstr "Translated from {language}"
+
 #: src/routes/submit.tsx:33
 msgid "Use only a first name or initials, and leave out contact details."
 msgstr "Use only a first name or initials, and leave out contact details."
@@ -422,7 +450,7 @@ msgstr "Why you can trust it"
 msgid "Write your <0>intention</0> and entrust it to God, knowing that others can intercede for you. In the Church, a prayer request is called an intention."
 msgstr "Write your <0>intention</0> and entrust it to God, knowing that others can intercede for you. In the Church, a prayer request is called an intention."
 
-#: src/routes/committed.tsx:12
+#: src/routes/committed.tsx:14
 msgid "You committed to pray for these intentions:"
 msgstr "You committed to pray for these intentions:"
 

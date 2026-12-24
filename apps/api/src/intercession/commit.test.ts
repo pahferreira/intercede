@@ -22,6 +22,7 @@ const inCatalog = async (intentionId: string, text: string) => {
 		intentionId,
 		text,
 		language: "en",
+		original: true,
 		embedding: Array.from({ length: embeddingDimensions }, (_, index) =>
 			index === 0 ? 1 : 0,
 		),

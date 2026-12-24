@@ -1,4 +1,4 @@
-import type { FoundIntention } from "./presentation";
+import { type FoundIntention, maxSuggestions } from "./presentation";
 
 const minimumSimilarity = 0.25;
 const alreadySuggestedPenalty = 0.15;
@@ -38,5 +38,24 @@ export const rank = (candidates: Candidate[], now: Date): FoundIntention[] => {
 		.filter((candidate) => candidate.similarity >= minimumSimilarity)
 		.toSorted((a, b) => score(b, now) - score(a, now))
 		.slice(0, intentionsPerSearch)
-		.map(({ intentionId, text }) => ({ intentionId, text }));
+		.map(
+			({ similarity, alreadySuggested, publishedAt, committed, ...found }) =>
+				found,
+		);
+};
+
+type Tiers = { originals: Candidate[]; translations: Candidate[] };
+
+export const rankOriginalsFirst = (
+	{ originals, translations }: Tiers,
+	now: Date,
+): FoundIntention[] => {
+	const ranked = rank(originals, now);
+	return [
+		...ranked,
+		...rank(translations, now).slice(
+			0,
+			Math.max(0, maxSuggestions - ranked.length),
+		),
+	];
 };
