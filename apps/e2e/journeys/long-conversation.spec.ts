@@ -32,26 +32,40 @@ test("an Intercessor answers a Clarifying Question, refines twice and starts ove
 	const entryBox = page.getByRole("textbox", {
 		name: "What would you like to pray for today?",
 	});
-
-	await page.goto("/pray");
-	await entryBox.fill(`Something weighs on me, ${markerPhrases.unclear}`);
-	await page.getByRole("button", { name: "Start", exact: true }).click();
-	await expect(page.getByText(clarifyingQuestion)).toBeVisible();
-
-	await send(page, answerBox, "Someone waiting for surgery");
-	await expectSuggestions(page, 1, seededIntentions.surgery);
-
-	await send(page, refinementBox, "Now someone who lost their work");
-	await expectSuggestions(page, 2, seededIntentions.unemployment);
-
-	await send(page, refinementBox, "And students preparing for exams");
-	await expectSuggestions(page, 3, seededIntentions.exams);
-
 	const newSearch = page.getByRole("button", { name: "New search" });
-	await expect(newSearch).toBeVisible();
-	await expect(page.getByRole("textbox")).toHaveCount(0);
 
-	await newSearch.click();
-	await expect(entryBox).toHaveValue("");
-	await expect(page.getByRole("list", { name: "Suggestions" })).toHaveCount(0);
+	await test.step("sends a vague Entry and gets a Clarifying Question", async () => {
+		await page.goto("/pray");
+		await entryBox.fill(`Something weighs on me, ${markerPhrases.unclear}`);
+		await page.getByRole("button", { name: "Start", exact: true }).click();
+		await expect(page.getByText(clarifyingQuestion)).toBeVisible();
+	});
+
+	await test.step("answers the Clarifying Question and gets Suggestions", async () => {
+		await send(page, answerBox, "Someone waiting for surgery");
+		await expectSuggestions(page, 1, seededIntentions.surgery);
+	});
+
+	await test.step("sends a first Refinement and gets new Suggestions", async () => {
+		await send(page, refinementBox, "Now someone who lost their work");
+		await expectSuggestions(page, 2, seededIntentions.unemployment);
+	});
+
+	await test.step("sends a second Refinement and gets new Suggestions", async () => {
+		await send(page, refinementBox, "And students preparing for exams");
+		await expectSuggestions(page, 3, seededIntentions.exams);
+	});
+
+	await test.step("sees New search instead of the composer", async () => {
+		await expect(newSearch).toBeVisible();
+		await expect(page.getByRole("textbox")).toHaveCount(0);
+	});
+
+	await test.step("starts a New search and returns to an empty Entry screen", async () => {
+		await newSearch.click();
+		await expect(entryBox).toHaveValue("");
+		await expect(page.getByRole("list", { name: "Suggestions" })).toHaveCount(
+			0,
+		);
+	});
 });

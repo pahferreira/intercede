@@ -34,6 +34,7 @@ End-to-end journeys in Playwright, run with `bun run test:e2e` (ADR-0017). `bun 
 - **Fakes:** moderation, the search agent, embeddings, translation and Turnstile answer from the text they receive (`apps/api/test/e2e/fakes.ts`). The marker phrases, the seeded Intentions and the Turnstile token prefix are declared once in `contract.ts` beside it; journeys import them from `@intercede/api/testing/e2e`.
 - **Sweep:** publishing an Intention on the test API finishes its sweep before the response is sent, so a journey can search for it right away.
 - **Journeys:** import `test` from `apps/e2e/support/test.ts`. It replaces Cloudflare's Turnstile script and fails the journey on any other request that would leave the machine. Find elements by role and visible text, never by class name, and use no fixed waits.
+- **Steps:** split each journey into named `test.step`s, each one thing the Visitor does and what they see as a result, titled in `GLOSSARY.md` terms.
 - **A failed journey** leaves its trace in `apps/e2e/test-results/`; open it with `bunx playwright show-trace <trace.zip>` from `apps/e2e`.
 
 ## Boundary rules
