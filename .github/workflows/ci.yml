@@ -26,6 +26,7 @@ jobs:
       migrations: ${{ steps.filter.outputs.migrations }}
       web: ${{ steps.filter.outputs.web }}
       typescript: ${{ steps.filter.outputs.typescript }}
+      e2e: ${{ steps.filter.outputs.e2e }}
       search-eval: ${{ steps.filter.outputs.search-eval }}
       search-logic: ${{ steps.filter.outputs.search-logic }}
       eval-set: ${{ steps.filter.outputs.eval-set }}
@@ -70,6 +71,12 @@ jobs:
               - apps/api/**
               - apps/web/**
               - .dependency-cruiser.cjs
+            e2e:
+              - *workspace
+              - apps/api/**
+              - apps/web/**
+              - apps/e2e/**
+              - docker-compose.yml
             search-logic: &search-logic
               - apps/api/src/intercession/**
               - apps/api/src/intentions/**
@@ -109,7 +116,7 @@ jobs:
 
   lint:
     needs: changes
-    if: needs.changes.outputs.typescript == 'true'
+    if: needs.changes.outputs.typescript == 'true' || needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -187,6 +194,27 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-bun
       - run: bun run --filter @intercede/web test
+
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker compose up -d --wait
+      - uses: ./.github/actions/setup-bun
+      - run: bun run --filter @intercede/e2e typecheck
+      - name: Install Chromium
+        working-directory: apps/e2e
+        run: bunx playwright install --with-deps --only-shell chromium
+      - run: bun run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-trace
+          path: apps/e2e/test-results/
+          if-no-files-found: ignore
 
   search-eval:
     needs: changes
@@ -319,6 +347,28 @@ jobs:
       - run: terraform init -backend=false -input=false
       - run: terraform validate
       - run: terraform test
+
+  ci-passed:
+    needs:
+      [
+        changes,
+        lint,
+        dependency-cruiser,
+        typecheck-api,
+        typecheck-web,
+        test-api,
+        test-web,
+        terraform-checks,
+      ]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e '.changes.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"
 
   terraform-plan:
     needs: changes

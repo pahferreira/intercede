@@ -28,6 +28,7 @@ const published = async (
 		intentionId,
 		text,
 		language,
+		original: true,
 		embedding: Array.from({ length: embeddingDimensions }, () => 0.1),
 		publishedAt: daysAgo(daysOld),
 	});
