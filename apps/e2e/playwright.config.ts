@@ -12,9 +12,12 @@ export default defineConfig({
 		baseURL: process.env.WEB_URL,
 		browserName: "chromium",
 		locale: "en-US",
-		viewport: { width: 390, height: 844 },
 		trace: "retain-on-failure",
 	},
+	projects: [
+		{ name: "mobile", use: { viewport: { width: 390, height: 844 } } },
+		{ name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
+	],
 	webServer: [
 		{
 			name: "api",
