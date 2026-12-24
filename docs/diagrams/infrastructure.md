@@ -28,7 +28,7 @@ flowchart LR
             Hono["Hono app /api<br/>POST /intentions<br/>GET /intentions/:code<br/>POST /search (SSE)<br/>POST /commitments<br/>GET /health"]
         end
 
-        Scheduler["EventBridge Scheduler<br/>rate(1 hour)"]
+        Scheduler["EventBridge Scheduler<br/>rate(1 day)"]
 
         subgraph LambdaSweeper["Lambda intercede-sweeper<br/>nodejs24.x arm64, 512 MB, 60 s"]
             Sweep["drain outbox -> keep Catalog in step"]
@@ -76,7 +76,8 @@ flowchart LR
     Hono -- "LLM metrics, exceptions<br/>(posthog-node, no content)" --> PostHog
     Hono --> CW
 
-    Scheduler -- "invoke" --> Sweep
+    Hono -- "invoke async after publishing" --> Sweep
+    Scheduler -- "invoke daily" --> Sweep
     Sweep -- "read outbox, write Catalog" --> PG
     Sweep -- "InvokeModel" --> Titan
     Sweep -- "exceptions, metrics" --> PostHog
@@ -114,14 +115,15 @@ flowchart LR
 - **Lambda `intercede-api`**:
   - The Hono app wrapped in `streamHandle` for SSE streaming.
   - Built with `bun build --target=node`.
-  - Its IAM role may call Bedrock only on Nova Lite and Titan.
+  - Its IAM role may call Bedrock only on Nova Lite and Titan, and invoke only `intercede-sweeper`.
   - Files: `infra/envs/prod/api.tf`, `apps/api/src/handlers/api.ts`, `apps/api/src/app.ts`.
 - **Lambda `intercede-sweeper`**:
   - Same bundle, entry `sweeper.handler`.
   - Drains the outbox, embeds with Titan, then upserts or deletes Catalog rows. Idempotent.
-  - It is the only thing that drains the outbox, so a new Intention reaches the Catalog on the next tick, up to about an hour later. ADR-0005 also describes dispatch right after commit; that is not built.
+  - The API invokes it asynchronously right after an Intention is published, so a new Intention normally reaches the Catalog within seconds (ADR-0005).
+  - It fails when any event is left pending, so Lambda retries it (two more attempts by default). After that, the event waits for the next publication or the daily run.
   - Files: `infra/envs/prod/sweeper.tf`, `apps/api/src/handlers/sweeper.ts`, `apps/api/src/sweep.ts`.
-- **EventBridge Scheduler**: runs the sweeper every hour with 0 retries (`sweeper.tf`).
+- **EventBridge Scheduler**: runs the sweeper once a day as a safety net, without retrying an invocation Lambda refuses (`sweeper.tf`).
 - **Bedrock**:
   - Nova Lite handles moderation through a verdict tool, and the bounded search agent through the `find_intentions` and `present_suggestions` tools.
   - Titan v2 makes the embeddings.
@@ -152,7 +154,7 @@ flowchart LR
 
 Runtime env vars:
 
-- API Lambda: `DATABASE_URL`, `POSTHOG_KEY`, `TURNSTILE_SECRET_KEY` and `TRANSCRIPT_SIGNING_KEY`. Optional: `POSTHOG_HOST`, `SUBMISSIONS_PER_VISITOR_PER_DAY`, `SEARCH_TURNS_PER_VISITOR_PER_HOUR`, `MOST_NEEDED_PER_VISITOR_PER_HOUR` and `SEARCH_TOKENS_PER_DAY`.
+- API Lambda: `DATABASE_URL`, `POSTHOG_KEY`, `TURNSTILE_SECRET_KEY`, `TRANSCRIPT_SIGNING_KEY` and `SWEEPER_FUNCTION_NAME`. Optional: `POSTHOG_HOST`, `SUBMISSIONS_PER_VISITOR_PER_DAY`, `SEARCH_TURNS_PER_VISITOR_PER_HOUR`, `MOST_NEEDED_PER_VISITOR_PER_HOUR` and `SEARCH_TOKENS_PER_DAY`.
 - Sweeper Lambda: `DATABASE_URL` and `POSTHOG_KEY`.
 - Web build: `POSTHOG_KEY` and `TURNSTILE_SITE_KEY`.
 

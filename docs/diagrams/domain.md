@@ -153,7 +153,7 @@ stateDiagram-v2
     Submitted --> Discarded : Turnstile, rate limit or moderation unavailable
     Discarded --> [*]
     Submitted --> Published : verdict publishable / Intention Code issued, IntentionPublished in outbox
-    Published --> Published : sweeper projects it into the Catalog (suggestable after the next tick)
+    Published --> Published : sweep requested after commit projects it into the Catalog (normally suggestable within seconds)
     Published --> Archived : aged out / IntentionArchived (not implemented yet)
     Archived --> [*] : kept and still counted, never suggested again
 ```

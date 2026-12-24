@@ -3,10 +3,10 @@
 The production stack, in `us-east-1` (ADR-0009). It creates:
 
 - `intercede` on Neon: Postgres 18 (ADR-0003) in `aws-us-east-1`, with the `main` branch, the `intercede` role and the `intercede` database. Its primary compute is fixed at 0.25 CU so a spike can't drain the free plan's 100 CU-hours. It has `prevent_destroy`.
-- `intercede-api`: the API Lambda on `nodejs24.x` ARM64 (ADR-0002) with an IAM-only Function URL that streams responses. Terraform creates it with placeholder code and ignores `filename` and `environment`; the deploy job ships the code and the secrets (ADR-0010). Its role, `intercede-api`, carries the workload boundary from bootstrap. `api_reserved_concurrency` can reserve concurrency to cap how many requests run at once (ADR-0012).
+- `intercede-api`: the API Lambda on `nodejs24.x` ARM64 (ADR-0002) with an IAM-only Function URL that streams responses. Terraform creates it with placeholder code and ignores `filename` and `environment`; the deploy job ships the code and the secrets (ADR-0010). Its role, `intercede-api`, carries the workload boundary from bootstrap and may invoke `intercede-sweeper`, and no other function. `api_reserved_concurrency` can reserve concurrency to cap how many requests run at once (ADR-0012).
 - `/aws/lambda/intercede-api`: the API's log group, kept for 7 days.
-- `intercede-sweeper`: the outbox sweeper Lambda (ADR-0005), same runtime and bundle as the API, created and released the same way. Its role, `intercede-sweeper`, carries the workload boundary and may call Titan Text Embeddings v2 on Bedrock (ADR-0004). It reaches Neon through the `DATABASE_URL` the deploy job injects, so it needs no AWS permission for the database. Its log group, `/aws/lambda/intercede-sweeper`, is kept for 7 days.
-- `intercede-sweeper` on EventBridge Scheduler: invokes the sweeper through the `intercede-sweeper-scheduler` role, which may invoke only that function. It runs on `var.sweeper_schedule_expression`, `rate(1 hour)` by default, without retries: the next tick picks up whatever a missed one left.
+- `intercede-sweeper`: the outbox sweeper Lambda (ADR-0005), same runtime and bundle as the API, created and released the same way. The API invokes it asynchronously after each publication, and it fails when it leaves events pending, so Lambda retries it (two more attempts by default). Its role, `intercede-sweeper`, carries the workload boundary and may call Titan Text Embeddings v2 on Bedrock (ADR-0004). It reaches Neon through the `DATABASE_URL` the deploy job injects, so it needs no AWS permission for the database. Its log group, `/aws/lambda/intercede-sweeper`, is kept for 7 days.
+- `intercede-sweeper` on EventBridge Scheduler: invokes the sweeper through the `intercede-sweeper-scheduler` role, which may invoke only that function. It runs on `var.sweeper_schedule_expression`, `rate(1 day)` by default, as a safety net for events left when the API's call or its retries failed. The schedule itself doesn't retry an invocation Lambda refuses: the next publication or daily run picks up whatever is left.
 - `intercede-monthly`: an AWS Budgets cost budget over the whole AWS account's spend, not just this stack's, that emails when the month's actual spend passes each alert threshold (ADR-0012).
 - `intercede-web-<account-id>`: the private S3 bucket the SPA is served from.
 - One CloudFront distribution on `useintercede.app`:
@@ -23,7 +23,7 @@ The production stack, in `us-east-1` (ADR-0009). It creates:
 | `budget_alert_thresholds`      | `[1, 5, 10]`   | Monthly spend in USD that triggers an email (ADR-0012). The highest is the budget's limit. At most 5, the AWS Budgets limit on notifications per budget. |
 | `api_reserved_concurrency`     | `null`         | Concurrent executions reserved for, and capping, the API Lambda. Null leaves it unreserved; otherwise at least 1.                                        |
 | `sweeper_reserved_concurrency` | `null`         | Concurrent executions reserved for, and capping, the sweeper Lambda. Null leaves it unreserved; otherwise at least 1.                                    |
-| `sweeper_schedule_expression`  | `rate(1 hour)` | How often EventBridge Scheduler runs the sweeper, as a `rate()` or `cron()` expression. Keep it above 5 minutes, or Neon never suspends (ADR-0005).      |
+| `sweeper_schedule_expression`  | `rate(1 day)`  | How often EventBridge Scheduler runs the sweeper, as a `rate()` or `cron()` expression. Keep it above 5 minutes, or Neon never suspends (ADR-0005).      |
 
 Pass `budget_alert_email` as `TF_VAR_budget_alert_email` (or `-var`) to every `plan` and `apply`, so the address stays out of the repository. The variable is sensitive, so plans, including the one CI posts on public pull requests, don't print it.
 
@@ -67,7 +67,7 @@ After the first apply, `.github/workflows/deploy.yml` deploys every push to `mai
 
 1. `terraform apply` on this stack, reading the function names, web bucket, distribution and site URL from its outputs.
 2. Drizzle migrations against Neon. `DATABASE_URL` is the pooled connection string; migrations use the direct one, the same URL without `-pooler` in the host. The job fails if the secret has no `-pooler` host.
-3. The API and sweeper builds, each zipped with its source map and shipped after their environment, so new code never starts without a setting it requires. The environment goes through `update-function-configuration` (ADR-0010): `DATABASE_URL` and `POSTHOG_KEY` for both the API and the sweeper, and `TURNSTILE_SECRET_KEY` and `TRANSCRIPT_SIGNING_KEY` for the API.
+3. The API and sweeper builds, each zipped with its source map and shipped after their environment, so new code never starts without a setting it requires. The environment goes through `update-function-configuration` (ADR-0010): `DATABASE_URL` and `POSTHOG_KEY` for both the API and the sweeper, and `TURNSTILE_SECRET_KEY`, `TRANSCRIPT_SIGNING_KEY` and `SWEEPER_FUNCTION_NAME` (from the Terraform output) for the API.
 4. The web build, synced to the bucket (hashed `assets/` cached for a year, everything else `no-cache`), then a CloudFront invalidation of `/*`. Old hashed assets stay, so pages already open keep loading their chunks.
 5. A check that `/api/health` and `/` answer on `useintercede.app`.
 
@@ -84,6 +84,8 @@ Every step is safe to re-run. A new run waits for the one in progress, and only 
 | `CLOUDFLARE_TURNSTILE_SECRET_KEY` | secret   | The API's `TURNSTILE_SECRET_KEY`.             |
 | `CLOUDFLARE_TURNSTILE_SITE_KEY`   | secret   | The web build's `TURNSTILE_SITE_KEY`.         |
 | `TRANSCRIPT_SIGNING_KEY`          | secret   | The API's HMAC key for chat transcripts.      |
+
+Some releases need a one-off command run by hand after their deploy. The deploy that adds Translations needs `bun run backfill:translations` against Neon once, before tiered search ships; see "Backfilling Translations" in the root README.
 
 After a deploy, `terraform plan -detailed-exitcode` must still exit `0`: the new code and environment don't show up as changes.
 

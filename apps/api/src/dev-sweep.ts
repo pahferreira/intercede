@@ -1,4 +1,4 @@
-import { createTitanEmbedder } from "./intercession";
+import { createNovaTranslator, createTitanEmbedder } from "./intercession";
 import type { Analytics } from "./platform/analytics-port";
 import {
 	createDatabase,
@@ -15,6 +15,7 @@ const noAnalytics: Analytics = {
 const sweep = createSweep({
 	database: createDatabase(localOrConfiguredDatabaseUrl()),
 	embed: createTitanEmbedder(),
+	translate: createNovaTranslator(),
 	openAnalytics: () => noAnalytics,
 });
 

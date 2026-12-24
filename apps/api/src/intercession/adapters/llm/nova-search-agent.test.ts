@@ -152,6 +152,7 @@ const collect = async (events: AsyncIterable<AgentEvent>) => {
 };
 
 const brotherJob = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a61";
+const motherHealth = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a66";
 
 test("a find_intentions call from Nova comes back as a search to run", async () => {
 	const bedrock = fakeBedrock(
@@ -230,6 +231,12 @@ test("earlier searches are replayed to Nova as tool calls and their results", as
 								kind: "found",
 								intentions: [
 									{ intentionId: brotherJob, text: "For my brother's new job" },
+									{
+										intentionId: motherHealth,
+										text: "For my mother's health",
+										original: "Pela saúde da minha mãe",
+										translatedFrom: "pt",
+									},
 								],
 							},
 						},
@@ -276,6 +283,7 @@ test("earlier searches are replayed to Nova as tool calls and their results", as
 					{
 						text: JSON.stringify([
 							{ intentionId: brotherJob, text: "For my brother's new job" },
+							{ intentionId: motherHealth, text: "For my mother's health" },
 						]),
 					},
 				],

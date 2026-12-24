@@ -1,10 +1,17 @@
+import type { Suggestion } from "@intercede/api";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { track } from "../analytics";
 import { rememberCommitments } from "../commitments";
 
+type CommitRequest = {
+	intentionIds: string[];
+	suggestions: Suggestion[];
+};
+
 type UseCommitOptions = {
 	selected: ReadonlySet<string>;
+	suggestions: Suggestion[];
 	onUnavailable: (intentionIds: string[]) => void;
 };
 
@@ -13,7 +20,7 @@ export function useCommit(options: UseCommitOptions) {
 	const { client } = useRouteContext({ from: "__root__" });
 
 	const mutation = useMutation({
-		mutationFn: async (intentionIds: string[]) => {
+		mutationFn: async ({ intentionIds }: CommitRequest) => {
 			const response = await client.api.commitments.$post({
 				json: { intentionIds },
 			});
@@ -22,17 +29,29 @@ export function useCommit(options: UseCommitOptions) {
 			}
 			throw new Error(`unexpected status ${response.status}`);
 		},
-		onSuccess: (result) => {
+		onSuccess: (result, { suggestions }) => {
 			if (result.status === "not_suggested") {
 				options.onUnavailable(result.intentionIds);
 				return;
 			}
-			rememberCommitments(result.commitments);
+			const suggested = new Map(
+				suggestions.map((suggestion) => [suggestion.intentionId, suggestion]),
+			);
+			rememberCommitments(
+				result.commitments.map(
+					(commitment) => suggested.get(commitment.intentionId) ?? commitment,
+				),
+			);
 			return navigate({ to: "/pray/committed" });
 		},
 	});
 
-	const sendSelected = () => mutation.mutate([...options.selected]);
+	const sendSelected = () => {
+		mutation.mutate({
+			intentionIds: [...options.selected],
+			suggestions: options.suggestions,
+		});
+	};
 
 	return {
 		commit: () => {

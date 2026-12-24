@@ -1,4 +1,5 @@
 import type { Suggestion } from "@intercede/api";
+import { translationSourceOf } from "../translation-source";
 import { SuggestionCard } from "./SuggestionCard";
 
 type SuggestionListProps = {
@@ -17,6 +18,7 @@ export function SuggestionList(props: SuggestionListProps) {
 						text={suggestion.text}
 						whyNote={suggestion.whyNote}
 						unattended={suggestion.unattended}
+						translationSource={translationSourceOf(suggestion)}
 						checked={props.selected.has(suggestion.intentionId)}
 						onCheckedChange={(checked) =>
 							props.onToggle(suggestion.intentionId, checked)
