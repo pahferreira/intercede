@@ -204,14 +204,20 @@ type NeedSearch = {
 	language: Language;
 	now: Date;
 	notCommittedBy?: string;
+	originalsFirst?: boolean;
 };
 
 const findByNeedInCatalog = async (
 	database: Database,
-	{ language, now, notCommittedBy }: NeedSearch,
+	{ language, now, notCommittedBy, originalsFirst = false }: NeedSearch,
 ): Promise<MostNeededIntention[]> => {
 	const commitmentCount = count(commitments.intentionId);
 	const unattended = isUnattended(database, now);
+	const byNeed = [
+		sql`case when ${unattended} then ${catalog.publishedAt} end nulls last`,
+		commitmentCount,
+		sql`random()`,
+	];
 	const rows = await database
 		.select({
 			intentionId: catalog.intentionId,
@@ -237,12 +243,7 @@ const findByNeedInCatalog = async (
 			originals.intentionId,
 			originals.language,
 		)
-		.orderBy(
-			desc(catalog.original),
-			sql`case when ${unattended} then ${catalog.publishedAt} end nulls last`,
-			commitmentCount,
-			sql`random()`,
-		)
+		.orderBy(...(originalsFirst ? [desc(catalog.original), ...byNeed] : byNeed))
 		.limit(maxSuggestions);
 	return rows.map(withOriginal);
 };
@@ -252,7 +253,11 @@ export const findFallbackInCatalog = async (
 	language: Language,
 	now: Date,
 ): Promise<FoundIntention[]> => {
-	const found = await findByNeedInCatalog(database, { language, now });
+	const found = await findByNeedInCatalog(database, {
+		language,
+		now,
+		originalsFirst: true,
+	});
 	return found.map(({ unattended, ...intention }) => intention);
 };
 
