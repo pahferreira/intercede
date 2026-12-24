@@ -98,7 +98,11 @@ export function useChat(options: ChatOptions) {
 	const { selected, toggle, deselect, clear } = useSelection();
 	const searching = useRef<AbortController | null>(null);
 
-	const commit = useCommit({ selected, onUnavailable: deselect });
+	const commit = useCommit({
+		selected,
+		suggestions: exchanges.flatMap((exchange) => exchange.suggestions),
+		onUnavailable: deselect,
+	});
 
 	useEffect(() => {
 		if (chatOpen) {

@@ -1,7 +1,9 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import { createTestApp } from "../../test/app";
 import { testDatabase } from "../../test/database";
+import { createPostHogAnalytics } from "../platform/analytics";
+import type { RequestSweep } from "../platform/sweeper-port";
 import { createPublishIntention } from "./adapters/persistence/intention-store";
 import { intentions, outbox } from "./adapters/persistence/schema";
 import type { Moderate } from "./application/moderate";
@@ -12,6 +14,8 @@ const publishes =
 	async () => {
 		return { ok: true, value: { publishable: true, language } };
 	};
+
+const neverCaptured = "For my grandmother's recovery";
 
 const visitor = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a6e";
 
@@ -116,6 +120,84 @@ test("the Intention is not kept when its outbox row cannot be written", async ()
 
 	expect(response.status).toBe(500);
 	expect(await testDatabase().select().from(intentions)).toEqual([]);
+});
+
+const recordingSweepRequests = () => {
+	const transaction = spyOn(testDatabase(), "transaction");
+	const publishingAtRequest: string[] = [];
+	const requestSweep: RequestSweep = async () => {
+		const publishing = transaction.mock.results.at(-1)?.value;
+		publishingAtRequest.push(
+			publishing ? Bun.peek.status(publishing) : "not started",
+		);
+		return { ok: true, value: undefined };
+	};
+	return { publishingAtRequest, requestSweep };
+};
+
+test("publishing requests exactly one sweep, once its transaction has committed", async () => {
+	const { publishingAtRequest, requestSweep } = recordingSweepRequests();
+	const app = createTestApp({ moderate: publishes("en"), requestSweep });
+
+	const response = await submit(app, "For my brother's new job");
+
+	expect(response.status).toBe(201);
+	expect(publishingAtRequest).toEqual(["fulfilled"]);
+});
+
+test("a rejected submission requests no sweep", async () => {
+	const { publishingAtRequest, requestSweep } = recordingSweepRequests();
+	const app = createTestApp({
+		moderate: async () => ({
+			ok: true,
+			value: { publishable: false, reasons: ["spam"] },
+		}),
+		requestSweep,
+	});
+
+	const response = await submit(app, "Buy my brother's new book");
+
+	expect(response.status).toBe(422);
+	expect(publishingAtRequest).toEqual([]);
+});
+
+test("a failed sweep request keeps the published Intention and is captured without its text", async () => {
+	const sentToPostHog: string[] = [];
+	const app = createTestApp({
+		moderate: publishes("en"),
+		requestSweep: async () => ({
+			ok: false,
+			error: new Error(`the sweeper is unreachable: ${neverCaptured}`),
+		}),
+		openAnalytics: createPostHogAnalytics({
+			key: "phc_test",
+			host: "https://posthog.test",
+			fetch: async (_url, { body }) => {
+				const bytes = new Uint8Array(await new Response(body).arrayBuffer());
+				sentToPostHog.push(
+					new TextDecoder().decode(
+						typeof body === "string" ? bytes : Bun.gunzipSync(bytes),
+					),
+				);
+				return { status: 200, text: async () => "{}", json: async () => ({}) };
+			},
+		}),
+	});
+
+	const response = await submit(app, neverCaptured);
+
+	const [intention] = await testDatabase().select().from(intentions);
+	expect(response.status).toBe(201);
+	expect(await response.json()).toEqual({
+		status: "published",
+		code: intention?.code ?? "missing",
+	});
+	expect(await testDatabase().select().from(outbox)).toEqual([
+		expect.objectContaining({ type: "IntentionPublished", processedAt: null }),
+	]);
+	expect(sentToPostHog).toHaveLength(1);
+	expect(sentToPostHog.join()).toContain('"$exception"');
+	expect(sentToPostHog.join()).not.toContain(neverCaptured);
 });
 
 const nothingPersisted = async () => {

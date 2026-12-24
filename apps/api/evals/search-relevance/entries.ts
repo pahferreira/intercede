@@ -96,4 +96,24 @@ export const entries: EvalEntry[] = [
 	{ text: "proteção em viagens", language: "pt", relevant: ["pt-viagem"] },
 	{ text: "vítimas de desastres", language: "pt", relevant: ["pt-enchentes"] },
 	{ text: "crianças doentes", language: "pt", relevant: ["pt-cirurgia-filho"] },
+	{
+		text: "communities hit by floods",
+		language: "en",
+		relevant: ["pt-enchentes"],
+	},
+	{
+		text: "farmers suffering from drought",
+		language: "en",
+		relevant: ["pt-seca"],
+	},
+	{
+		text: "immigrants starting a new life abroad",
+		language: "en",
+		relevant: ["pt-imigrante"],
+	},
+	{
+		text: "peace in violent neighbourhoods",
+		language: "en",
+		relevant: ["pt-violencia"],
+	},
 ];

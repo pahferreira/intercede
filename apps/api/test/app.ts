@@ -13,7 +13,7 @@ import {
 	type SearchAgent,
 } from "../src/intercession";
 import { createPostHogAnalytics } from "../src/platform/analytics";
-import { createDatabaseProbe } from "../src/platform/database";
+import { createDatabaseProbe, type Database } from "../src/platform/database";
 import {
 	createMostNeededLimit,
 	createSearchTurnLimit,
@@ -22,14 +22,17 @@ import {
 import type { ConsumeRateLimit } from "../src/platform/rate-limit-port";
 import { createHmacSigner } from "../src/platform/signature";
 import type { Signer } from "../src/platform/signature-port";
+import type { RequestSweep } from "../src/platform/sweeper-port";
 import { createSearchTokenBudget } from "../src/platform/token-budget";
 import type { TokenBudget } from "../src/platform/token-budget-port";
 import type { VerifyTurnstile } from "../src/platform/turnstile-port";
 import { testDatabase } from "./database";
 
 type TestAppOverrides = Partial<AppDependencies> & {
+	database?: Database;
 	moderate?: Moderate;
 	verifyTurnstile?: VerifyTurnstile;
+	requestSweep?: RequestSweep;
 	embed?: Embed;
 	agent?: SearchAgent;
 	consumeSearchTurn?: ConsumeRateLimit;
@@ -44,6 +47,8 @@ const moderationNotExpected: Moderate = async () => {
 
 const passesTurnstile: VerifyTurnstile = async () => true;
 
+const acceptsSweep: RequestSweep = async () => ({ ok: true, value: undefined });
+
 const embeddingNotExpected: Embed = async () => {
 	throw new Error("this test does not expect an embedding call");
 };
@@ -53,34 +58,37 @@ const agentNotExpected: SearchAgent = () => {
 };
 
 export const createTestApp = ({
+	database = testDatabase(),
 	moderate = moderationNotExpected,
 	verifyTurnstile = passesTurnstile,
+	requestSweep = acceptsSweep,
 	embed = embeddingNotExpected,
 	agent = agentNotExpected,
-	consumeSearchTurn = createSearchTurnLimit(testDatabase(), {}),
-	consumeMostNeeded = createMostNeededLimit(testDatabase(), {}),
-	tokenBudget = createSearchTokenBudget(testDatabase(), {}),
+	consumeSearchTurn = createSearchTurnLimit(database, {}),
+	consumeMostNeeded = createMostNeededLimit(database, {}),
+	tokenBudget = createSearchTokenBudget(database, {}),
 	transcriptSigner = createHmacSigner("test-transcript-key"),
 	...overrides
 }: TestAppOverrides = {}) => {
 	return createApp({
-		isDatabaseReachable: createDatabaseProbe(testDatabase()),
+		isDatabaseReachable: createDatabaseProbe(database),
 		openAnalytics: createPostHogAnalytics({
 			key: undefined,
 			host: "http://posthog.invalid",
 		}),
 		submitIntention: createSubmitIntention({
-			database: testDatabase(),
+			database,
 			moderate,
 			verifyTurnstile,
-			consumeSubmissionLimit: createSubmissionLimit(testDatabase(), {}),
+			consumeSubmissionLimit: createSubmissionLimit(database, {}),
+			requestSweep,
 		}),
 		findFollowUp: createFindFollowUp({
-			database: testDatabase(),
-			countCommitments: createCountCommitments({ database: testDatabase() }),
+			database,
+			countCommitments: createCountCommitments({ database }),
 		}),
 		search: createSearch({
-			database: testDatabase(),
+			database,
 			embed,
 			agent,
 			transcriptSigner,
@@ -88,9 +96,9 @@ export const createTestApp = ({
 			consumeSearchTurn,
 			tokenBudget,
 		}),
-		commit: createCommit({ database: testDatabase() }),
+		commit: createCommit({ database }),
 		suggestMostNeeded: createSuggestMostNeeded({
-			database: testDatabase(),
+			database,
 			consumeMostNeeded,
 		}),
 		...overrides,

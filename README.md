@@ -17,6 +17,8 @@ bun run --filter @intercede/api dev
 
 Locally, the API and migrations connect to `postgres://intercede:intercede@localhost:5432/intercede` unless `DATABASE_URL` is set.
 
+Publishing an Intention locally runs the sweep in the API process, in the background. If it leaves events pending, `bun run --cwd apps/api sweep` tries them again.
+
 To reset the database, run `docker compose down -v`.
 
 Analytics stay off unless `POSTHOG_KEY` is set; the API and the web app read the same variable. `POSTHOG_HOST` defaults to `https://us.i.posthog.com`.
@@ -34,6 +36,12 @@ bun run test
 ```
 
 Tests need the local Postgres (`docker compose up -d --wait`). They create and migrate a separate `intercede_test` database on it, so the dev `intercede` database is never touched, and roll back each test's writes. The Compose project is named `intercede`, so every worktree shares one container; stop it with `docker compose down` when you are done.
+
+```sh
+bun run test:e2e
+```
+
+Runs the end-to-end journeys in `apps/e2e` with Playwright: Chromium, the production web build, the API with fake AI, and a new database on the local Postgres that is dropped at the end. The first run downloads Playwright's Chromium. It needs no AWS credentials, and neither `bun run test` nor the pre-push hook runs it. In CI, the `e2e` job uploads the Playwright trace when a journey fails.
 
 ## Evals
 
@@ -83,13 +91,30 @@ In CI, the `moderation-eval` job runs the eval on PRs that touch the moderation 
 
 When the base has no baseline yet, its baseline can't be read in the current format, or the labelled set's fingerprint differs from the base's, it checks freshness only.
 
+## Backfilling Translations
+
+```sh
+bun run backfill:translations
+```
+
+Stores an English Translation for every `pt` Intention in the Catalog that has none yet, the ones published before the sweeper started translating. It translates with Nova Lite and embeds with Titan on Bedrock, so it needs AWS credentials that may invoke both in `us-east-1`. It prints how many Translations it stored and how many failed, and exits 1 when any failed. It is idempotent: running it again skips the Intentions that already have a Translation and retries only the failures. Archived Intentions have left the Catalog, so they are never translated. When `POSTHOG_KEY` is set, it reports each model call's cost like the sweeper does.
+
+Run it once per environment, after the deploy that adds Translations and before tiered search ships:
+
+- **Locally:** against the dev database, with no `DATABASE_URL` set.
+- **Prod:** with `DATABASE_URL` set to Neon's connection string (the `DATABASE_URL` deploy secret) and your own AWS credentials:
+
+  ```sh
+  DATABASE_URL=<neon url> AWS_REGION=us-east-1 bun run backfill:translations
+  ```
+
 ## Architecture
 
 ### Infrastructure
 
 ![Infrastructure diagram](docs/diagrams/infrastructure.png)
 
-The web app is a static SPA in S3. CloudFront serves it and sends `/api/*` to the `intercede-api` Lambda, so the app and the API share one origin. The API moderates and searches with Nova Lite and embeds with Titan, both on Bedrock, stores everything in Neon Postgres with pgvector, and checks Cloudflare Turnstile tokens. Every 5 minutes, EventBridge runs the `intercede-sweeper` Lambda, which drains the outbox into the Catalog. Details: [docs/diagrams/infrastructure.md](docs/diagrams/infrastructure.md).
+The web app is a static SPA in S3. CloudFront serves it and sends `/api/*` to the `intercede-api` Lambda, so the app and the API share one origin. The API moderates and searches with Nova Lite and embeds with Titan, both on Bedrock, stores everything in Neon Postgres with pgvector, and checks Cloudflare Turnstile tokens. When an Intention is published, the API asynchronously invokes the `intercede-sweeper` Lambda, which drains the outbox into the Catalog; EventBridge also runs it once a day to pick up anything left over. Details: [docs/diagrams/infrastructure.md](docs/diagrams/infrastructure.md).
 
 ### Entities
 

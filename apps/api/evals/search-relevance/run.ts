@@ -1,4 +1,7 @@
-import { createTitanEmbedder } from "../../src/intercession";
+import {
+	createNovaTranslator,
+	createTitanEmbedder,
+} from "../../src/intercession";
 import {
 	beginTestTransaction,
 	connectTestDatabase,
@@ -42,7 +45,11 @@ const evaluateOnce = async () => {
 	const rollback = await beginTestTransaction();
 	try {
 		return await evaluateSearchRelevance(
-			{ database: testDatabase(), embed: createTitanEmbedder() },
+			{
+				database: testDatabase(),
+				embed: createTitanEmbedder(),
+				translate: createNovaTranslator(),
+			},
 			{ catalog, entries },
 		);
 	} finally {

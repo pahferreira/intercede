@@ -3,7 +3,9 @@ export { mostNeededRoutes } from "./adapters/http/most-needed-routes";
 export { searchRoutes } from "./adapters/http/routes";
 export { createClaudeSearchAgent } from "./adapters/llm/claude-search-agent";
 export { createNovaSearchAgent } from "./adapters/llm/nova-search-agent";
+export { createNovaTranslator } from "./adapters/llm/nova-translator";
 export { createTitanEmbedder } from "./adapters/llm/titan-embedder";
+export { createBackfillTranslations } from "./application/backfill-translations";
 export { type Commit, createCommit } from "./application/commit";
 export { createCountCommitments } from "./application/count-commitments";
 export type { Embed } from "./application/embed";
@@ -25,6 +27,7 @@ export {
 	createSuggestMostNeeded,
 	type SuggestMostNeeded,
 } from "./application/suggest-most-needed";
+export type { Translate } from "./application/translate";
 export type { Commitment } from "./domain/commitment";
 export type { MostNeededIntention } from "./domain/presentation";
 export type {
