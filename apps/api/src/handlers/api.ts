@@ -23,6 +23,7 @@ import {
 	requireDatabaseUrl,
 } from "../platform/database";
 import {
+	createMostNeededLimit,
 	createSearchTurnLimit,
 	createSubmissionLimit,
 } from "../platform/rate-limit";
@@ -73,6 +74,9 @@ export const handler = streamHandle(
 			tokenBudget: createSearchTokenBudget(database),
 		}),
 		commit: createCommit({ database }),
-		suggestMostNeeded: createSuggestMostNeeded({ database }),
+		suggestMostNeeded: createSuggestMostNeeded({
+			database,
+			consumeMostNeeded: createMostNeededLimit(database),
+		}),
 	}),
 );

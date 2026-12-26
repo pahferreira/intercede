@@ -10,6 +10,7 @@ export const rateLimitedActions = [
 	"submission",
 	"search_turn",
 	"search_tokens",
+	"most_needed",
 ] as const;
 
 export const platformSchema = pgSchema("platform");

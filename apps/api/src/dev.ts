@@ -20,6 +20,7 @@ import {
 	localOrConfiguredDatabaseUrl,
 } from "./platform/database";
 import {
+	createMostNeededLimit,
 	createSearchTurnLimit,
 	createSubmissionLimit,
 } from "./platform/rate-limit";
@@ -78,7 +79,10 @@ const server = Bun.serve({
 			tokenBudget: createSearchTokenBudget(database),
 		}),
 		commit: createCommit({ database }),
-		suggestMostNeeded: createSuggestMostNeeded({ database }),
+		suggestMostNeeded: createSuggestMostNeeded({
+			database,
+			consumeMostNeeded: createMostNeededLimit(database),
+		}),
 	}).fetch,
 });
 

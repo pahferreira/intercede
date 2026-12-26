@@ -39,6 +39,8 @@ const labels = {
 		thanks: "You're already praying for everyone here. Thank you.",
 		pray: "Pray for an intention",
 		share: "Share your intention",
+		limit:
+			"You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer.",
 	},
 	"pt-BR": {
 		title: "Quem mais precisa de oração",
@@ -55,6 +57,8 @@ const labels = {
 		thanks: "Você já está rezando por todos aqui. Obrigado.",
 		pray: "Rezar por uma intenção",
 		share: "Compartilhar sua intenção",
+		limit:
+			"Você já buscou bastante hoje. Volte mais tarde. Enquanto isso, as intenções com que você se comprometeu esperam pela sua oração.",
 	},
 } as const;
 
@@ -64,7 +68,7 @@ const suggests = (intentions: MostNeededIntention[]) => {
 	const requests: Parameters<SuggestMostNeeded>[0][] = [];
 	const suggestMostNeeded: SuggestMostNeeded = async (request) => {
 		requests.push(request);
-		return intentions;
+		return { ok: true, value: intentions };
 	};
 	return { suggestMostNeeded, requests };
 };
@@ -150,7 +154,8 @@ test.each(["en", "pt-BR"] as const)(
 test.each(["en", "pt-BR"] as const)(
 	"in %s, a failure offers Retry, which loads and then shows the Intentions",
 	async (locale) => {
-		const answered = Promise.withResolvers<MostNeededIntention[]>();
+		const answered =
+			Promise.withResolvers<Awaited<ReturnType<SuggestMostNeeded>>>();
 		let fails = true;
 		await openMostNeeded(locale, async () => {
 			if (fails) {
@@ -165,7 +170,7 @@ test.each(["en", "pt-BR"] as const)(
 
 		expect(await screen.findByText(labels[locale].searching)).toBeDefined();
 		expect(screen.queryByText(labels[locale].failed)).toBeNull();
-		answered.resolve(fiveIntentions);
+		answered.resolve({ ok: true, value: fiveIntentions });
 		expect(await screen.findByText("Intention number 1")).toBeDefined();
 		expect(screen.queryByText(labels[locale].failed)).toBeNull();
 	},
@@ -173,9 +178,13 @@ test.each(["en", "pt-BR"] as const)(
 
 test("switching the Locale brings the Intentions of the other Language, with nothing selected", async () => {
 	await openMostNeeded("en", async ({ language }) => {
-		return language === "en"
-			? [{ ...intention(1), text: "For my brother's new job" }]
-			: [{ ...intention(2), text: "Pela prova da minha irmã" }];
+		return {
+			ok: true,
+			value:
+				language === "en"
+					? [{ ...intention(1), text: "For my brother's new job" }]
+					: [{ ...intention(2), text: "Pela prova da minha irmã" }],
+		};
 	});
 	fireEvent.click(await screen.findByRole("checkbox"));
 	expect(screen.getByRole("button", { name: labels.en.commit })).toBeDefined();
@@ -233,5 +242,22 @@ test.each(["en", "pt-BR"] as const)(
 				.getByRole("link", { name: labels[locale].share })
 				.getAttribute("href"),
 		).toBe("/request-intention");
+	},
+);
+
+test.each(["en", "pt-BR"] as const)(
+	"in %s, over the limit, the Intercessor is told to come back later",
+	async (locale) => {
+		await openMostNeeded(locale, async () => {
+			return { ok: false, error: { kind: "limit_reached" } };
+		});
+
+		expect(await screen.findByText(labels[locale].limit)).toBeDefined();
+		expect(screen.queryByText(labels[locale].intro)).toBeNull();
+		expect(screen.queryByText(labels[locale].thanks)).toBeNull();
+		expect(screen.queryByText(labels[locale].failed)).toBeNull();
+		expect(
+			screen.queryByRole("button", { name: labels[locale].retry }),
+		).toBeNull();
 	},
 );

@@ -16,7 +16,9 @@ export function useMostNeededRoute() {
 				json: { locale: i18n.locale },
 			});
 			const { status } = response;
-			if (response.status === 200) return response.json();
+			if (response.status === 200 || response.status === 429) {
+				return response.json();
+			}
 			throw new Error(`unexpected status ${status}`);
 		},
 		retry: false,
@@ -24,7 +26,8 @@ export function useMostNeededRoute() {
 		gcTime: 0,
 	});
 
-	const suggestions = query.data?.suggestions ?? [];
+	const suggestions =
+		query.data?.status === "suggested" ? query.data.suggestions : [];
 	const selected: ReadonlySet<string> = new Set(
 		suggestions
 			.map((suggestion) => suggestion.intentionId)
@@ -38,7 +41,8 @@ export function useMostNeededRoute() {
 
 	return {
 		suggestions,
-		nothingLeft: query.isSuccess && suggestions.length === 0,
+		nothingLeft: query.data?.status === "suggested" && suggestions.length === 0,
+		limitReached: query.data?.status === "limit_reached",
 		loading: query.isFetching,
 		failed: query.isError && !query.isFetching,
 		retry: () => query.refetch(),

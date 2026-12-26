@@ -89,9 +89,10 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
   - The composite key allows one per Visitor per Intention per UTC day (insert with `ON CONFLICT DO NOTHING`). A batch holds up to 20 ids.
   - The count on the follow-up page is the number of distinct Visitors.
   - Files: `commitment-store.ts`, `apps/api/src/intercession/domain/commitment.ts`, migration 0006.
-- **Rate limit counter** (`platform.rate_limit_counters`): a fixed-window counter with three actions.
+- **Rate limit counter** (`platform.rate_limit_counters`): a fixed-window counter with four actions.
   - `submission`: per Visitor per day, default 3.
   - `search_turn`: per Visitor per hour, default 20.
+  - `most_needed`: per Visitor per hour, default 20.
   - `search_tokens`: a global daily budget with subject `everyone`, default 2,000,000.
   - Files: `apps/api/src/platform/schema.ts`, `rate-limit.ts`, `token-budget.ts`, migration 0004.
 

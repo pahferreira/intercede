@@ -193,7 +193,7 @@ msgstr "Não encontrei nada muito próximo. Estas intenções ainda esperam por 
 msgid "Intention {code}"
 msgstr "Intenção {code}"
 
-#: src/routes/most-needed.tsx:75
+#: src/routes/most-needed.tsx:84
 msgid "Intentions that need prayer most"
 msgstr "Intenções que mais precisam de oração"
 
@@ -361,7 +361,7 @@ msgstr "Interceder, pedir em favor de outro, desde Abraão, é próprio de um <0
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Algumas das intenções que você escolheu não estão mais disponíveis."
 
-#: src/routes/most-needed.tsx:69
+#: src/routes/most-needed.tsx:70
 #: src/routes/pray.tsx:235
 msgid "Something went wrong."
 msgstr "Algo deu errado."
@@ -398,7 +398,7 @@ msgstr "Conte-me mais…"
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Confessem mutuamente os próprios pecados e <0>rezem uns pelos outros</0>, para serem curados. A oração do justo, feita com insistência, tem muita força."
 
-#: src/routes/most-needed.tsx:59
+#: src/routes/most-needed.tsx:60
 msgid "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
 msgstr "Estas intenções são as que mais esperam por alguém que reze por elas. Escolha as que você quer levar em oração hoje."
 
@@ -438,7 +438,7 @@ msgstr "Pelo que você quer interceder hoje?"
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Onde <0>a fé é compartilhada</0> e as intenções são alcançadas. Um lugar para confiar seus pedidos mais íntimos e fazer a diferença nas intenções de quem você nunca conheceu."
 
-#: src/routes/most-needed.tsx:55
+#: src/routes/most-needed.tsx:56
 msgid "Who needs prayer most"
 msgstr "Quem mais precisa de oração"
 
@@ -466,6 +466,7 @@ msgstr "Você está offline. Você poderá enviar e se comprometer de novo quand
 msgid "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 msgstr "Você atingiu o limite de intenções de hoje. Volte amanhã ou vá rezar pelos outros."
 
+#: src/routes/most-needed.tsx:75
 #: src/routes/pray.tsx:300
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "Você já buscou bastante hoje. Volte mais tarde. Enquanto isso, as intenções com que você se comprometeu esperam pela sua oração."

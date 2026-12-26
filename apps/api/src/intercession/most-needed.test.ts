@@ -4,9 +4,11 @@ import { testDatabase } from "../../test/database";
 import type { Language } from "../intentions";
 import { putInCatalog } from "./adapters/persistence/catalog-store";
 import { recordCommitments } from "./adapters/persistence/commitment-store";
+import { suggestions } from "./adapters/persistence/schema";
 import { embeddingDimensions } from "./application/embed";
 import type { MostNeededIntention } from "./domain/presentation";
 
+const anotherVisitor = "8a1b6c4d-3e2f-4a5b-9c7d-1f0e2d3c4b5a";
 const visitor = "5d0c2a8e-7b1f-4c3e-9a6d-2f4b8c1e0a37";
 
 const daysAgo = (days: number) => {
@@ -64,18 +66,20 @@ const translated = async (
 	return intentionId;
 };
 
-const post = (path: string, body: unknown) => {
+const post = (path: string, body: unknown, visitorId = visitor) => {
 	return createTestApp().request(path, {
 		method: "POST",
 		headers: {
 			"content-type": "application/json",
-			cookie: `intercede_visitor=${visitor}`,
+			cookie: `intercede_visitor=${visitorId}`,
 		},
 		body: JSON.stringify(body),
 	});
 };
 
-const askMostNeeded = (locale = "en") => post("/api/most-needed", { locale });
+const askMostNeeded = (locale = "en", visitorId = visitor) => {
+	return post("/api/most-needed", { locale }, visitorId);
+};
 
 const mostNeeded = async (locale?: string) => {
 	const response = await askMostNeeded(locale);
@@ -244,4 +248,24 @@ test("a Visitor who committed to everything in their Language gets an empty list
 		status: "suggested",
 		suggestions: [],
 	});
+});
+
+test("a Visitor past the hourly limit is answered with 429, and nothing is recorded", async () => {
+	await published("Unattended", { daysOld: 10 });
+	for (let asked = 0; asked < 20; asked++) {
+		expect(await mostNeeded()).toHaveLength(1);
+	}
+
+	const response = await askMostNeeded();
+
+	expect(response.status).toBe(429);
+	expect(await response.json()).toEqual({ status: "limit_reached" });
+	expect(await testDatabase().select().from(suggestions)).toHaveLength(20);
+});
+
+test("the Most Needed limit is counted per Visitor", async () => {
+	for (let asked = 0; asked <= 20; asked++) await askMostNeeded();
+
+	expect((await askMostNeeded("en")).status).toBe(429);
+	expect((await askMostNeeded("en", anotherVisitor)).status).toBe(200);
 });

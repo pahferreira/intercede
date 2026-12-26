@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { testDatabase } from "../../test/database";
 import {
 	createRateLimit,
+	mostNeededPerHour,
 	searchTurnsPerHour,
 	submissionsPerDay,
 } from "./rate-limit";
@@ -78,6 +79,16 @@ test.each(["0", "1.5"])(
 		).toThrow("SEARCH_TURNS_PER_VISITOR_PER_HOUR");
 	},
 );
+
+test("Most Needed requests default to 20 per Visitor an hour", () => {
+	expect(mostNeededPerHour({})).toBe(20);
+});
+
+test("MOST_NEEDED_PER_VISITOR_PER_HOUR sets the Most Needed limit", () => {
+	expect(mostNeededPerHour({ MOST_NEEDED_PER_VISITOR_PER_HOUR: "40" })).toBe(
+		40,
+	);
+});
 
 test("submissions default to 3 per Visitor a day", () => {
 	expect(submissionsPerDay({})).toBe(3);

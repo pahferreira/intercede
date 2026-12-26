@@ -15,6 +15,7 @@ import {
 import { createPostHogAnalytics } from "../src/platform/analytics";
 import { createDatabaseProbe, type Database } from "../src/platform/database";
 import {
+	createMostNeededLimit,
 	createSearchTurnLimit,
 	createSubmissionLimit,
 } from "../src/platform/rate-limit";
@@ -35,6 +36,7 @@ type TestAppOverrides = Partial<AppDependencies> & {
 	embed?: Embed;
 	agent?: SearchAgent;
 	consumeSearchTurn?: ConsumeRateLimit;
+	consumeMostNeeded?: ConsumeRateLimit;
 	tokenBudget?: TokenBudget;
 	transcriptSigner?: Signer;
 };
@@ -63,6 +65,7 @@ export const createTestApp = ({
 	embed = embeddingNotExpected,
 	agent = agentNotExpected,
 	consumeSearchTurn = createSearchTurnLimit(database, {}),
+	consumeMostNeeded = createMostNeededLimit(database, {}),
 	tokenBudget = createSearchTokenBudget(database, {}),
 	transcriptSigner = createHmacSigner("test-transcript-key"),
 	...overrides
@@ -94,7 +97,10 @@ export const createTestApp = ({
 			tokenBudget,
 		}),
 		commit: createCommit({ database }),
-		suggestMostNeeded: createSuggestMostNeeded({ database }),
+		suggestMostNeeded: createSuggestMostNeeded({
+			database,
+			consumeMostNeeded,
+		}),
 		...overrides,
 	});
 };

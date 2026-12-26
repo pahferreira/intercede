@@ -193,7 +193,7 @@ msgstr "I couldn't find a close match. These are still waiting for prayer:"
 msgid "Intention {code}"
 msgstr "Intention {code}"
 
-#: src/routes/most-needed.tsx:75
+#: src/routes/most-needed.tsx:84
 msgid "Intentions that need prayer most"
 msgstr "Intentions that need prayer most"
 
@@ -361,7 +361,7 @@ msgstr "Since Abraham, intercession — asking on behalf of another — has been
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Some of the intentions you chose are no longer available."
 
-#: src/routes/most-needed.tsx:69
+#: src/routes/most-needed.tsx:70
 #: src/routes/pray.tsx:235
 msgid "Something went wrong."
 msgstr "Something went wrong."
@@ -398,7 +398,7 @@ msgstr "Tell me more…"
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 
-#: src/routes/most-needed.tsx:59
+#: src/routes/most-needed.tsx:60
 msgid "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
 msgstr "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
 
@@ -438,7 +438,7 @@ msgstr "What would you like to pray for today?"
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 
-#: src/routes/most-needed.tsx:55
+#: src/routes/most-needed.tsx:56
 msgid "Who needs prayer most"
 msgstr "Who needs prayer most"
 
@@ -466,6 +466,7 @@ msgstr "You're offline. Sending and committing will come back when you reconnect
 msgid "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 msgstr "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 
+#: src/routes/most-needed.tsx:75
 #: src/routes/pray.tsx:300
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."

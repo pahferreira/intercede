@@ -40,6 +40,7 @@ export function MostNeeded() {
 	const {
 		suggestions,
 		nothingLeft,
+		limitReached,
 		loading,
 		failed,
 		retry,
@@ -54,7 +55,7 @@ export function MostNeeded() {
 				<h1 className="text-title">
 					<Trans>Who needs prayer most</Trans>
 				</h1>
-				{!nothingLeft && (
+				{!nothingLeft && !limitReached && (
 					<p className="text-body-lg text-ivory-muted">
 						<Trans>
 							These intentions have waited longest for someone to pray for them.
@@ -67,6 +68,14 @@ export function MostNeeded() {
 			{failed && (
 				<StatusMessage tone="danger" onRetry={retry} retryDisabled={!online}>
 					<Trans>Something went wrong.</Trans>
+				</StatusMessage>
+			)}
+			{limitReached && (
+				<StatusMessage tone="notice">
+					<Trans>
+						You've searched a lot today. Come back later. Meanwhile, the
+						intentions you committed to are waiting for your prayer.
+					</Trans>
 				</StatusMessage>
 			)}
 			{nothingLeft && <NothingLeft />}
