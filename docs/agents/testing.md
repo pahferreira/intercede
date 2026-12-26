@@ -43,3 +43,5 @@ End-to-end journeys in Playwright, run with `bun run test:e2e` (ADR-0017). `bun 
 ## Boundary rules
 
 - `.dependency-cruiser.cjs` rules are tested in `apps/api/src/boundaries.test.ts`, which cruises small fixture trees. Each rule gets a fixture that breaks it and the nearest legitimate shape that must still pass.
+
+Temporary docs-only change to prove #213; this PR is closed without merging.
