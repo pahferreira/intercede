@@ -34,6 +34,10 @@ const inCatalog = async (
 	});
 };
 
+const daysAgo = (days: number) => {
+	return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+};
+
 const suggestedTo = (visitorId: string, ...intentionIds: string[]) => {
 	return recordSuggestions(testDatabase(), visitorId, intentionIds);
 };
@@ -154,11 +158,7 @@ test("an Intention archived after it was suggested is rejected", async () => {
 });
 
 test("an Intention published more than 90 days ago is rejected, even before it is archived", async () => {
-	await inCatalog(
-		brotherJob,
-		"For my brother's new job",
-		new Date(Date.now() - 91 * 24 * 60 * 60 * 1000),
-	);
+	await inCatalog(brotherJob, "For my brother's new job", daysAgo(91));
 	await suggestedTo(visitor, brotherJob);
 
 	await rejectsTheBatch([brotherJob], [brotherJob]);

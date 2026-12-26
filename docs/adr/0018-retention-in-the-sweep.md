@@ -18,4 +18,5 @@ Archiving waits for the next sweep, which can be up to a day away. So every Cata
 - The sweep is no longer only the outbox drain: it is also the retention clock, and the daily EventBridge run guarantees it ticks at least once a day.
 - The first sweep after deploy may archive many Intentions. If draining their events runs past the sweeper's 60 s timeout, the next run picks up the rest.
 - Every new Catalog query that shows or accepts Intentions must apply the same age guard.
+- Amends ADR-0006: the 90 days is a constant, not configurable, and the sweeper no longer only drains the outbox.
 - Context: ADR-0005, ADR-0006, ADR-0013.
