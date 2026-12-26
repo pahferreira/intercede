@@ -15,6 +15,7 @@ import { OtherLanguageLink } from "../language-toggle";
 import { ButtonLink } from "../ui/ButtonLink";
 import { CandleHalo } from "../ui/CandleHalo";
 import { Candles } from "../ui/candles/Candles";
+import { Gathering } from "../ui/gathering/Gathering";
 import { linkLook } from "../ui/Link";
 import { Quote } from "../ui/Quote";
 import { StepList } from "../ui/StepList";
@@ -299,6 +300,35 @@ export function Home() {
 						onClick={doorClicked({ door: "pray", position: "section" })}
 					>
 						<Trans>Pray for an intention</Trans>
+					</ButtonLink>
+				</div>
+			</Band>
+
+			<Band
+				labelledBy="home-most-needed"
+				ornament={<Gathering />}
+				className="flex flex-col gap-space-5 pt-gathering-clearance md:grid md:grid-cols-2 md:gap-x-space-8 md:gap-y-space-5"
+			>
+				<div className="flex flex-col gap-space-3 md:self-end">
+					<h2 id="home-most-needed" className="text-title">
+						<Trans>Who needs prayer most</Trans>
+					</h2>
+					<p className="text-body-lg text-ivory-muted">
+						<Trans>
+							Some intentions are <Emphasis>still waiting</Emphasis> for someone
+							to pray for them. No need to write anything: see the ones that
+							need prayer most right now.
+						</Trans>
+					</p>
+				</div>
+				<div className="flex flex-col md:items-start md:self-start">
+					<ButtonLink
+						to="/pray/most-needed"
+						variant="primary"
+						size="lg"
+						onClick={doorClicked({ door: "most-needed", position: "section" })}
+					>
+						<Trans>See who needs prayer most</Trans>
 					</ButtonLink>
 				</div>
 			</Band>

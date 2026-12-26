@@ -70,6 +70,9 @@
 	--candle-strip: 240px;
 	--candle-clearance: calc(var(--candle-strip) + var(--space-4));
 	--candle-inset: calc(var(--space-5) * 2 + var(--column-form));
+	--gathering: 360px;
+	--gathering-strip: 180px;
+	--gathering-clearance: calc(var(--gathering-strip) + var(--space-4));
 	--halo-band: 264px;
 	--halo-clearance: calc(var(--halo-band) + var(--space-4));
 	--halo-glow-wide: 144px;
@@ -87,6 +90,7 @@
 		0 4px 8px rgba(14, 8, 26, 0.3), 0 24px 56px rgba(14, 8, 26, 0.48);
 	--shadow-flame: 0 6px 22px rgba(255, 182, 39, 0.28);
 	--shadow-candle: 0 0 14px 3px rgba(255, 182, 39, 0.55);
+	--shadow-candle-glow: 0 0 22px 7px rgba(255, 182, 39, 0.7);
 	--shadow-candle-out: 0 0 0 0 rgba(255, 182, 39, 0);
 	--consent-bar: 0px;
 	--glow-flame: radial-gradient(
@@ -170,6 +174,9 @@
 	--spacing-candle-strip: var(--candle-strip);
 	--spacing-candle-clearance: var(--candle-clearance);
 	--spacing-candle-inset: var(--candle-inset);
+	--spacing-gathering: var(--gathering);
+	--spacing-gathering-strip: var(--gathering-strip);
+	--spacing-gathering-clearance: var(--gathering-clearance);
 	--spacing-halo-band: var(--halo-band);
 	--spacing-halo-clearance: var(--halo-clearance);
 	--inset-halo-x: var(--halo-x);
@@ -199,6 +206,7 @@
 	--shadow-lg: var(--shadow-lg);
 	--shadow-flame: var(--shadow-flame);
 	--shadow-candle: var(--shadow-candle);
+	--shadow-candle-glow: var(--shadow-candle-glow);
 	--shadow-candle-out: var(--shadow-candle-out);
 
 	--drop-shadow-flame: var(--drop-shadow-flame);

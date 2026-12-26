@@ -1,3 +1,5 @@
+import { seeded } from "../SeededRandom";
+
 type FieldLayout = {
 	cols: number;
 	rows: number;
@@ -64,17 +66,6 @@ export function wideColumns(boxWidth: number) {
 const move = 1400;
 const reach = 0.82;
 const nearest = 3;
-
-const seeded = (seed: number) => {
-	let state = seed >>> 0;
-	return () => {
-		state = (state + 0x6d2b79f5) >>> 0;
-		let t = state;
-		t = Math.imul(t ^ (t >>> 15), t | 1);
-		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-	};
-};
 
 const layOut = (layout: FieldLayout) => {
 	const random = seeded(layout.seed);

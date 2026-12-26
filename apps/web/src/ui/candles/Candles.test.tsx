@@ -43,6 +43,7 @@ test("the candles add nothing for assistive technology", async () => {
 		"Our mission",
 		"Need prayer?",
 		"Want to pray for someone?",
+		"Who needs prayer most",
 		"Why you can trust it",
 	]);
 });
