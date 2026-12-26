@@ -36,6 +36,9 @@ const labels = {
 		failed: "Something went wrong.",
 		retry: "Retry",
 		searching: "Looking for intentions…",
+		thanks: "You're already praying for everyone here. Thank you.",
+		pray: "Pray for an intention",
+		share: "Share your intention",
 	},
 	"pt-BR": {
 		title: "Quem mais precisa de oração",
@@ -49,6 +52,9 @@ const labels = {
 		failed: "Algo deu errado.",
 		retry: "Tentar de novo",
 		searching: "Procurando intenções…",
+		thanks: "Você já está rezando por todos aqui. Obrigado.",
+		pray: "Rezar por uma intenção",
+		share: "Compartilhar sua intenção",
 	},
 } as const;
 
@@ -184,3 +190,48 @@ test("switching the Locale brings the Intentions of the other Language, with not
 		screen.queryByRole("button", { name: labels["pt-BR"].commit }),
 	).toBeNull();
 });
+
+test.each(["en", "pt-BR"] as const)(
+	"in %s, fewer than 5 are shown as they are, with nothing added",
+	async (locale) => {
+		await openMostNeeded(
+			locale,
+			suggests([intention(1, true), intention(2)]).suggestMostNeeded,
+		);
+
+		await screen.findByRole("list", { name: labels[locale].list });
+		expect(screen.getAllByRole("article")).toHaveLength(2);
+		expect(screen.getByText(labels[locale].intro)).toBeDefined();
+		expect(screen.queryByText(labels[locale].thanks)).toBeNull();
+		expect(
+			screen.queryByRole("link", { name: labels[locale].pray }),
+		).toBeNull();
+		expect(
+			screen.queryByRole("link", { name: labels[locale].share }),
+		).toBeNull();
+	},
+);
+
+test.each(["en", "pt-BR"] as const)(
+	"in %s, with nothing left, the Intercessor is thanked and offered two ways on",
+	async (locale) => {
+		await openMostNeeded(locale, suggests([]).suggestMostNeeded);
+
+		expect(await screen.findByText(labels[locale].thanks)).toBeDefined();
+		expect(
+			screen.getByRole("heading", { level: 1, name: labels[locale].title }),
+		).toBeDefined();
+		expect(screen.queryByText(labels[locale].intro)).toBeNull();
+		expect(screen.queryByRole("article")).toBeNull();
+		expect(
+			screen
+				.getByRole("link", { name: labels[locale].pray })
+				.getAttribute("href"),
+		).toBe("/pray");
+		expect(
+			screen
+				.getByRole("link", { name: labels[locale].share })
+				.getAttribute("href"),
+		).toBe("/request-intention");
+	},
+);

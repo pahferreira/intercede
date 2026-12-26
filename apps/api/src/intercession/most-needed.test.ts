@@ -223,3 +223,25 @@ test("a first-time Visitor gets a Visitor cookie", async () => {
 
 	expect(response.headers.get("set-cookie")).toContain("intercede_visitor=");
 });
+
+test("with fewer than 5 available, all of them are returned", async () => {
+	await published("Unattended", { daysOld: 10 });
+	await published("one Commitment", { commitments: 1 });
+
+	expect(textsOf(await mostNeeded())).toEqual(["Unattended", "one Commitment"]);
+});
+
+test("a Visitor who committed to everything in their Language gets an empty list", async () => {
+	const committed = await published("the only one in English");
+	await published("Pela prova da minha irmã", { language: "pt" });
+	await mostNeeded();
+	await post("/api/commitments", { intentionIds: [committed] });
+
+	const response = await askMostNeeded();
+
+	expect(response.status).toBe(200);
+	expect(await response.json()).toEqual({
+		status: "suggested",
+		suggestions: [],
+	});
+});

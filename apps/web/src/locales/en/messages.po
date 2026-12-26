@@ -193,7 +193,7 @@ msgstr "I couldn't find a close match. These are still waiting for prayer:"
 msgid "Intention {code}"
 msgstr "Intention {code}"
 
-#: src/routes/most-needed.tsx:36
+#: src/routes/most-needed.tsx:75
 msgid "Intentions that need prayer most"
 msgstr "Intentions that need prayer most"
 
@@ -251,6 +251,10 @@ msgstr "No one has committed to pray for this yet"
 msgid "Not sent."
 msgstr "Not sent."
 
+#: src/routes/most-needed.tsx:16
+msgid "Nothing left to pray for"
+msgstr "Nothing left to pray for"
+
 #: src/routes/home.tsx:107
 #: src/routes/home.tsx:397
 msgid "One candle lights another."
@@ -271,6 +275,7 @@ msgstr "Portuguese"
 #: src/routes/home.tsx:132
 #: src/routes/home.tsx:301
 #: src/routes/home.tsx:385
+#: src/routes/most-needed.tsx:27
 msgid "Pray for an intention"
 msgstr "Pray for an intention"
 
@@ -323,6 +328,7 @@ msgstr "Share what's on your heart today and what you want to <0>intercede for</
 #: src/routes/home.tsx:124
 #: src/routes/home.tsx:258
 #: src/routes/home.tsx:368
+#: src/routes/most-needed.tsx:30
 msgid "Share your intention"
 msgstr "Share your intention"
 
@@ -355,7 +361,7 @@ msgstr "Since Abraham, intercession — asking on behalf of another — has been
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Some of the intentions you chose are no longer available."
 
-#: src/routes/most-needed.tsx:31
+#: src/routes/most-needed.tsx:69
 #: src/routes/pray.tsx:235
 msgid "Something went wrong."
 msgstr "Something went wrong."
@@ -392,7 +398,7 @@ msgstr "Tell me more…"
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 
-#: src/routes/most-needed.tsx:22
+#: src/routes/most-needed.tsx:59
 msgid "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
 msgstr "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
 
@@ -432,7 +438,7 @@ msgstr "What would you like to pray for today?"
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 
-#: src/routes/most-needed.tsx:19
+#: src/routes/most-needed.tsx:55
 msgid "Who needs prayer most"
 msgstr "Who needs prayer most"
 
@@ -447,6 +453,10 @@ msgstr "Write your <0>intention</0> and entrust it to God, knowing that others c
 #: src/routes/committed.tsx:14
 msgid "You committed to pray for these intentions:"
 msgstr "You committed to pray for these intentions:"
+
+#: src/routes/most-needed.tsx:22
+msgid "You're already praying for everyone here. Thank you."
+msgstr "You're already praying for everyone here. Thank you."
 
 #: src/layout.tsx:46
 msgid "You're offline. Sending and committing will come back when you reconnect."
