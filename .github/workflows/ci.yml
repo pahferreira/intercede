@@ -358,6 +358,7 @@ jobs:
         typecheck-web,
         test-api,
         test-web,
+        e2e,
         terraform-checks,
       ]
     if: always()
