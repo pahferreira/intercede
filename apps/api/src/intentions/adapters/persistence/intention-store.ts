@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import type { Database } from "../../../platform/database";
-import type { Language } from "../../domain/intention";
+import { archivedAfterDays, type Language } from "../../domain/intention";
 import type { IntentionEvent } from "../../domain/intention-event";
 import { intentions, outbox } from "./schema";
 
@@ -71,3 +71,31 @@ export const createPublishIntention =
 			}
 		}
 	};
+
+export const archiveAgedOutIntentions = (database: Database) => {
+	return database.transaction(async (tx) => {
+		const archived = await tx
+			.update(intentions)
+			.set({ status: "archived" })
+			.where(
+				and(
+					eq(intentions.status, "published"),
+					lt(
+						intentions.publishedAt,
+						sql`now() - make_interval(days => ${archivedAfterDays})`,
+					),
+				),
+			)
+			.returning({ intentionId: intentions.id });
+		if (archived.length === 0) return 0;
+		await tx
+			.insert(outbox)
+			.values(
+				archived.map(
+					(payload) =>
+						({ type: "IntentionArchived", payload }) satisfies IntentionEvent,
+				),
+			);
+		return archived.length;
+	});
+};
