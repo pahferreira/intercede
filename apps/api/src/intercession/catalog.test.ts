@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { createTestApp } from "../../test/app";
 import { testDatabase } from "../../test/database";
 import { createTestSweep, createTestSweeperHandler } from "../../test/sweep";
-import type { Language } from "../intentions";
+import { createArchiveAgedOut, type Language } from "../intentions";
 import { catalog } from "./adapters/persistence/schema";
 import { type Embed, embeddingDimensions } from "./application/embed";
 import type { Translate } from "./application/translate";
@@ -395,6 +395,27 @@ test("sweeping again archives each Intention once, with one event", async () => 
 
 	expect(await archivedEvents()).toHaveLength(2);
 });
+
+test("a sweep archives a backlog of more than 32,767 Intentions, with one event each", async () => {
+	await testDatabase().execute(
+		sql`insert into intentions.intentions (code, text, language, status, published_at)
+			select 'backlog-' || n, 'For backlog ' || n, 'en', 'published', now() - make_interval(days => 91)
+			from generate_series(1, 33000) as n`,
+	);
+
+	const archived = await createArchiveAgedOut(testDatabase())();
+
+	const [counts] = await testDatabase().execute<{
+		archived: number;
+		events: number;
+	}>(
+		sql`select
+			(select count(*)::int from intentions.intentions where status = 'archived') as archived,
+			(select count(*)::int from intentions.outbox where type = 'IntentionArchived') as events`,
+	);
+	expect(archived).toBe(33000);
+	expect(counts).toEqual({ archived: 33000, events: 33000 });
+}, 30000);
 
 test("two sweeps running at once archive each Intention once, with one event", async () => {
 	await publish("For my brother's new job");

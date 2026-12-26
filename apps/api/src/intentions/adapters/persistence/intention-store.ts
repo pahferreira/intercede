@@ -5,6 +5,7 @@ import type { IntentionEvent } from "../../domain/intention-event";
 import { intentions, outbox } from "./schema";
 
 const codeAttempts = 5;
+const outboxBatchSize = 1000;
 
 export type PublishIntention = (intention: {
 	text: string;
@@ -87,15 +88,17 @@ export const archiveAgedOutIntentions = (database: Database) => {
 				),
 			)
 			.returning({ intentionId: intentions.id });
-		if (archived.length === 0) return 0;
-		await tx
-			.insert(outbox)
-			.values(
-				archived.map(
+		for (let start = 0; start < archived.length; start += outboxBatchSize) {
+			await tx.insert(outbox).values(
+				archived.slice(start, start + outboxBatchSize).map(
 					(payload) =>
-						({ type: "IntentionArchived", payload }) satisfies IntentionEvent,
+						({
+							type: "IntentionArchived",
+							payload,
+						}) satisfies IntentionEvent,
 				),
 			);
+		}
 		return archived.length;
 	});
 };
