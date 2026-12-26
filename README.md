@@ -41,7 +41,7 @@ Tests need the local Postgres (`docker compose up -d --wait`). They create and m
 bun run test:e2e
 ```
 
-Runs the end-to-end journeys in `apps/e2e` with Playwright: Chromium, the production web build, the API with fake AI, and a new database on the local Postgres that is dropped at the end. The first run downloads Playwright's Chromium. It needs no AWS credentials, and neither `bun run test` nor the pre-push hook runs it. In CI, the `e2e` job uploads the Playwright trace when a journey fails.
+Runs the end-to-end journeys in `apps/e2e` with Playwright: Chromium, the production web build, the API with fake AI, and a new database on the local Postgres that is dropped at the end. The first run downloads Playwright's Chromium. It needs no AWS credentials, and neither `bun run test` nor the pre-push hook runs it. In CI, the `e2e` job runs on PRs that touch the apps, the workspace config, `docker-compose.yml` or the CI files; `ci-passed`, the required check, fails if `e2e` fails, is cancelled or times out. The job uploads the Playwright trace when a journey fails.
 
 ## Evals
 
