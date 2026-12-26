@@ -43,6 +43,13 @@ export const hasNotAgedOut = gte(
 	sql`now() - make_interval(days => ${archivedAfterDays})`,
 );
 
+const hasNotAgedOutAt = (now: Date) => {
+	return gte(
+		catalog.publishedAt,
+		new Date(now.getTime() - archivedAfterDays * 24 * 60 * 60 * 1000),
+	);
+};
+
 export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
 	const { intentionId, language, ...rest } = entry;
 	await database
@@ -99,6 +106,7 @@ export const findUntranslatedInCatalog = (database: Database) => {
 			and(
 				eq(catalog.language, translated.from),
 				isOriginal,
+				hasNotAgedOut,
 				not(
 					exists(
 						database
@@ -318,7 +326,11 @@ export const countUnattendedAmongPublishedMoreThan7DaysAgo = async (
 		})
 		.from(catalog)
 		.where(
-			and(lt(catalog.publishedAt, unattendedPublishedBefore(now)), isOriginal),
+			and(
+				lt(catalog.publishedAt, unattendedPublishedBefore(now)),
+				isOriginal,
+				hasNotAgedOutAt(now),
+			),
 		);
 	return {
 		publishedMoreThan7DaysAgo: row?.publishedMoreThan7DaysAgo ?? 0,

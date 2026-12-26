@@ -384,6 +384,23 @@ test("an archived Intention keeps its text and its follow-up still shows it with
 	});
 });
 
+test("a tick that archives one Intention logs it in the singular", async () => {
+	await publish("For my brother's new job");
+	await quietly(createTestSweep({ embed: embeds }));
+	await publishedDaysAgo(91);
+	const info = spyOn(console, "info").mockImplementation(() => {});
+
+	try {
+		await createTestSweep()();
+
+		expect(info).toHaveBeenCalledWith(
+			"sweeper tick: 1 Intention archived, 1 events dispatched, 0 left for the next tick",
+		);
+	} finally {
+		info.mockRestore();
+	}
+});
+
 test("sweeping again archives each Intention once, with one event", async () => {
 	await publish("For my brother's new job");
 	await publish("For my sister's exams");
