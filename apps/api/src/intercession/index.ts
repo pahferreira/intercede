@@ -1,4 +1,5 @@
 export { commitRoutes } from "./adapters/http/commit-routes";
+export { mostNeededRoutes } from "./adapters/http/most-needed-routes";
 export { searchRoutes } from "./adapters/http/routes";
 export { createClaudeSearchAgent } from "./adapters/llm/claude-search-agent";
 export { createNovaSearchAgent } from "./adapters/llm/nova-search-agent";
@@ -22,8 +23,13 @@ export type {
 	SearchAgent,
 	TranscriptTurn,
 } from "./application/search-agent";
+export {
+	createSuggestMostNeeded,
+	type SuggestMostNeeded,
+} from "./application/suggest-most-needed";
 export type { Translate } from "./application/translate";
 export type { Commitment } from "./domain/commitment";
+export type { MostNeededIntention } from "./domain/presentation";
 export type {
 	SearchEvent,
 	Suggestion,

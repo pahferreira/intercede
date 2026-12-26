@@ -12,6 +12,7 @@ import { Layout } from "./layout";
 import { Committed } from "./routes/committed";
 import { FollowUp } from "./routes/follow-up";
 import { Home } from "./routes/home";
+import { MostNeeded } from "./routes/most-needed";
 import { Pray } from "./routes/pray";
 import { Submit } from "./routes/submit";
 
@@ -54,6 +55,12 @@ const committedRoute = createRoute({
 	component: Committed,
 });
 
+const mostNeededRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/pray/most-needed",
+	component: MostNeeded,
+});
+
 const followUpRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/intention/$code",
@@ -78,6 +85,7 @@ const routeTree = rootRoute.addChildren([
 	submitRoute,
 	prayRoute,
 	committedRoute,
+	mostNeededRoute,
 	followUpRoute,
 	...devRoutes,
 ]);

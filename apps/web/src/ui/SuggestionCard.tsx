@@ -13,9 +13,25 @@ function overflowsClamp(element: HTMLElement) {
 	return element.scrollHeight > Math.ceil(lineHeight * clampedLines);
 }
 
+function UnlitCandle() {
+	return (
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 24 24"
+			className="size-space-4 shrink-0 fill-none stroke-current stroke-2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		>
+			<path d="M9 21h6v-9a1 1 0 0 0 -1 -1h-4a1 1 0 0 0 -1 1z" />
+			<path d="M12 11v-3" />
+		</svg>
+	);
+}
+
 type SuggestionCardProps = {
 	text: string;
 	whyNote?: string;
+	unattended?: boolean;
 	translationSource?: TranslationSource;
 	checked: boolean;
 	onCheckedChange: (checked: boolean) => void;
@@ -84,6 +100,12 @@ export function SuggestionCard(props: SuggestionCardProps) {
 					>
 						{props.text}
 					</p>
+					{props.unattended && (
+						<p className="flex items-center gap-space-2 text-small text-ivory-muted">
+							<UnlitCandle />
+							{t`No one has committed to pray for this yet`}
+						</p>
+					)}
 					{overflows && (
 						<DisclosureButton expanded={expanded} controls={textId}>
 							{expanded ? t`Show less` : t`Show more`}

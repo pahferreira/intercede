@@ -21,6 +21,8 @@ const isTranslation = (
 	return "translatedFrom" in intention;
 };
 
+export type MostNeededIntention = FoundIntention & { unattended: boolean };
+
 export type PresentedSuggestion = { intentionId: string; whyNote: string };
 
 export const toSuggestions = (

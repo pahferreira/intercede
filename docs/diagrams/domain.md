@@ -15,7 +15,7 @@ flowchart LR
     end
 
     subgraph IntercessionCtx["Intercession context<br/>(downstream)"]
-        IC2["Catalog<br/>Entry, Clarifying Question, Refinement<br/>Suggestion<br/>Commitment<br/>Unattended Intention (fallback)"]
+        IC2["Catalog<br/>Entry, Clarifying Question, Refinement<br/>Suggestion, Most Needed<br/>Commitment<br/>Unattended Intention (fallback)"]
     end
 
     subgraph ScriptureCtx["Scripture context<br/>(Phase 2, not built)"]
@@ -194,7 +194,7 @@ stateDiagram-v2
 | Fairness fallback: when nothing fits, show Unattended Intentions first (oldest first), then the fewest Commitments (ties random), without a note. Empty Catalog: `empty_catalog`.   | Intercession                         | `catalog-store.ts` `findFallbackInCatalog`, `search-event.ts` `toMatch`                    |
 | A turn allows at most 3 `find_intentions` calls, 5 Suggestions, 1 Clarifying Question (first turn only) and 2 Refinements.                                                          | Intercession                         | `apps/api/src/intercession/domain/presentation.ts`, `search-agent.ts`                      |
 | Suggestions contain only ids that `find_intentions` returned in the same request.                                                                                                   | Intercession                         | `presentation.ts` `toSuggestions`                                                          |
-| Suggestions are recorded by the server, never by the client.                                                                                                                        | Intercession                         | `search.ts`, `suggestion-store.ts`                                                         |
+| Suggestions are recorded by the server, never by the client.                                                                                                                        | Intercession                         | `search.ts`, `suggest-most-needed.ts`, `suggestion-store.ts`                               |
 | A Commitment is allowed only for an Intention suggested to the same Visitor in the last 24 h. A batch of 1..20 is all-or-nothing.                                                   | Intercession                         | `apps/api/src/intercession/application/commit.ts`, `commitment-store.ts` `findCommittable` |
 | Each Visitor can make one Commitment per Intention per UTC day. Repeats are silently ignored.                                                                                       | Intercession                         | PK on `commitments`, `ON CONFLICT DO NOTHING`                                              |
 | The Commitment count shown to a Requester is the number of distinct committing Visitors.                                                                                            | Intercession, consumed by Intentions | `commitment-store.ts` `countCommittedVisitors`                                             |

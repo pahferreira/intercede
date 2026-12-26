@@ -97,7 +97,7 @@ msgstr "Catechism of the Catholic Church, §2635"
 msgid "Closing"
 msgstr "Closing"
 
-#: src/ui/SuggestionCard.tsx:57
+#: src/ui/SuggestionCard.tsx:73
 msgid "Commit to pray for this intention"
 msgstr "Commit to pray for this intention"
 
@@ -105,7 +105,7 @@ msgstr "Commit to pray for this intention"
 msgid "Committed intentions"
 msgstr "Committed intentions"
 
-#: src/routes/pray.tsx:294
+#: src/ui/CommitBar.tsx:41
 msgid "Committing…"
 msgstr "Committing…"
 
@@ -121,7 +121,7 @@ msgstr "Copy link"
 msgid "Couldn't load this intention."
 msgstr "Couldn't load this intention."
 
-#: src/routes/pray.tsx:286
+#: src/ui/CommitBar.tsx:33
 msgid "Couldn't save your commitment."
 msgstr "Couldn't save your commitment."
 
@@ -137,7 +137,7 @@ msgstr "Dismiss"
 msgid "Don't allow"
 msgstr "Don't allow"
 
-#: src/ui/TranslationFooter.tsx:12
+#: src/ui/TranslationFooter.tsx:14
 msgid "English"
 msgstr "English"
 
@@ -169,11 +169,11 @@ msgstr "For youth groups"
 msgid "Have a good prayer"
 msgstr "Have a good prayer"
 
-#: src/ui/TranslationFooter.tsx:50
+#: src/ui/TranslationFooter.tsx:52
 msgid "Hide original"
 msgstr "Hide original"
 
-#: src/ui/TranslationFooter.tsx:43
+#: src/ui/TranslationFooter.tsx:45
 msgid "Hide original in {language}"
 msgstr "Hide original in {language}"
 
@@ -181,7 +181,7 @@ msgstr "Hide original in {language}"
 msgid "https://www.vatican.va/archive/ENG0015/__P98.HTM"
 msgstr "https://www.vatican.va/archive/ENG0015/__P98.HTM"
 
-#: src/routes/pray.tsx:297
+#: src/ui/CommitBar.tsx:44
 msgid "I commit!"
 msgstr "I commit!"
 
@@ -192,6 +192,10 @@ msgstr "I couldn't find a close match. These are still waiting for prayer:"
 #: src/routes/pray.tsx:60
 msgid "Intention {code}"
 msgstr "Intention {code}"
+
+#: src/routes/most-needed.tsx:36
+msgid "Intentions that need prayer most"
+msgstr "Intentions that need prayer most"
 
 #: src/routes/home.tsx:207
 msgid "Intercede brings together those who need prayer and those who want to pray for someone. No names, no sign-up, nothing in return: only prayer, with purpose, freely offered, so that no intention is left without someone to pray for it."
@@ -231,13 +235,17 @@ msgstr "Need prayer?"
 
 #: src/layout.tsx:33
 #: src/routes/committed.tsx:41
-#: src/routes/pray.tsx:305
+#: src/routes/pray.tsx:275
 msgid "New search"
 msgstr "New search"
 
 #: src/routes/pray.tsx:214
 msgid "No intentions yet."
 msgstr "No intentions yet."
+
+#: src/ui/SuggestionCard.tsx:106
+msgid "No one has committed to pray for this yet"
+msgstr "No one has committed to pray for this yet"
 
 #: src/ui/Message.tsx:44
 msgid "Not sent."
@@ -256,7 +264,7 @@ msgstr "Our mission"
 msgid "Our motivation"
 msgstr "Our motivation"
 
-#: src/ui/TranslationFooter.tsx:13
+#: src/ui/TranslationFooter.tsx:15
 msgid "Portuguese"
 msgstr "Portuguese"
 
@@ -323,19 +331,19 @@ msgctxt "submit heading"
 msgid "Share your intention"
 msgstr "Share your intention"
 
-#: src/ui/SuggestionCard.tsx:89
+#: src/ui/SuggestionCard.tsx:111
 msgid "Show less"
 msgstr "Show less"
 
-#: src/ui/SuggestionCard.tsx:89
+#: src/ui/SuggestionCard.tsx:111
 msgid "Show more"
 msgstr "Show more"
 
-#: src/ui/TranslationFooter.tsx:50
+#: src/ui/TranslationFooter.tsx:52
 msgid "Show original"
 msgstr "Show original"
 
-#: src/ui/TranslationFooter.tsx:44
+#: src/ui/TranslationFooter.tsx:46
 msgid "Show original in {language}"
 msgstr "Show original in {language}"
 
@@ -343,11 +351,12 @@ msgstr "Show original in {language}"
 msgid "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
 msgstr "Since Abraham, intercession — asking on behalf of another — has been characteristic of a <0>heart attuned to God's mercy</0>. In the age of the Church, Christian intercession participates in Christ's, as an expression of the communion of saints. In intercession, he who prays looks 'not only to his own interests, but also to the interests of others,' even to the point of praying for those who do him harm."
 
-#: src/routes/pray.tsx:273
+#: src/ui/CommitBar.tsx:20
 msgid "Some of the intentions you chose are no longer available."
 msgstr "Some of the intentions you chose are no longer available."
 
-#: src/routes/pray.tsx:244
+#: src/routes/most-needed.tsx:31
+#: src/routes/pray.tsx:235
 msgid "Something went wrong."
 msgstr "Something went wrong."
 
@@ -367,15 +376,15 @@ msgstr "Submit"
 msgid "Submitting…"
 msgstr "Submitting…"
 
-#: src/routes/pray.tsx:221
+#: src/routes/pray.tsx:222
 msgid "Suggestions"
 msgstr "Suggestions"
 
-#: src/routes/pray.tsx:325
+#: src/routes/pray.tsx:295
 msgid "Tell me more, or refine your search…"
 msgstr "Tell me more, or refine your search…"
 
-#: src/routes/pray.tsx:326
+#: src/routes/pray.tsx:296
 msgid "Tell me more…"
 msgstr "Tell me more…"
 
@@ -383,11 +392,15 @@ msgstr "Tell me more…"
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 
+#: src/routes/most-needed.tsx:22
+msgid "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
+msgstr "These intentions have waited longest for someone to pray for them. Choose the ones you'd like to hold today."
+
 #: src/ui/IntentionCard.tsx:44
 msgid "This intention is no longer being suggested"
 msgstr "This intention is no longer being suggested"
 
-#: src/ui/TranslationFooter.tsx:38
+#: src/ui/TranslationFooter.tsx:40
 msgid "Translated from {language}"
 msgstr "Translated from {language}"
 
@@ -419,6 +432,10 @@ msgstr "What would you like to pray for today?"
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 
+#: src/routes/most-needed.tsx:19
+msgid "Who needs prayer most"
+msgstr "Who needs prayer most"
+
 #: src/routes/home.tsx:312
 msgid "Why you can trust it"
 msgstr "Why you can trust it"
@@ -439,7 +456,7 @@ msgstr "You're offline. Sending and committing will come back when you reconnect
 msgid "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 msgstr "You've reached today's limit for intentions. Come back tomorrow, or pray for others instead."
 
-#: src/routes/pray.tsx:330
+#: src/routes/pray.tsx:300
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 

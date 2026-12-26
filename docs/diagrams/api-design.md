@@ -29,8 +29,8 @@ flowchart TB
 
     subgraph Intercession["intercession/ (bounded context)"]
         XIndex["index.ts<br/>(public surface)"]
-        XHttp["adapters/http<br/>routes.ts (search SSE),<br/>commit-routes.ts"]
-        XApp["application<br/>search, find-intentions, commit,<br/>count-commitments, keep-catalog-in-step,<br/>embed (port), search-agent (port)"]
+        XHttp["adapters/http<br/>routes.ts (search SSE),<br/>commit-routes.ts, most-needed-routes.ts"]
+        XApp["application<br/>search, find-intentions, commit,<br/>suggest-most-needed,<br/>count-commitments, keep-catalog-in-step,<br/>embed (port), search-agent (port)"]
         XLlm["adapters/llm<br/>nova-search-agent, claude-search-agent,<br/>titan-embedder"]
         XPers["adapters/persistence<br/>schema, catalog-store,<br/>suggestion-store, commitment-store"]
         XDom["domain<br/>ranking, presentation,<br/>commitment, search-event"]
@@ -242,7 +242,7 @@ Notes:
   - `createSearch` uses `Embed`, `SearchAgent`, `Signer`, `VerifyTurnstile`, `ConsumeRateLimit` and `TokenBudget`.
   - `createKeepCatalogInStep` uses `Embed`.
   - `createDrainOutbox` uses `DispatchIntentionEvent`.
-  - `createCommit` and `createCountCommitments` take only `Database`.
+  - `createCommit`, `createSuggestMostNeeded` and `createCountCommitments` take only `Database`.
 - Tests replace Bedrock, Turnstile, PostHog and the sweep request with fakes but use the real Postgres (ADR-0013, `docs/agents/testing.md`).
 - If a renderer rejects this block, the likeliest causes are the commas inside `~...~` generics and the `/` and `:` inside the `<<...>>` labels.
 
@@ -277,7 +277,8 @@ flowchart LR
         NSA["createNovaSearchAgent"]
         TE["createTitanEmbedder"]
         KCS["createKeepCatalogInStep"]
-        SR["searchRoutes / commitRoutes"]
+        SMN["createSuggestMostNeeded"]
+        SR["searchRoutes / commitRoutes /<br/>mostNeededRoutes"]
     end
 
     HApi["handlers/api.ts"] --> CA["createApp(deps)"]
@@ -299,12 +300,14 @@ flowchart LR
     TB -- tokenBudget --> CS
     DB --> CS
     DB --> CC
+    DB --> SMN
     Probe -- isDatabaseReachable --> CA
     AN -- openAnalytics --> CA
     SI --> CA
     FF --> CA
     CS --> CA
     CC --> CA
+    SMN --> CA
 
     HSweep["handlers/sweeper.ts"] --> CSH["createSweeperHandler(deps)<br/>fails when events are left pending"]
     CSH --> CSw["createSweep(deps)"]
@@ -320,13 +323,14 @@ Notes:
 - **`app.ts`** builds a chained Hono app with base path `/api`. It also:
   - opens a per-request `Analytics` and shuts it down after the response, or after the SSE stream ends;
   - maps uncaught errors to 500 and sends them to `captureException`;
-  - mounts `/health`, the intention, search and commit routes;
+  - mounts `/health`, the intention, search, commit and Most Needed routes;
   - exports `AppType` for the web app's Hono RPC client.
 - **`handlers/api.ts`** reads secrets and settings at cold start (each `require*` throws if one is missing) and wraps the app in `streamHandle`.
 - **`dev.ts`** mirrors `handlers/api.ts` on `Bun.serve`, with local fallbacks and an in-process background sweep.
 - **HTTP routes** validate input with Zod, attach `visitorCookie` (`platform/visitor.ts`) and map each `Result` error kind to a status code:
   - `POST /intentions` returns 201, 422, 429, 403 or 503.
   - `POST /commitments` returns 201 or 422.
+  - `POST /most-needed` returns 200, with the Suggestions it recorded. It is a POST so nothing prefetches or caches it.
   - `POST /search` always opens an SSE stream and reports errors as `error` events.
 
 ## 4. Sequence: Requester submits an Intention

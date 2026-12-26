@@ -15,6 +15,7 @@ import { track } from "../analytics";
 import { isChatOpen } from "../chat";
 import { readSearchEvents } from "../search-stream";
 import { useCommit } from "./useCommit";
+import { useSelection } from "./useSelection";
 
 export type Exchange = {
 	entry: string;
@@ -94,16 +95,8 @@ export function useChat(options: ChatOptions) {
 	const { client } = useRouteContext({ from: "__root__" });
 	const chatOpen = useSearch({ strict: false, select: isChatOpen });
 	const [exchanges, setExchanges] = useState<Exchange[]>([]);
-	const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+	const { selected, toggle, deselect, clear } = useSelection();
 	const searching = useRef<AbortController | null>(null);
-
-	const deselect = (intentionIds: string[]) => {
-		setSelected((current) => {
-			const next = new Set(current);
-			for (const intentionId of intentionIds) next.delete(intentionId);
-			return next;
-		});
-	};
 
 	const commit = useCommit({
 		selected,
@@ -121,8 +114,8 @@ export function useChat(options: ChatOptions) {
 		searching.current?.abort();
 		searching.current = null;
 		setExchanges([]);
-		setSelected(new Set());
-	}, [chatOpen, navigate]);
+		clear();
+	}, [chatOpen, navigate, clear]);
 
 	useEffect(
 		() => () => {
@@ -217,7 +210,7 @@ export function useChat(options: ChatOptions) {
 
 	const send = (entry: string) => {
 		track("entry_sent", {});
-		setSelected(new Set());
+		clear();
 		commit.reset();
 		setExchanges([opening(entry)]);
 		navigate({ to: "/pray", search: { chat: true } });
@@ -265,18 +258,6 @@ export function useChat(options: ChatOptions) {
 		return exchange.signature === undefined
 			? Composer.Finished
 			: Composer.Refine;
-	};
-
-	const toggle = (intentionId: string, checked: boolean) => {
-		setSelected((current) => {
-			const next = new Set(current);
-			if (checked) {
-				next.add(intentionId);
-			} else {
-				next.delete(intentionId);
-			}
-			return next;
-		});
 	};
 
 	return {

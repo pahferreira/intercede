@@ -55,8 +55,12 @@ A follow-up Entry that narrows or redirects a previous search ("something more a
 _Avoid_: Follow-up message, chat turn
 
 **Suggestion**:
-An Intention shown to an Intercessor in response to an Entry, with a short note on why it fits. When nothing fits, Unattended Intentions (oldest first) and then the Intentions with the fewest Commitments are shown instead, without a note.
+An Intention shown to an Intercessor, usually in response to an Entry, with a short note on why it fits. When nothing fits, Unattended Intentions (oldest first) and then the Intentions with the fewest Commitments are shown instead, without a note. A Suggestion can also come from the Most Needed, with no Entry and no note.
 _Avoid_: Match, result, recommendation
+
+**Most Needed**:
+The Intentions, up to 5, shown to an Intercessor without an Entry: Unattended Intentions first (oldest first), then those with the fewest Commitments, leaving out the ones this Intercessor already committed to. Translations rank exactly like originals. Each one is a Suggestion without a note.
+_Avoid_: Catalog (Intercession's own view), feed, top intentions
 
 **Commitment**:
 An Intercessor's decision to pray for a suggested Intention. An Intercessor may commit to many Intentions.
