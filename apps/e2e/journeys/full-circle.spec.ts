@@ -29,7 +29,7 @@ test("a Requester publishes an Intention and sees an Intercessor commit to it", 
 		await expect(
 			requester.getByText("Leave out links, ads and repeated text."),
 		).toBeVisible();
-		await expect(textBox).toHaveValue(`${rejected} temporary failure`);
+		await expect(textBox).toHaveValue(rejected);
 	});
 
 	await test.step("edits the text and publishes the Intention", async () => {
