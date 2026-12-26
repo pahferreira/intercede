@@ -35,7 +35,7 @@ export const createSweep = ({
 				keepCatalogInStep(event, analytics),
 			);
 			console.info(
-				`sweeper tick: ${archived} Intentions archived, ${dispatched} events dispatched, ${pending} left for the next tick`,
+				`sweeper tick: ${archived} ${archived === 1 ? "Intention" : "Intentions"} archived, ${dispatched} events dispatched, ${pending} left for the next tick`,
 			);
 			return { pending };
 		} catch (error) {
