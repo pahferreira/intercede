@@ -7,14 +7,18 @@ import { initAnalytics } from "./analytics";
 const copy = {
 	en: {
 		message:
-			"We count visits anonymously to improve Intercede. May we remember this device between visits? Nothing you write is ever included.",
+			"We count visits without cookies to improve Intercede. May we remember this device between visits? Nothing you write is ever included.",
+		moreAboutPrivacy: "More about privacy",
+		privacyTitle: "Privacy",
 		allow: "Allow",
 		decline: "Don't allow",
 		privacyChoices: "Privacy choices",
 	},
 	"pt-BR": {
 		message:
-			"Contamos as visitas de forma anônima para melhorar o Intercede. Podemos lembrar este dispositivo entre visitas? Nada do que você escreve é incluído.",
+			"Contamos as visitas sem cookies para melhorar o Intercede. Podemos lembrar este dispositivo entre visitas? Nada do que você escreve é incluído.",
+		moreAboutPrivacy: "Saiba mais sobre privacidade",
+		privacyTitle: "Privacidade",
 		allow: "Permitir",
 		decline: "Não permitir",
 		privacyChoices: "Escolhas de privacidade",
@@ -52,7 +56,14 @@ test.each(locales)(
 		const banner = await screen.findByRole("region", {
 			name: copy[locale].privacyChoices,
 		});
-		expect(within(banner).getByText(copy[locale].message)).toBeDefined();
+		expect(
+			within(banner).getByText(
+				(_, element) =>
+					element?.tagName === "P" &&
+					element.textContent ===
+						`${copy[locale].message} ${copy[locale].moreAboutPrivacy}`,
+			),
+		).toBeDefined();
 		expect(
 			within(banner).getByRole("button", { name: copy[locale].allow }),
 		).toBeDefined();
@@ -61,6 +72,49 @@ test.each(locales)(
 		).toBeDefined();
 	},
 );
+
+test.each(locales)(
+	"in %s, the banner links to the privacy page and stays up there, since opening it is no answer",
+	async (locale) => {
+		await renderAt("/request-intention", locale);
+
+		const banner = await screen.findByRole("region", {
+			name: copy[locale].privacyChoices,
+		});
+		fireEvent.click(
+			within(banner).getByRole("link", {
+				name: copy[locale].moreAboutPrivacy,
+			}),
+		);
+
+		expect(
+			await screen.findByRole("heading", {
+				level: 1,
+				name: copy[locale].privacyTitle,
+			}),
+		).toBeDefined();
+		expect(
+			screen.getByRole("region", { name: copy[locale].privacyChoices }),
+		).toBeDefined();
+		expect(posthog.get_explicit_consent_status()).toBe("pending");
+	},
+);
+
+test("on the privacy page, Privacy choices in the text brings the banner back", async () => {
+	posthog.opt_out_capturing();
+	await renderAt("/privacy", "en");
+
+	const counting = await screen.findByRole("region", {
+		name: "Counting visits",
+	});
+	fireEvent.click(
+		within(counting).getByRole("button", { name: copy.en.privacyChoices }),
+	);
+
+	expect(
+		await screen.findByRole("region", { name: copy.en.privacyChoices }),
+	).toBeDefined();
+});
 
 test.each(locales)(
 	"in %s, the footer offers Privacy choices",

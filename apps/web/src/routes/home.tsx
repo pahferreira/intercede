@@ -10,7 +10,7 @@ import { Link as RouterLink } from "@tanstack/react-router";
 import { clsx } from "clsx";
 import type { PropsWithChildren, ReactNode } from "react";
 import markOnDark from "../assets/logos/intercede-mark-on-dark.svg";
-import { PrivacyChoicesButton } from "../consent-banner";
+import { PrivacyChoicesButton, PrivacyLink } from "../consent-banner";
 import { OtherLanguageLink } from "../language-toggle";
 import { ButtonLink } from "../ui/ButtonLink";
 import { CandleHalo } from "../ui/CandleHalo";
@@ -428,6 +428,7 @@ export function Home() {
 						</p>
 					</div>
 					<div className="flex flex-wrap items-center gap-space-4">
+						<PrivacyLink />
 						<PrivacyChoicesButton />
 						<OtherLanguageLink />
 					</div>
