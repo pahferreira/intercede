@@ -236,8 +236,9 @@ export function Privacy() {
 				<Section id="who-else" title={titles["who-else"]}>
 					<Paragraph>
 						<Trans>
-							We use services to host Intercede, block spam and count visits.
-							The hosting and visit-counting ones are in the United States.
+							We use services to host Intercede, block spam, count visits and
+							receive email. The hosting and visit-counting ones are in the
+							United States.
 						</Trans>
 					</Paragraph>
 				</Section>

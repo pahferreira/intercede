@@ -58,7 +58,7 @@ const copy = {
 			{
 				heading: "Who else is involved",
 				text: [
-					"We use services to host Intercede, block spam and count visits. The hosting and visit-counting ones are in the United States.",
+					"We use services to host Intercede, block spam, count visits and receive email. The hosting and visit-counting ones are in the United States.",
 				],
 			},
 			{
@@ -124,7 +124,7 @@ const copy = {
 			{
 				heading: "Quem mais participa",
 				text: [
-					"Usamos serviços para hospedar o Intercede, bloquear spam e contar as visitas. Os de hospedagem e de contagem de visitas ficam nos Estados Unidos.",
+					"Usamos serviços para hospedar o Intercede, bloquear spam, contar as visitas e receber e-mails. Os de hospedagem e de contagem de visitas ficam nos Estados Unidos.",
 				],
 			},
 			{
