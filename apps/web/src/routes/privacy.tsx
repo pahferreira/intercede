@@ -29,12 +29,14 @@ type ColumnsProps = {
 
 function Columns(props: ColumnsProps) {
 	return (
-		<div className="md:flex md:justify-center">
-			<div className="hidden md:mr-space-8 md:block md:w-toc md:shrink-0">
+		<div className="lg:flex lg:justify-center">
+			<div className="hidden lg:mr-space-8 lg:block lg:w-toc lg:shrink-0">
 				{props.aside}
 			</div>
-			<div className="min-w-0 md:w-reply">{props.children}</div>
-			<div className="hidden md:block md:w-toc-gutter md:min-w-0 md:shrink-100" />
+			<div className="mx-auto min-w-0 max-w-reply lg:mx-0 lg:w-reply">
+				{props.children}
+			</div>
+			<div className="hidden lg:block lg:w-toc-gutter lg:min-w-0 lg:shrink-100" />
 		</div>
 	);
 }

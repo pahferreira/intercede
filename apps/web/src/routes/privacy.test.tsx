@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { renderAt } from "../../test/render";
 
@@ -141,6 +141,50 @@ const locales = ["en", "pt-BR"] as const;
 
 const privacyEmail = "contact@useintercede.app";
 
+const sectionIds = [
+	"in-short",
+	"what-you-write",
+	"how-long-it-stays",
+	"automatic-checking",
+	"your-browser",
+	"counting-visits",
+	"who-else",
+	"contact",
+];
+
+const sectionHeight = 400;
+
+const { getBoundingClientRect } = Element.prototype;
+
+function scrollTo(sectionId: string) {
+	const top = sectionIds.indexOf(sectionId) * sectionHeight;
+	Element.prototype.getBoundingClientRect = function (this: Element) {
+		const index = sectionIds.indexOf(this.id);
+		return index < 0
+			? getBoundingClientRect.call(this)
+			: new DOMRect(0, index * sectionHeight - top, 640, sectionHeight);
+	};
+}
+
+function scrollToEnd() {
+	const pageHeight = sectionIds.length * sectionHeight;
+	Object.defineProperty(document.documentElement, "scrollHeight", {
+		configurable: true,
+		get: () => pageHeight,
+	});
+	Object.defineProperty(window, "scrollY", {
+		configurable: true,
+		get: () => pageHeight - window.innerHeight,
+	});
+}
+
+afterEach(() => {
+	Element.prototype.getBoundingClientRect = getBoundingClientRect;
+	Reflect.deleteProperty(window, "scrollY");
+	Reflect.deleteProperty(document.documentElement, "scrollHeight");
+	history.replaceState({}, "", "/");
+});
+
 test.each(locales)(
 	"in %s, /privacy shows the approved privacy copy",
 	async (locale) => {
@@ -195,6 +239,7 @@ test.each(locales)(
 test.each(locales)(
 	"in %s, the page lists its sections and links each one",
 	async (locale) => {
+		scrollTo("in-short");
 		await renderAt("/privacy", locale);
 
 		const contents = await screen.findByRole("navigation", {
@@ -213,6 +258,34 @@ test.each(locales)(
 		expect(links[0]?.getAttribute("aria-current")).toBe("location");
 	},
 );
+
+test("opened at a section, the list marks that section from the start", async () => {
+	scrollTo("contact");
+	await renderAt("/privacy#contact", "en");
+
+	const contents = await screen.findByRole("navigation", {
+		name: copy.en.onThisPage,
+	});
+	const current = await within(contents).findByRole("link", {
+		current: "location",
+	});
+	expect(current.textContent).toBe("Contact");
+});
+
+test("at the end of the page, the list marks the section the Visitor jumped to", async () => {
+	scrollTo("who-else");
+	scrollToEnd();
+	history.replaceState({}, "", "/privacy#who-else");
+	await renderAt("/privacy#who-else", "en");
+
+	const contents = await screen.findByRole("navigation", {
+		name: copy.en.onThisPage,
+	});
+	const current = await within(contents).findByRole("link", {
+		current: "location",
+	});
+	expect(current.textContent).toBe("Who else is involved");
+});
 
 test.each(locales)(
 	"in %s, the footer of another page links to the privacy page",

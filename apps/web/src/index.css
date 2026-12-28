@@ -131,6 +131,7 @@
 	--spacing-*: initial;
 
 	--breakpoint-md: 768px;
+	--breakpoint-lg: 1024px;
 
 	--color-violet: var(--violet);
 	--color-violet-raised: var(--violet-raised);
