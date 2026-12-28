@@ -94,23 +94,25 @@ export const readPrayerCount = async (
 export const recountPrayerCounts = (database: Database) => {
 	return database.transaction(async (tx) => {
 		await tx.execute(sql`
-			with short as (
-				select stored.intention_id
-				from intercession.commitment_counts as stored
-				where stored.intercessors < (
-					select count(distinct visitor_id)
-					from intercession.commitments
-					where intention_id = stored.intention_id
+			with live as (
+				select committed.intention_id, count(distinct committed.visitor_id)::int as visitors
+				from intercession.commitments as committed
+				where exists (
+					select 1 from intercession.commitment_counts as stored
+					where stored.intention_id = committed.intention_id
 				)
+				group by committed.intention_id
+			),
+			short as (
+				select stored.intention_id, live.visitors
+				from intercession.commitment_counts as stored
+				join live on live.intention_id = stored.intention_id
+				where stored.intercessors < live.visitors
 				order by stored.intention_id
-				for update
+				for update of stored
 			)
 			update intercession.commitment_counts as stored
-			set intercessors = greatest(stored.intercessors, (
-				select count(distinct visitor_id)
-				from intercession.commitments
-				where intention_id = stored.intention_id
-			))
+			set intercessors = greatest(stored.intercessors, short.visitors)
 			from short
 			where stored.intention_id = short.intention_id
 		`);
