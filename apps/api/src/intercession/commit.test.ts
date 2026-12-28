@@ -115,6 +115,51 @@ test("a repeat on a later day is a new Commitment", async () => {
 	expect(await commitmentRows()).toHaveLength(2);
 });
 
+const followUpCount = async (intentionId: string, code: string) => {
+	await testDatabase().execute(
+		sql`insert into intentions.intentions (id, code, text, language, status) values (${intentionId}, ${code}, 'For my brother''s new job', 'en', 'published') on conflict do nothing`,
+	);
+	const response = await createTestApp().request(`/api/intentions/${code}`);
+	const body = (await response.json()) as { commitments: number };
+	return body.commitments;
+};
+
+test("a Visitor's first Commitment to an Intention raises its prayer count by one", async () => {
+	await inCatalog(brotherJob, "For my brother's new job");
+	await suggestedTo(visitor, brotherJob);
+	await suggestedTo(otherVisitor, brotherJob);
+
+	await commit([brotherJob]);
+	expect(await followUpCount(brotherJob, "INT-7K3QD")).toBe(1);
+
+	await commit([brotherJob], otherVisitor);
+	expect(await followUpCount(brotherJob, "INT-7K3QD")).toBe(2);
+});
+
+test("committing again, the same day or a later one, leaves the prayer count as it was", async () => {
+	await inCatalog(brotherJob, "For my brother's new job");
+	await suggestedTo(visitor, brotherJob);
+	await commit([brotherJob]);
+	await testDatabase().execute(
+		sql`update intercession.commitments set committed_on = committed_on - 1`,
+	);
+
+	await commit([brotherJob, brotherJob]);
+	await commit([brotherJob]);
+
+	expect(await commitmentRows()).toHaveLength(2);
+	expect(await followUpCount(brotherJob, "INT-7K3QD")).toBe(1);
+});
+
+test("a rejected batch leaves the prayer count as it was", async () => {
+	await inCatalog(brotherJob, "For my brother's new job");
+	await suggestedTo(visitor, brotherJob);
+
+	await commit([brotherJob, motherSurgery]);
+
+	expect(await followUpCount(brotherJob, "INT-7K3QD")).toBe(0);
+});
+
 const rejectsTheBatch = async (
 	intentionIds: string[],
 	notSuggested: string[],

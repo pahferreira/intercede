@@ -3,7 +3,7 @@ import type { Database } from "../../../platform/database";
 import type { Commitment, CommitmentBatch } from "../../domain/commitment";
 import { suggestionWindowHours } from "../../domain/presentation";
 import { hasNotAgedOut, isOriginal } from "./catalog-store";
-import { catalog, commitments, suggestions } from "./schema";
+import { catalog, commitmentCounts, commitments, suggestions } from "./schema";
 
 export const findCommittable = (
 	database: Database,
@@ -36,19 +36,65 @@ export const recordCommitments = async (
 	database: Database,
 	{ visitorId, intentionIds }: CommitmentBatch,
 ) => {
-	await database
+	// Relies on READ COMMITTED: under REPEATABLE READ the snapshot is taken at findCommittable, before this lock, and the guard stops working.
+	await database.execute(
+		sql`select pg_advisory_xact_lock(hashtext(${visitorId}))`,
+	);
+	const earlier = await database
+		.selectDistinct({ intentionId: commitments.intentionId })
+		.from(commitments)
+		.where(
+			and(
+				eq(commitments.visitorId, visitorId),
+				inArray(commitments.intentionId, intentionIds),
+			),
+		);
+	const recorded = await database
 		.insert(commitments)
 		.values(intentionIds.map((intentionId) => ({ visitorId, intentionId })))
-		.onConflictDoNothing();
+		.onConflictDoNothing()
+		.returning({ intentionId: commitments.intentionId });
+	const committedBefore = new Set(earlier.map((row) => row.intentionId));
+	const firstTime = recorded.filter(
+		(row) => !committedBefore.has(row.intentionId),
+	);
+	if (firstTime.length === 0) return;
+	await database
+		.insert(commitmentCounts)
+		.values(
+			firstTime.map(({ intentionId }) => ({ intentionId, intercessors: 1 })),
+		)
+		.onConflictDoUpdate({
+			target: commitmentCounts.intentionId,
+			set: { intercessors: sql`${commitmentCounts.intercessors} + 1` },
+		});
 };
 
-export const countCommittedVisitors = async (
+export const readPrayerCount = async (
 	database: Database,
 	intentionId: string,
 ) => {
-	const [counted] = await database
+	const stored = database
+		.select({ intercessors: commitmentCounts.intercessors })
+		.from(commitmentCounts)
+		.where(eq(commitmentCounts.intentionId, intentionId));
+	const live = database
 		.select({ visitors: countDistinct(commitments.visitorId) })
 		.from(commitments)
 		.where(eq(commitments.intentionId, intentionId));
-	return counted?.visitors ?? 0;
+	const [counted] = await database.execute<{ intercessors: number }>(
+		sql`select greatest(coalesce((${stored}), 0), (${live}))::int as intercessors`,
+	);
+	return counted?.intercessors ?? 0;
+};
+
+export const recountPrayerCounts = (database: Database) => {
+	return database.execute(sql`
+		insert into intercession.commitment_counts as stored (intention_id, intercessors)
+		select intention_id, count(distinct visitor_id)
+		from intercession.commitments
+		group by intention_id
+		on conflict (intention_id) do update
+		set intercessors = greatest(stored.intercessors, excluded.intercessors)
+	`);
 };

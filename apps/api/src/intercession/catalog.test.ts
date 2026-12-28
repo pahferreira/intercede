@@ -4,6 +4,7 @@ import { createTestApp } from "../../test/app";
 import { testDatabase } from "../../test/database";
 import { createTestSweep, createTestSweeperHandler } from "../../test/sweep";
 import { createArchiveAgedOut, type Language } from "../intentions";
+import { recordCommitments } from "./adapters/persistence/commitment-store";
 import { catalog } from "./adapters/persistence/schema";
 import { type Embed, embeddingDimensions } from "./application/embed";
 import type { Translate } from "./application/translate";
@@ -365,9 +366,10 @@ test("an archived Intention keeps its text and its follow-up still shows it with
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
 	const { intentionId } = await publishedIntention();
-	await testDatabase().execute(
-		sql`insert into intercession.commitments (visitor_id, intention_id) values (${crypto.randomUUID()}, ${intentionId})`,
-	);
+	await recordCommitments(testDatabase(), {
+		visitorId: crypto.randomUUID(),
+		intentionIds: [intentionId],
+	});
 	await publishedDaysAgo(91);
 	await quietly(createTestSweep());
 	const [{ code } = { code: "" }] = await testDatabase().execute<{
