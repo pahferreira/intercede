@@ -1,9 +1,11 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import type { Database } from "./database";
 import type { ConsumeRateLimit } from "./rate-limit-port";
 import { rateLimitCounters, type rateLimitedActions } from "./schema";
 
 type Env = Record<string, string | undefined>;
+
+const rateLimitWindowsKeptDays = 2;
 
 export const positiveIntegerSetting = (
 	env: Env,
@@ -139,4 +141,17 @@ export const createMostNeededLimit = (
 		per: "hour",
 		limit: mostNeededPerHour(env),
 	});
+};
+
+export const removeExpiredRateLimitWindows = async (database: Database) => {
+	const removed = await database
+		.delete(rateLimitCounters)
+		.where(
+			lt(
+				rateLimitCounters.windowStart,
+				sql`now() - make_interval(days => ${rateLimitWindowsKeptDays})`,
+			),
+		)
+		.returning({ subject: rateLimitCounters.subject });
+	return removed.length;
 };

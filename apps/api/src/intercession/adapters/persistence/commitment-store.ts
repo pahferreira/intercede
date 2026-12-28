@@ -1,7 +1,8 @@
-import { and, countDistinct, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, countDistinct, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import type { Database } from "../../../platform/database";
 import type { Commitment, CommitmentBatch } from "../../domain/commitment";
 import { suggestionWindowHours } from "../../domain/presentation";
+import { visitorHistoryKeptDays } from "../../domain/visitor-history";
 import { hasNotAgedOut, isOriginal } from "./catalog-store";
 import { catalog, commitmentCounts, commitments, suggestions } from "./schema";
 
@@ -97,4 +98,17 @@ export const recountPrayerCounts = (database: Database) => {
 		on conflict (intention_id) do update
 		set intercessors = greatest(stored.intercessors, excluded.intercessors)
 	`);
+};
+
+export const removeAgedCommitments = async (database: Database) => {
+	const removed = await database
+		.delete(commitments)
+		.where(
+			lt(
+				commitments.committedAt,
+				sql`now() - make_interval(days => ${visitorHistoryKeptDays})`,
+			),
+		)
+		.returning({ visitorId: commitments.visitorId });
+	return removed.length;
 };

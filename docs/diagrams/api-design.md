@@ -457,7 +457,7 @@ sequenceDiagram
     end
 ```
 
-## 7. Sequence: sweeper archives aged-out Intentions and keeps the Catalog in step
+## 7. Sequence: sweeper archives aged-out Intentions, keeps the Catalog in step and removes old history
 
 ```mermaid
 sequenceDiagram
@@ -467,6 +467,7 @@ sequenceDiagram
     participant AR as archive-aged-out.ts (Intentions)
     participant DO as drain-outbox.ts (Intentions)
     participant K as keep-catalog-in-step.ts (Intercession)
+    participant RH as remove-aged-visitor-history.ts (Intercession)
     participant E as TitanEmbedder
     participant DB as Postgres
 
@@ -489,7 +490,10 @@ sequenceDiagram
             DO->>DB: UPDATE outbox SET processed_at = now()
         end
     end
-    SW->>SW: log "A archived, N dispatched, M left"
+    SW->>RH: removeAgedVisitorHistory()
+    RH->>DB: BEGIN; UPSERT commitment_counts = greatest(stored, count distinct visitors);<br/>DELETE commitments WHERE committed_at < now() - 90 days;<br/>DELETE suggestions WHERE suggested_at < now() - 90 days; COMMIT
+    SW->>DB: DELETE rate_limit_counters WHERE window_start < now() - 2 days
+    SW->>SW: log "A archived, N dispatched, M left, S, C and W removed"
     opt M > 0
         SW-->>EB: fail, so Lambda retries (two more attempts by default)
     end

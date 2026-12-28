@@ -44,6 +44,7 @@ export const suggestions = intercessionSchema.table(
 			table.intentionId,
 			table.suggestedAt,
 		),
+		index("suggestions_suggested_at_idx").on(table.suggestedAt),
 	],
 );
 
@@ -63,6 +64,7 @@ export const commitments = intercessionSchema.table(
 		primaryKey({
 			columns: [table.visitorId, table.intentionId, table.committedOn],
 		}),
+		index("commitments_committed_at_idx").on(table.committedAt),
 	],
 );
 
