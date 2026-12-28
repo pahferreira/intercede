@@ -105,6 +105,7 @@ const config: Partial<PostHogConfig> = {
 	api_host: "/ingest",
 	opt_out_capturing_by_default: true,
 	cookieless_mode: "on_reject",
+	persistence: "cookie",
 	capture_exceptions: true,
 	disable_session_recording: true,
 	autocapture: false,
