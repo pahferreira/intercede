@@ -95,7 +95,7 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
   - The composite key allows one per Visitor per Intention per UTC day (insert with `ON CONFLICT DO NOTHING`). A batch holds up to 20 ids.
   - Files: `commitment-store.ts`, `apps/api/src/intercession/domain/commitment.ts`, migration 0006.
 - **Commitment count** (`intercession.commitment_counts`):
-  - The prayer count on the follow-up page: the number of distinct Visitors who committed to the Intention. A missing row means 0.
+  - The prayer count on the follow-up page: the number of distinct Visitors who committed to the Intention. A missing row means 0. The follow-up shows the larger of this and the distinct Visitors in the Commitment rows still kept.
   - Kept beside the Catalog, not in it, so it survives archiving (ADR-0005). Raised by one inside the Commit transaction when a Visitor commits to an Intention for the first time. Each sweep recounts it from the Commitments and keeps the larger number.
   - Migration 0009 filled it from the Commitments that existed then. Most Needed and ranking still count Commitment rows.
   - Files: `commitment-store.ts`, migration 0009.
@@ -116,5 +116,5 @@ Points worth knowing:
 - The Requester-to-Intention link is absent on purpose: `intentions` has no `visitor_id`. The browser keeps its own Intention Codes in `localStorage` (`apps/web/src/follow-ups.ts`).
 - The Intentions context never reads Intercession tables. It gets the Commitment count through `createCountCommitments`, exported from `apps/api/src/intercession/index.ts` and wired in `apps/api/src/handlers/api.ts`.
 - Suggestions and Commitments outlive their Catalog entry, which is why the Catalog side of those links is zero-or-one (`|o`).
-- The Catalog has no counters. The follow-up count is stored in `commitment_counts`; ranking and Most Needed count the `suggestions` and `commitments` tables at query time.
+- The Catalog has no counters. The follow-up count is stored in `commitment_counts`, with the live Commitment count as a floor; ranking and Most Needed count the `suggestions` and `commitments` tables at query time.
 - IDs are UUIDv4 (`gen_random_uuid()`, `randomUUID()`), not the UUIDv7 that ADR-0003 describes.

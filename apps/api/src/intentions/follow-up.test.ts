@@ -58,6 +58,10 @@ const backfillCounts = async () => {
 	await testDatabase().execute(sql.raw(backfill));
 };
 
+const commitmentsRemoved = async () => {
+	await testDatabase().execute(sql`delete from intercession.commitments`);
+};
+
 const computedCounts = () => {
 	return testDatabase().execute<{ intention_id: string; visitors: number }>(
 		sql`select intention_id, count(distinct visitor_id)::int as visitors from intercession.commitments group by intention_id`,
@@ -98,6 +102,7 @@ test("the migration gives every Intention the count of distinct Visitors its Com
 	);
 
 	await backfillCounts();
+	await commitmentsRemoved();
 
 	for (const [code, id] of [
 		["INT-7K3QD", brotherJob],
@@ -122,6 +127,7 @@ test("a sweep raises a prayer count that is short of the distinct Visitors its C
 	await committed(uncounted, "9e1b7c3d-2a4f-4d6e-8b0c-1f3a5e7d9c24");
 
 	await createTestSweep()();
+	await commitmentsRemoved();
 
 	expect(await (await followUp("INT-7K3QD")).json()).toMatchObject({
 		commitments: 2,
@@ -140,6 +146,22 @@ test("a sweep never lowers a prayer count whose Commitments are gone", async () 
 
 	expect(await (await followUp("INT-7K3QD")).json()).toMatchObject({
 		commitments: 3,
+	});
+});
+
+test("a Commitment recorded without raising the stored count still shows before the next sweep", async () => {
+	const brotherJob = await stored("INT-7K3QD");
+	const uncounted = await stored("INT-9P4WT");
+	await counted(brotherJob, 1);
+	await committed(brotherJob, "5d0c2a8e-7b1f-4c3e-9a6d-2f4b8c1e0a37");
+	await committed(brotherJob, "9e1b7c3d-2a4f-4d6e-8b0c-1f3a5e7d9c24");
+	await committed(uncounted, "9e1b7c3d-2a4f-4d6e-8b0c-1f3a5e7d9c24");
+
+	expect(await (await followUp("INT-7K3QD")).json()).toMatchObject({
+		commitments: 2,
+	});
+	expect(await (await followUp("INT-9P4WT")).json()).toMatchObject({
+		commitments: 1,
 	});
 });
 

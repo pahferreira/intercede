@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, countDistinct, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Database } from "../../../platform/database";
 import type { Commitment, CommitmentBatch } from "../../domain/commitment";
 import { suggestionWindowHours } from "../../domain/presentation";
@@ -36,6 +36,7 @@ export const recordCommitments = async (
 	database: Database,
 	{ visitorId, intentionIds }: CommitmentBatch,
 ) => {
+	// Relies on READ COMMITTED: under REPEATABLE READ the snapshot is taken at findCommittable, before this lock, and the guard stops working.
 	await database.execute(
 		sql`select pg_advisory_xact_lock(hashtext(${visitorId}))`,
 	);
@@ -69,14 +70,21 @@ export const recordCommitments = async (
 		});
 };
 
-export const countCommittedVisitors = async (
+export const readPrayerCount = async (
 	database: Database,
 	intentionId: string,
 ) => {
-	const [counted] = await database
+	const stored = database
 		.select({ intercessors: commitmentCounts.intercessors })
 		.from(commitmentCounts)
 		.where(eq(commitmentCounts.intentionId, intentionId));
+	const live = database
+		.select({ visitors: countDistinct(commitments.visitorId) })
+		.from(commitments)
+		.where(eq(commitments.intentionId, intentionId));
+	const [counted] = await database.execute<{ intercessors: number }>(
+		sql`select greatest(coalesce((${stored}), 0), (${live}))::int as intercessors`,
+	);
 	return counted?.intercessors ?? 0;
 };
 
