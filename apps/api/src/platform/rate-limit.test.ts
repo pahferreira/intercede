@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
+import { sql } from "drizzle-orm";
 import { testDatabase } from "../../test/database";
+import { createTestSweep } from "../../test/sweep";
 import {
 	createRateLimit,
 	mostNeededPerHour,
@@ -106,3 +108,39 @@ test.each(["0", "-1", "2.5", "three"])(
 		).toThrow("SUBMISSIONS_PER_VISITOR_PER_DAY");
 	},
 );
+
+const windowStartedAgo = async (subject: string, age: string) => {
+	await testDatabase().execute(
+		sql`insert into platform.rate_limit_counters (action, subject, window_start, count) values ('submission', ${subject}, now() - ${age}::interval, 1)`,
+	);
+};
+
+const keptWindows = async () => {
+	return [
+		...(await testDatabase().execute<{ subject: string }>(
+			sql`select subject from platform.rate_limit_counters order by subject`,
+		)),
+	].map((row) => row.subject);
+};
+
+test("a sweep removes rate limit windows that started more than 2 days ago and keeps the rest", async () => {
+	await windowStartedAgo("expired", "2 days 1 minute");
+	await windowStartedAgo("kept", "1 day 23 hours 59 minutes");
+
+	await createTestSweep()();
+
+	expect(await keptWindows()).toEqual(["kept"]);
+});
+
+test("a sweep leaves the current window's limit in force", async () => {
+	const consume = createRateLimit(testDatabase(), {
+		action: "submission",
+		per: "day",
+		limit: 1,
+	});
+	await consume(visitor);
+
+	await createTestSweep()();
+
+	expect(await consume(visitor)).toBe(false);
+});

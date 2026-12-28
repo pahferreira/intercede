@@ -243,7 +243,7 @@ test("each tick logs how many Intentions it archived, how many events it dispatc
 		await createTestSweep({ embed: embeddingUnavailable })();
 
 		expect(info).toHaveBeenCalledWith(
-			"sweeper tick: 0 Intentions archived, 0 events dispatched, 2 left for the next tick",
+			"sweeper tick: 0 Intentions archived, 0 events dispatched, 2 left for the next tick, 0 Suggestions, 0 Commitments and 0 rate limit windows removed",
 		);
 	} finally {
 		info.mockRestore();
@@ -396,7 +396,7 @@ test("a tick that archives one Intention logs it in the singular", async () => {
 		await createTestSweep()();
 
 		expect(info).toHaveBeenCalledWith(
-			"sweeper tick: 1 Intention archived, 1 events dispatched, 0 left for the next tick",
+			"sweeper tick: 1 Intention archived, 1 events dispatched, 0 left for the next tick, 0 Suggestions, 0 Commitments and 0 rate limit windows removed",
 		);
 	} finally {
 		info.mockRestore();
