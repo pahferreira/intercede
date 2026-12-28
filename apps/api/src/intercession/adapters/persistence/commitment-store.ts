@@ -36,6 +36,9 @@ export const recordCommitments = async (
 	database: Database,
 	{ visitorId, intentionIds }: CommitmentBatch,
 ) => {
+	await database.execute(
+		sql`select pg_advisory_xact_lock(hashtext(${visitorId}))`,
+	);
 	const earlier = await database
 		.selectDistinct({ intentionId: commitments.intentionId })
 		.from(commitments)
@@ -75,4 +78,15 @@ export const countCommittedVisitors = async (
 		.from(commitmentCounts)
 		.where(eq(commitmentCounts.intentionId, intentionId));
 	return counted?.intercessors ?? 0;
+};
+
+export const recountPrayerCounts = (database: Database) => {
+	return database.execute(sql`
+		insert into intercession.commitment_counts as stored (intention_id, intercessors)
+		select intention_id, count(distinct visitor_id)
+		from intercession.commitments
+		group by intention_id
+		on conflict (intention_id) do update
+		set intercessors = greatest(stored.intercessors, excluded.intercessors)
+	`);
 };
