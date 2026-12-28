@@ -8,7 +8,11 @@ import {
 } from "@tanstack/react-router";
 import markOnDark from "./assets/logos/intercede-mark-on-dark.svg";
 import { isChatOpen } from "./chat";
-import { ConsentBanner, PrivacyChoicesButton } from "./consent-banner";
+import {
+	ConsentBanner,
+	PrivacyChoicesButton,
+	PrivacyLink,
+} from "./consent-banner";
 import { useOnline } from "./hooks/useOnline";
 import { LanguageToggle } from "./language-toggle";
 import { Link } from "./ui/Link";
@@ -53,7 +57,8 @@ export function Layout() {
 				<Outlet />
 			</main>
 			{!isHome && (
-				<footer className="mt-auto flex justify-center pt-space-6">
+				<footer className="mt-auto flex flex-wrap justify-center gap-space-2 pt-space-6">
+					<PrivacyLink />
 					<PrivacyChoicesButton />
 				</footer>
 			)}

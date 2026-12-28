@@ -1,4 +1,5 @@
 import type { CaptureResult, PostHogConfig } from "posthog-js";
+import { readStoredJson } from "./stored-json";
 
 const rejectionReasons = [
 	"spam",
@@ -57,6 +58,8 @@ type PostHogClient = {
 	opt_out_capturing: () => unknown;
 	reset: () => unknown;
 	get_explicit_consent_status: () => ConsentStatus;
+	get_distinct_id: () => string;
+	persistence?: { register: (properties: Record<string, unknown>) => unknown };
 };
 
 const followUpPath = /\/intention\/[^/?#\s"]+/g;
@@ -105,6 +108,7 @@ const config: Partial<PostHogConfig> = {
 	api_host: "/ingest",
 	opt_out_capturing_by_default: true,
 	cookieless_mode: "on_reject",
+	persistence: "cookie",
 	capture_exceptions: true,
 	disable_session_recording: true,
 	autocapture: false,
@@ -144,7 +148,38 @@ export function initAnalytics(key: string | undefined, client: PostHogClient) {
 		return;
 	}
 	client.init(key, config);
+	forgetStorageFromBeforeCookieOnly(key, client);
 	posthog = client;
+}
+
+function storedIdentity(stored: unknown) {
+	if (typeof stored !== "object" || stored === null) {
+		return undefined;
+	}
+	const { distinct_id, $device_id } = stored as Record<string, unknown>;
+	return typeof distinct_id === "string"
+		? { distinct_id, $device_id }
+		: undefined;
+}
+
+function forgetStorageFromBeforeCookieOnly(key: string, client: PostHogClient) {
+	try {
+		const storageKey = `ph_${key}_posthog`;
+		const stored = localStorage.getItem(storageKey);
+		if (stored === null) {
+			return;
+		}
+		const earlier = storedIdentity(readStoredJson(localStorage, storageKey));
+		if (earlier && client.get_explicit_consent_status() === "granted") {
+			if (client.get_distinct_id() !== earlier.distinct_id) {
+				client.persistence?.register(earlier);
+			}
+			if (client.get_distinct_id() !== earlier.distinct_id) {
+				return;
+			}
+		}
+		localStorage.removeItem(storageKey);
+	} catch {}
 }
 
 export function track<E extends EventName>(event: E, props: EventProps<E>) {

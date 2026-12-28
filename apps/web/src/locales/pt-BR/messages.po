@@ -68,9 +68,29 @@ msgstr "1Tm 2,1-2"
 msgid "A place where you can share your faith around the world"
 msgstr "Um lugar para compartilhar sua fé com o mundo todo"
 
-#: src/consent-banner.tsx:43
+#: src/routes/privacy.tsx:206
+msgid "a visitor cookie that lasts one year"
+msgstr "um cookie de visitante, que dura um ano"
+
+#: src/routes/privacy.tsx:157
+msgid "Accepted intentions are shown to people who come to pray, and may be translated automatically."
+msgstr "Quando sua intenção é aceita, ela é mostrada a quem vem rezar e pode ser traduzida automaticamente."
+
+#: src/routes/privacy.tsx:170
+msgid "After 90 days an intention is no longer shown to people praying. We keep its text, and its follow-up link keeps working."
+msgstr "Depois de 90 dias, a intenção deixa de ser mostrada a quem reza. Nós guardamos o texto, e o link de acompanhamento continua funcionando."
+
+#: src/consent-banner.tsx:48
 msgid "Allow"
 msgstr "Permitir"
+
+#: src/routes/privacy.tsx:181
+msgid "An AI service run by Amazon in the United States reads every text sent, including ones we don’t accept, and what is written in the chat."
+msgstr "Um serviço de inteligência artificial da Amazon, nos Estados Unidos, lê todo texto enviado, inclusive os que não aceitamos, e também o que é escrito no chat."
+
+#: src/routes/privacy.tsx:176
+msgid "Anyone who has the link can open it."
+msgstr "Qualquer pessoa que tenha o link pode abri-lo."
 
 #: src/routes/home.tsx:160
 msgid "As one candle lights another, may your <0>sincere prayer</0> set the world on fire with love, and make us, the Church, \"of one heart and mind\" <1>(Acts 4:32)</1>."
@@ -80,6 +100,10 @@ msgstr "Como uma vela que acende a outra, que a sua <0>oração sincera</0> ince
 #: src/routes/pray.tsx:142
 msgid "Ask for prayer"
 msgstr "Pedir oração"
+
+#: src/routes/privacy.tsx:81
+msgid "Automatic checking"
+msgstr "Verificação automática"
 
 #: src/routes/pray.tsx:216
 msgid "Be the first to ask for prayer"
@@ -109,6 +133,10 @@ msgstr "Intenções assumidas"
 msgid "Committing…"
 msgstr "Salvando…"
 
+#: src/routes/privacy.tsx:85
+msgid "Contact"
+msgstr "Contato"
+
 #: src/routes/pray.tsx:74
 msgid "Copied"
 msgstr "Copiado"
@@ -129,11 +157,15 @@ msgstr "Não foi possível salvar seu compromisso."
 msgid "Couldn't verify, try again."
 msgstr "Não foi possível verificar. Tente novamente."
 
+#: src/routes/privacy.tsx:83
+msgid "Counting visits"
+msgstr "Contagem de visitas"
+
 #: src/routes/pray.tsx:79
 msgid "Dismiss"
 msgstr "Fechar"
 
-#: src/consent-banner.tsx:46
+#: src/consent-banner.tsx:51
 msgid "Don't allow"
 msgstr "Não permitir"
 
@@ -152,6 +184,10 @@ msgstr "Pelas comunidades e grupos católicos"
 #: src/routes/pray.tsx:136
 msgid "For example: {firstSample}"
 msgstr "Por exemplo: {firstSample}"
+
+#: src/routes/privacy.tsx:247
+msgid "For privacy questions, write to:"
+msgstr "Para dúvidas sobre privacidade, escreva para:"
 
 #: src/routes/useEntryForm.ts:9
 msgid "For the families"
@@ -177,6 +213,10 @@ msgstr "Ocultar original"
 msgid "Hide original in {language}"
 msgstr "Ocultar original em {language}"
 
+#: src/routes/privacy.tsx:80
+msgid "How long it stays"
+msgstr "Por quanto tempo fica"
+
 #: src/routes/home.tsx:183
 msgid "https://www.vatican.va/archive/ENG0015/__P98.HTM"
 msgstr "https://www.vatican.va/archive/cathechism_po/index_new/p4s1cap1_2566-2649_po.html"
@@ -188,6 +228,14 @@ msgstr "Eu me comprometo!"
 #: src/routes/pray.tsx:208
 msgid "I couldn't find a close match. These are still waiting for prayer:"
 msgstr "Não encontrei nada muito próximo. Estas intenções ainda esperam por oração:"
+
+#: src/routes/privacy.tsx:224
+msgid "If you allow it, we also use another cookie to recognise your browser. Analytics never include anything you write."
+msgstr "Se você permitir, também usamos outro cookie para reconhecer seu navegador. A análise nunca inclui nada do que você escreve."
+
+#: src/routes/privacy.tsx:78
+msgid "In short"
+msgstr "Em resumo"
 
 #: src/routes/pray.tsx:60
 msgid "Intention {code}"
@@ -229,11 +277,15 @@ msgstr "Link não encontrado"
 msgid "Looking for intentions…"
 msgstr "Procurando intenções…"
 
+#: src/consent-banner.tsx:43
+msgid "More about privacy"
+msgstr "Saiba mais sobre privacidade"
+
 #: src/routes/home.tsx:224
 msgid "Need prayer?"
 msgstr "Precisa de oração?"
 
-#: src/layout.tsx:33
+#: src/layout.tsx:37
 #: src/routes/committed.tsx:41
 #: src/routes/pray.tsx:275
 msgid "New search"
@@ -255,6 +307,10 @@ msgstr "Não enviada."
 msgid "Nothing left to pray for"
 msgstr "Nenhuma intenção esperando por oração"
 
+#: src/routes/privacy.tsx:117
+msgid "On this page"
+msgstr "Nesta página"
+
 #: src/routes/home.tsx:108
 #: src/routes/home.tsx:427
 msgid "One candle lights another."
@@ -267,6 +323,10 @@ msgstr "Missão"
 #: src/routes/home.tsx:146
 msgid "Our motivation"
 msgstr "Motivação"
+
+#: src/routes/privacy.tsx:163
+msgid "Please don’t include full names or details that identify someone."
+msgstr "Por favor, não inclua nomes completos nem detalhes que identifiquem alguém."
 
 #: src/ui/TranslationFooter.tsx:15
 msgid "Portuguese"
@@ -287,8 +347,13 @@ msgstr "Rezar pelos Outros"
 msgid "Pray for someone too"
 msgstr "Reze por alguém também"
 
-#: src/consent-banner.tsx:31
-#: src/consent-banner.tsx:69
+#: src/consent-banner.tsx:85
+#: src/routes/privacy.tsx:99
+msgid "Privacy"
+msgstr "Privacidade"
+
+#: src/consent-banner.tsx:32
+#: src/consent-banner.tsx:74
 msgid "Privacy choices"
 msgstr "Escolhas de privacidade"
 
@@ -402,6 +467,10 @@ msgstr "Conte-me mais ou refine sua busca…"
 msgid "Tell me more…"
 msgstr "Conte-me mais…"
 
+#: src/routes/privacy.tsx:200
+msgid "the intentions you are praying for"
+msgstr "as intenções pelas quais você está rezando"
+
 #: src/routes/home.tsx:403
 msgid "Therefore, confess your sins to one another and <0>pray for one another</0>, that you may be healed. The fervent prayer of a righteous person is very powerful."
 msgstr "Confessem mutuamente os próprios pecados e <0>rezem uns pelos outros</0>, para serem curados. A oração do justo, feita com insistência, tem muita força."
@@ -414,9 +483,17 @@ msgstr "Estas intenções são as que mais esperam por alguém que reze por elas
 msgid "This intention is no longer being suggested"
 msgstr "Esta intenção não está mais sendo sugerida"
 
+#: src/routes/privacy.tsx:230
+msgid "To change your choice, use <0>Privacy choices</0>."
+msgstr "Para mudar sua escolha, use <0>Escolhas de privacidade</0>."
+
 #: src/ui/TranslationFooter.tsx:40
 msgid "Translated from {language}"
 msgstr "Traduzido do {language}"
+
+#: src/routes/privacy.tsx:107
+msgid "Updated {updated}"
+msgstr "Atualizado em {updated}"
 
 #: src/routes/submit.tsx:33
 msgid "Use only a first name or initials, and leave out contact details."
@@ -426,25 +503,57 @@ msgstr "Use apenas o primeiro nome ou as iniciais, e não inclua dados de contat
 msgid "Want to pray for someone?"
 msgstr "Quer rezar por alguém?"
 
+#: src/routes/privacy.tsx:218
+msgid "We always count visits without cookies, even if you decline analytics."
+msgstr "Sempre contamos as visitas sem cookies, mesmo se você não permitir a análise."
+
 #: src/routes/submit.tsx:74
 msgid "We couldn't check your intention right now. Please try again in a moment."
 msgstr "Não conseguimos verificar sua intenção agora. Tente novamente em instantes."
 
-#: src/consent-banner.tsx:36
-msgid "We count visits anonymously to improve Intercede. May we remember this device between visits? Nothing you write is ever included."
-msgstr "Contamos as visitas de forma anônima para melhorar o Intercede. Podemos lembrar este dispositivo entre visitas? Nada do que você escreve é incluído."
+#: src/consent-banner.tsx:37
+msgid "We count visits without cookies to improve Intercede. May we remember this device between visits? Nothing you write is ever included."
+msgstr "Contamos as visitas sem cookies para melhorar o Intercede. Podemos lembrar este dispositivo entre visitas? Nada do que você escreve é incluído."
+
+#: src/routes/privacy.tsx:149
+msgid "We don’t ask who you are. We don’t store your name, email or IP address with your intention."
+msgstr "Não pedimos que você diga quem é. Não guardamos seu nome, e-mail ou endereço IP junto com a sua intenção."
+
+#: src/routes/privacy.tsx:210
+msgid "We keep, for 90 days, the history of which intentions this browser was shown and prayed for."
+msgstr "Guardamos por 90 dias o histórico de quais intenções este navegador mostrou e por quais você rezou."
+
+#: src/routes/privacy.tsx:238
+msgid "We use services to host Intercede, block spam, count visits and receive email. The hosting and visit-counting ones are in the United States."
+msgstr "Usamos serviços para hospedar o Intercede, bloquear spam, contar as visitas e receber e-mails. Os de hospedagem e de contagem de visitas ficam nos Estados Unidos."
 
 #: src/ui/Hero.tsx:7
 msgid "Welcome to"
 msgstr "Bem-vindo ao"
 
+#: src/routes/privacy.tsx:102
+msgid "What Intercede keeps, for how long, and who else is involved."
+msgstr "O que o Intercede guarda, por quanto tempo e quem mais participa."
+
+#: src/routes/privacy.tsx:82
+msgid "What stays in your browser"
+msgstr "O que fica no seu navegador"
+
 #: src/routes/pray.tsx:127
 msgid "What would you like to pray for today?"
 msgstr "Pelo que você quer interceder hoje?"
 
+#: src/routes/privacy.tsx:79
+msgid "What you write"
+msgstr "O que você escreve"
+
 #: src/routes/home.tsx:111
 msgid "Where <0>faith is shared</0> and intentions are answered. A place to entrust your most personal requests, and to make a difference in the intentions of people you have never met."
 msgstr "Onde <0>a fé é compartilhada</0> e as intenções são alcançadas. Um lugar para confiar seus pedidos mais íntimos e fazer a diferença nas intenções de quem você nunca conheceu."
+
+#: src/routes/privacy.tsx:84
+msgid "Who else is involved"
+msgstr "Quem mais participa"
 
 #: src/routes/home.tsx:314
 #: src/routes/most-needed.tsx:56
@@ -467,7 +576,7 @@ msgstr "Você se comprometeu a rezar por estas intenções:"
 msgid "You're already praying for everyone here. Thank you."
 msgstr "Você já está rezando por todos aqui. Obrigado."
 
-#: src/layout.tsx:46
+#: src/layout.tsx:50
 msgid "You're offline. Sending and committing will come back when you reconnect."
 msgstr "Você está offline. Você poderá enviar e se comprometer de novo quando se reconectar."
 
@@ -480,6 +589,14 @@ msgstr "Você atingiu o limite de intenções de hoje. Volte amanhã ou vá reza
 msgid "You've searched a lot today. Come back later. Meanwhile, the intentions you committed to are waiting for your prayer."
 msgstr "Você já buscou bastante hoje. Volte mais tarde. Enquanto isso, as intenções com que você se comprometeu esperam pela sua oração."
 
+#: src/routes/privacy.tsx:203
+msgid "your analytics choice"
+msgstr "sua escolha sobre a análise de visitas"
+
+#: src/routes/privacy.tsx:190
+msgid "Your browser keeps:"
+msgstr "Seu navegador guarda:"
+
 #: src/routes/follow-up.tsx:16
 msgid "Your intention"
 msgstr "Sua intenção"
@@ -487,3 +604,11 @@ msgstr "Sua intenção"
 #: src/routes/submit.tsx:66
 msgid "Your intention can't be published yet:"
 msgstr "Sua intenção ainda não pode ser publicada:"
+
+#: src/routes/privacy.tsx:194
+msgid "your language"
+msgstr "o idioma escolhido"
+
+#: src/routes/privacy.tsx:197
+msgid "your recent requests and their codes"
+msgstr "seus pedidos recentes e os códigos deles"

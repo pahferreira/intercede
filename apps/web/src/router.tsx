@@ -14,6 +14,7 @@ import { FollowUp } from "./routes/follow-up";
 import { Home } from "./routes/home";
 import { MostNeeded } from "./routes/most-needed";
 import { Pray } from "./routes/pray";
+import { Privacy } from "./routes/privacy";
 import { Submit } from "./routes/submit";
 
 export type RouterContext = {
@@ -67,6 +68,12 @@ const followUpRoute = createRoute({
 	component: FollowUp,
 });
 
+const privacyRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/privacy",
+	component: Privacy,
+});
+
 const devRoutes = import.meta.env.DEV
 	? [
 			createRoute({
@@ -87,6 +94,7 @@ const routeTree = rootRoute.addChildren([
 	committedRoute,
 	mostNeededRoute,
 	followUpRoute,
+	privacyRoute,
 	...devRoutes,
 ]);
 

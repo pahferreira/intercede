@@ -27,4 +27,8 @@ export class FakePostHog {
 	get_explicit_consent_status() {
 		return this.status;
 	}
+
+	get_distinct_id() {
+		return "fake-distinct-id";
+	}
 }
