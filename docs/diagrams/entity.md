@@ -96,7 +96,7 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
   - Files: `commitment-store.ts`, `apps/api/src/intercession/domain/commitment.ts`, migration 0006.
 - **Commitment count** (`intercession.commitment_counts`):
   - The prayer count on the follow-up page: the number of distinct Visitors who committed to the Intention. A missing row means 0.
-  - Kept beside the Catalog, not in it, so it survives archiving (ADR-0005). Raised by one inside the Commit transaction when a Visitor commits to an Intention for the first time.
+  - Kept beside the Catalog, not in it, so it survives archiving (ADR-0005). Raised by one inside the Commit transaction when a Visitor commits to an Intention for the first time. Each sweep recounts it from the Commitments and keeps the larger number.
   - Migration 0009 filled it from the Commitments that existed then. Most Needed and ranking still count Commitment rows.
   - Files: `commitment-store.ts`, migration 0009.
 - **Rate limit counter** (`platform.rate_limit_counters`): a fixed-window counter with four actions.

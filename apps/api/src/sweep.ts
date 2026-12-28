@@ -1,6 +1,7 @@
 import { createArchiveAgedOut, createDrainOutbox } from "./intentions";
 import {
 	createKeepCatalogInStep,
+	createRecountPrayerCounts,
 	type Embed,
 	type Translate,
 } from "./intercession";
@@ -22,6 +23,7 @@ export const createSweep = ({
 }: SweepDependencies) => {
 	const archiveAgedOut = createArchiveAgedOut(database);
 	const drainOutbox = createDrainOutbox(database);
+	const recountPrayerCounts = createRecountPrayerCounts(database);
 	const keepCatalogInStep = createKeepCatalogInStep({
 		database,
 		embed,
@@ -34,6 +36,7 @@ export const createSweep = ({
 			const { dispatched, pending } = await drainOutbox((event) =>
 				keepCatalogInStep(event, analytics),
 			);
+			await recountPrayerCounts();
 			console.info(
 				`sweeper tick: ${archived} ${archived === 1 ? "Intention" : "Intentions"} archived, ${dispatched} events dispatched, ${pending} left for the next tick`,
 			);
