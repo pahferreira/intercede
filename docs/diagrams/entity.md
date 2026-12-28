@@ -64,7 +64,6 @@ erDiagram
     CATALOG_ENTRY |o--o{ SUGGESTION : "shown to Intercessor"
     CATALOG_ENTRY |o--o{ COMMITMENT : "prayed for"
     INTENTION ||--o| COMMITMENT_COUNT : "counted by"
-    COMMITMENT ||--o| COMMITMENT_COUNT : "first per Visitor raises"
     VISITOR ||--o{ SUGGESTION : "receives"
     VISITOR ||--o{ COMMITMENT : "makes as Intercessor"
     VISITOR ||--o{ RATE_LIMIT_COUNTER : "is the subject of"
