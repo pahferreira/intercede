@@ -172,6 +172,42 @@ test("a Visitor who allowed before and whose cookie is gone keeps the id from th
 	expect(storedKeys().localStorage).toEqual([`__ph_opt_in_out_${key}`]);
 });
 
+test("when the browser refuses to read site storage, analytics still starts and the Visitor is asked", () => {
+	const key = `phc_${++token}`;
+	const storage = localStorage;
+	const refusing = new Proxy(storage, {
+		get(target, property) {
+			if (property === "getItem") {
+				return (name: string) => {
+					if (name === `ph_${key}_posthog`) {
+						throw new DOMException(
+							"The operation is insecure.",
+							"SecurityError",
+						);
+					}
+					return target.getItem(name);
+				};
+			}
+			const value = Reflect.get(target, property, target);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+	Object.defineProperty(globalThis, "localStorage", {
+		configurable: true,
+		value: refusing,
+	});
+
+	try {
+		expect(() => visit(key)).not.toThrow();
+		expect(isConsentBannerVisible()).toBe(true);
+	} finally {
+		Object.defineProperty(globalThis, "localStorage", {
+			configurable: true,
+			value: storage,
+		});
+	}
+});
+
 test("a Visitor who allowed before and then declines loses the old stored data and is counted cookieless", async () => {
 	const key = `phc_${++token}`;
 	const allowedId = allowedBeforeTheCookieOnlySetting(key);

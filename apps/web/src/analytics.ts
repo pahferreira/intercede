@@ -163,21 +163,23 @@ function storedIdentity(stored: unknown) {
 }
 
 function forgetStorageFromBeforeCookieOnly(key: string, client: PostHogClient) {
-	const storageKey = `ph_${key}_posthog`;
-	const stored = localStorage.getItem(storageKey);
-	if (stored === null) {
-		return;
-	}
-	const earlier = storedIdentity(readStoredJson(localStorage, storageKey));
-	if (earlier && client.get_explicit_consent_status() === "granted") {
-		if (client.get_distinct_id() !== earlier.distinct_id) {
-			client.persistence?.register(earlier);
-		}
-		if (client.get_distinct_id() !== earlier.distinct_id) {
+	try {
+		const storageKey = `ph_${key}_posthog`;
+		const stored = localStorage.getItem(storageKey);
+		if (stored === null) {
 			return;
 		}
-	}
-	localStorage.removeItem(storageKey);
+		const earlier = storedIdentity(readStoredJson(localStorage, storageKey));
+		if (earlier && client.get_explicit_consent_status() === "granted") {
+			if (client.get_distinct_id() !== earlier.distinct_id) {
+				client.persistence?.register(earlier);
+			}
+			if (client.get_distinct_id() !== earlier.distinct_id) {
+				return;
+			}
+		}
+		localStorage.removeItem(storageKey);
+	} catch {}
 }
 
 export function track<E extends EventName>(event: E, props: EventProps<E>) {
