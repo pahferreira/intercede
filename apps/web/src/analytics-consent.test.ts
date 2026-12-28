@@ -123,8 +123,7 @@ test("after the Visitor allows, page views and events carry a persistent id kept
 	expect(storedKeys().localStorage).toEqual([`__ph_opt_in_out_${key}`]);
 });
 
-test("a Visitor who allowed before analytics kept everything in a cookie keeps their id and is not asked again", async () => {
-	const key = `phc_${++token}`;
+function allowedBeforeTheCookieOnlySetting(key: string) {
 	const earlier = new PostHog();
 	earlier.init(key, {
 		api_host: "/ingest",
@@ -133,7 +132,21 @@ test("a Visitor who allowed before analytics kept everything in a cookie keeps t
 		persistence: "localStorage+cookie",
 	});
 	earlier.opt_in_capturing({ captureEventName: false });
-	const allowedId = earlier.get_distinct_id();
+	expect(localStorage.getItem(`ph_${key}_posthog`)).not.toBe(null);
+	return earlier.get_distinct_id();
+}
+
+function forgetCookies() {
+	for (const cookie of document.cookie.split("; ").filter(Boolean)) {
+		const name = cookie.split("=")[0];
+		// biome-ignore lint/suspicious/noDocumentCookie: happy-dom has no Cookie Store API to drop PostHog's cookie
+		document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+	}
+}
+
+test("a Visitor who allowed before analytics kept everything in a cookie keeps their id, is not asked again and loses the old stored data", async () => {
+	const key = `phc_${++token}`;
+	const allowedId = allowedBeforeTheCookieOnlySetting(key);
 	await delivered(key);
 
 	const { client } = visit(key);
@@ -141,6 +154,48 @@ test("a Visitor who allowed before analytics kept everything in a cookie keeps t
 	expect(isConsentBannerVisible()).toBe(false);
 	expect(client.get_explicit_consent_status()).toBe("granted");
 	expect(client.get_distinct_id()).toBe(allowedId);
+	expect(decodeURIComponent(document.cookie)).toContain(allowedId);
+	expect(storedKeys().localStorage).toEqual([`__ph_opt_in_out_${key}`]);
+});
+
+test("a Visitor who allowed before and whose cookie is gone keeps the id from the old stored data", async () => {
+	const key = `phc_${++token}`;
+	const allowedId = allowedBeforeTheCookieOnlySetting(key);
+	await delivered(key);
+	forgetCookies();
+
+	const { client } = visit(key);
+	await delivered(key);
+
+	expect(client.get_distinct_id()).toBe(allowedId);
+	expect(decodeURIComponent(document.cookie)).toContain(allowedId);
+	expect(storedKeys().localStorage).toEqual([`__ph_opt_in_out_${key}`]);
+});
+
+test("a Visitor who allowed before and then declines loses the old stored data and is counted cookieless", async () => {
+	const key = `phc_${++token}`;
+	const allowedId = allowedBeforeTheCookieOnlySetting(key);
+	await delivered(key);
+	batches.length = 0;
+
+	visit(key);
+	reopenConsentBanner();
+	answerConsent("declined");
+	track("entry_sent", {});
+	const events = await delivered(key);
+
+	expect(events.map(({ event }) => event)).toContain("entry_sent");
+	for (const { properties } of events) {
+		expect(properties).toMatchObject({
+			distinct_id: "$posthog_cookieless",
+			$cookieless_mode: true,
+		});
+	}
+	expect(JSON.stringify(events)).not.toContain(allowedId);
+	expect(storedKeys()).toEqual({
+		cookies: "",
+		localStorage: [`__ph_opt_in_out_${key}`],
+	});
 });
 
 test("after the Visitor allows, exceptions carry the persistent id", async () => {
