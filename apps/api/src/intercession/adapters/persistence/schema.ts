@@ -3,6 +3,7 @@ import {
 	boolean,
 	date,
 	index,
+	integer,
 	pgSchema,
 	primaryKey,
 	text,
@@ -64,3 +65,8 @@ export const commitments = intercessionSchema.table(
 		}),
 	],
 );
+
+export const commitmentCounts = intercessionSchema.table("commitment_counts", {
+	intentionId: uuid("intention_id").primaryKey(),
+	intercessors: integer().notNull(),
+});

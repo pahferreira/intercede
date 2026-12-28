@@ -1,9 +1,9 @@
-import { and, countDistinct, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Database } from "../../../platform/database";
 import type { Commitment, CommitmentBatch } from "../../domain/commitment";
 import { suggestionWindowHours } from "../../domain/presentation";
 import { hasNotAgedOut, isOriginal } from "./catalog-store";
-import { catalog, commitments, suggestions } from "./schema";
+import { catalog, commitmentCounts, commitments, suggestions } from "./schema";
 
 export const findCommittable = (
 	database: Database,
@@ -36,10 +36,34 @@ export const recordCommitments = async (
 	database: Database,
 	{ visitorId, intentionIds }: CommitmentBatch,
 ) => {
-	await database
+	const earlier = await database
+		.selectDistinct({ intentionId: commitments.intentionId })
+		.from(commitments)
+		.where(
+			and(
+				eq(commitments.visitorId, visitorId),
+				inArray(commitments.intentionId, intentionIds),
+			),
+		);
+	const recorded = await database
 		.insert(commitments)
 		.values(intentionIds.map((intentionId) => ({ visitorId, intentionId })))
-		.onConflictDoNothing();
+		.onConflictDoNothing()
+		.returning({ intentionId: commitments.intentionId });
+	const committedBefore = new Set(earlier.map((row) => row.intentionId));
+	const firstTime = recorded.filter(
+		(row) => !committedBefore.has(row.intentionId),
+	);
+	if (firstTime.length === 0) return;
+	await database
+		.insert(commitmentCounts)
+		.values(
+			firstTime.map(({ intentionId }) => ({ intentionId, intercessors: 1 })),
+		)
+		.onConflictDoUpdate({
+			target: commitmentCounts.intentionId,
+			set: { intercessors: sql`${commitmentCounts.intercessors} + 1` },
+		});
 };
 
 export const countCommittedVisitors = async (
@@ -47,8 +71,8 @@ export const countCommittedVisitors = async (
 	intentionId: string,
 ) => {
 	const [counted] = await database
-		.select({ visitors: countDistinct(commitments.visitorId) })
-		.from(commitments)
-		.where(eq(commitments.intentionId, intentionId));
-	return counted?.visitors ?? 0;
+		.select({ intercessors: commitmentCounts.intercessors })
+		.from(commitmentCounts)
+		.where(eq(commitmentCounts.intentionId, intentionId));
+	return counted?.intercessors ?? 0;
 };
