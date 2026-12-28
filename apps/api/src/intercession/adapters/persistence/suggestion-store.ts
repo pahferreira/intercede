@@ -22,7 +22,6 @@ export const removeAgedSuggestions = async (database: Database) => {
 				suggestions.suggestedAt,
 				sql`now() - make_interval(days => ${visitorHistoryKeptDays})`,
 			),
-		)
-		.returning({ visitorId: suggestions.visitorId });
-	return removed.length;
+		);
+	return removed.count;
 };

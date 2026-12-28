@@ -108,7 +108,6 @@ export const removeAgedCommitments = async (database: Database) => {
 				commitments.committedAt,
 				sql`now() - make_interval(days => ${visitorHistoryKeptDays})`,
 			),
-		)
-		.returning({ visitorId: commitments.visitorId });
-	return removed.length;
+		);
+	return removed.count;
 };

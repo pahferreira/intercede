@@ -88,7 +88,7 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
   - Upserted on `IntentionPublished`, deleted on `IntentionArchived`.
   - Files: `apps/api/src/intercession/adapters/persistence/schema.ts`, `catalog-store.ts`, `apps/api/src/intercession/application/keep-catalog-in-step.ts`, migration 0002.
 - **Suggestion** (`intercession.suggestions`):
-  - An append-only log of which Intention was shown to which Visitor and when. The server records it, never the client.
+  - A log of which Intention was shown to which Visitor and when, appended to as Suggestions are made. The server records it, never the client.
   - Used to penalise already-seen Intentions in ranking, and to allow a Commitment only within 24 hours of the Suggestion.
   - The sweep removes it 90 days after `suggested_at` (`visitorHistoryKeptDays`, ADR-0018).
   - Files: `suggestion-store.ts`, `apps/api/src/intercession/domain/visitor-history.ts`, migrations 0005 and 0010.

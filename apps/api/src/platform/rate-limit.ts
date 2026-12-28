@@ -151,7 +151,6 @@ export const removeExpiredRateLimitWindows = async (database: Database) => {
 				rateLimitCounters.windowStart,
 				sql`now() - make_interval(days => ${rateLimitWindowsKeptDays})`,
 			),
-		)
-		.returning({ subject: rateLimitCounters.subject });
-	return removed.length;
+		);
+	return removed.count;
 };
