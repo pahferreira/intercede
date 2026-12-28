@@ -1,11 +1,13 @@
 import { createArchiveAgedOut, createDrainOutbox } from "./intentions";
 import {
 	createKeepCatalogInStep,
+	createRemoveAgedVisitorHistory,
 	type Embed,
 	type Translate,
 } from "./intercession";
 import type { OpenAnalytics } from "./platform/analytics-port";
 import type { Database } from "./platform/database";
+import { removeExpiredRateLimitWindows } from "./platform/rate-limit";
 
 type SweepDependencies = {
 	database: Database;
@@ -22,6 +24,7 @@ export const createSweep = ({
 }: SweepDependencies) => {
 	const archiveAgedOut = createArchiveAgedOut(database);
 	const drainOutbox = createDrainOutbox(database);
+	const removeAgedVisitorHistory = createRemoveAgedVisitorHistory(database);
 	const keepCatalogInStep = createKeepCatalogInStep({
 		database,
 		embed,
@@ -34,8 +37,10 @@ export const createSweep = ({
 			const { dispatched, pending } = await drainOutbox((event) =>
 				keepCatalogInStep(event, analytics),
 			);
+			const removed = await removeAgedVisitorHistory();
+			const windows = await removeExpiredRateLimitWindows(database);
 			console.info(
-				`sweeper tick: ${archived} ${archived === 1 ? "Intention" : "Intentions"} archived, ${dispatched} events dispatched, ${pending} left for the next tick`,
+				`sweeper tick: ${archived} ${archived === 1 ? "Intention" : "Intentions"} archived, ${dispatched} events dispatched, ${pending} left for the next tick, ${removed.suggestions} Suggestions, ${removed.commitments} Commitments and ${windows} rate limit windows removed`,
 			);
 			return { pending };
 		} catch (error) {

@@ -12,6 +12,7 @@ export type { Embed } from "./application/embed";
 export { createFindIntentions } from "./application/find-intentions";
 export { createKeepCatalogInStep } from "./application/keep-catalog-in-step";
 export { createMeasureUnattendedShare } from "./application/measure-unattended-share";
+export { createRemoveAgedVisitorHistory } from "./application/remove-aged-visitor-history";
 export {
 	createSearch,
 	type Search,

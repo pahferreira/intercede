@@ -4,6 +4,7 @@ import { createTestApp } from "../../test/app";
 import { testDatabase } from "../../test/database";
 import { createTestSweep, createTestSweeperHandler } from "../../test/sweep";
 import { createArchiveAgedOut, type Language } from "../intentions";
+import { recordCommitments } from "./adapters/persistence/commitment-store";
 import { catalog } from "./adapters/persistence/schema";
 import { type Embed, embeddingDimensions } from "./application/embed";
 import type { Translate } from "./application/translate";
@@ -242,7 +243,7 @@ test("each tick logs how many Intentions it archived, how many events it dispatc
 		await createTestSweep({ embed: embeddingUnavailable })();
 
 		expect(info).toHaveBeenCalledWith(
-			"sweeper tick: 0 Intentions archived, 0 events dispatched, 2 left for the next tick",
+			"sweeper tick: 0 Intentions archived, 0 events dispatched, 2 left for the next tick, 0 Suggestions, 0 Commitments and 0 rate limit windows removed",
 		);
 	} finally {
 		info.mockRestore();
@@ -365,9 +366,10 @@ test("an archived Intention keeps its text and its follow-up still shows it with
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
 	const { intentionId } = await publishedIntention();
-	await testDatabase().execute(
-		sql`insert into intercession.commitments (visitor_id, intention_id) values (${crypto.randomUUID()}, ${intentionId})`,
-	);
+	await recordCommitments(testDatabase(), {
+		visitorId: crypto.randomUUID(),
+		intentionIds: [intentionId],
+	});
 	await publishedDaysAgo(91);
 	await quietly(createTestSweep());
 	const [{ code } = { code: "" }] = await testDatabase().execute<{
@@ -394,7 +396,7 @@ test("a tick that archives one Intention logs it in the singular", async () => {
 		await createTestSweep()();
 
 		expect(info).toHaveBeenCalledWith(
-			"sweeper tick: 1 Intention archived, 1 events dispatched, 0 left for the next tick",
+			"sweeper tick: 1 Intention archived, 1 events dispatched, 0 left for the next tick, 0 Suggestions, 0 Commitments and 0 rate limit windows removed",
 		);
 	} finally {
 		info.mockRestore();

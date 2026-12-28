@@ -1,0 +1,2 @@
+CREATE INDEX "commitments_committed_at_idx" ON "intercession"."commitments" USING btree ("committed_at");--> statement-breakpoint
+CREATE INDEX "suggestions_suggested_at_idx" ON "intercession"."suggestions" USING btree ("suggested_at");
