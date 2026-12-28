@@ -1,0 +1,1 @@
+CREATE INDEX "commitments_intention_visitor_idx" ON "intercession"."commitments" USING btree ("intention_id","visitor_id");

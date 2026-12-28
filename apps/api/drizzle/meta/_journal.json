@@ -85,6 +85,13 @@
       "when": 1798556099244,
       "tag": "0011_outbox_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798577003173,
+      "tag": "0012_intercession_commitments_intention_visitor_index",
+      "breakpoints": true
     }
   ]
 }
