@@ -1,8 +1,10 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import { createTestApp } from "../../test/app";
 import { testDatabase } from "../../test/database";
 import { createTestSweep } from "../../test/sweep";
+import { archivedAfterDays } from "../intentions";
+import { visitorHistoryKeptDays } from "./domain/visitor-history";
 
 const firstVisitor = "5d0c2a8e-7b1f-4c3e-9a6d-2f4b8c1e0a37";
 const secondVisitor = "9e1b7c3d-2a4f-4d6e-8b0c-1f3a5e7d9c24";
@@ -159,4 +161,49 @@ test("a repeated sweep leaves the kept history and prayer counts as they were", 
 		prayerCount: await prayerCount("INT-7K3QD"),
 	}).toEqual(afterFirst);
 	expect(afterFirst.prayerCount).toBe(2);
+});
+
+const storedRowVersion = async (intentionId: string) => {
+	const [row] = await testDatabase().execute<{ ctid: string }>(
+		sql`select ctid::text from intercession.commitment_counts where intention_id = ${intentionId}`,
+	);
+	return row?.ctid;
+};
+
+test("a sweep leaves alone a stored prayer count that is not short", async () => {
+	const brotherJob = await archivedIntention("INT-7K3QD");
+	await counted(brotherJob, 3);
+	await committedAgo(brotherJob, firstVisitor, justInside);
+	await committedAgo(brotherJob, secondVisitor, justInside);
+	const before = await storedRowVersion(brotherJob);
+
+	await createTestSweep()();
+
+	expect(await storedRowVersion(brotherJob)).toBe(before);
+	expect(await prayerCount("INT-7K3QD")).toBe(3);
+});
+
+test("a sweep logs how many Suggestions, Commitments and rate limit windows it removed", async () => {
+	const brotherJob = await archivedIntention("INT-7K3QD");
+	await suggestedAgo(brotherJob, firstVisitor, justPast);
+	await suggestedAgo(brotherJob, secondVisitor, justPast);
+	await committedAgo(brotherJob, firstVisitor, justPast);
+	await testDatabase().execute(
+		sql`insert into platform.rate_limit_counters (action, subject, window_start, count) values ('submission', ${firstVisitor}, now() - interval '3 days', 1)`,
+	);
+	const info = spyOn(console, "info").mockImplementation(() => {});
+
+	try {
+		await createTestSweep()();
+
+		expect(info).toHaveBeenCalledWith(
+			"sweeper tick: 0 Intentions archived, 0 events dispatched, 0 left for the next tick, 2 Suggestions, 1 Commitments and 1 rate limit windows removed",
+		);
+	} finally {
+		info.mockRestore();
+	}
+});
+
+test("visitor history is kept at least as long as an Intention stays committable", () => {
+	expect(visitorHistoryKeptDays).toBeGreaterThanOrEqual(archivedAfterDays);
 });

@@ -94,7 +94,7 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
   - Files: `suggestion-store.ts`, `apps/api/src/intercession/domain/visitor-history.ts`, migrations 0005 and 0010.
 - **Commitment** (`intercession.commitments`):
   - The composite key allows one per Visitor per Intention per UTC day (insert with `ON CONFLICT DO NOTHING`). A batch holds up to 20 ids.
-  - The sweep removes it 90 days after `committed_at` (`visitorHistoryKeptDays`, ADR-0018), right after recounting the Commitment counts in the same transaction, so removing it never lowers a count.
+  - The sweep removes it 90 days after `committed_at` (`visitorHistoryKeptDays`, ADR-0018), right after recounting the Commitment counts in their own transaction, so removing it never lowers a count.
   - Files: `commitment-store.ts`, `apps/api/src/intercession/domain/commitment.ts`, migrations 0006 and 0010.
 - **Commitment count** (`intercession.commitment_counts`):
   - The prayer count on the follow-up page: the number of distinct Visitors who committed to the Intention. A missing row means 0. The follow-up shows the larger of this and the distinct Visitors in the Commitment rows still kept.

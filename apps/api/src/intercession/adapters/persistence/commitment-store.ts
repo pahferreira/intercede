@@ -63,7 +63,9 @@ export const recordCommitments = async (
 	await database
 		.insert(commitmentCounts)
 		.values(
-			firstTime.map(({ intentionId }) => ({ intentionId, intercessors: 1 })),
+			firstTime
+				.map(({ intentionId }) => ({ intentionId, intercessors: 1 }))
+				.sort((a, b) => (a.intentionId < b.intentionId ? -1 : 1)),
 		)
 		.onConflictDoUpdate({
 			target: commitmentCounts.intentionId,
@@ -90,14 +92,41 @@ export const readPrayerCount = async (
 };
 
 export const recountPrayerCounts = (database: Database) => {
-	return database.execute(sql`
-		insert into intercession.commitment_counts as stored (intention_id, intercessors)
-		select intention_id, count(distinct visitor_id)
-		from intercession.commitments
-		group by intention_id
-		on conflict (intention_id) do update
-		set intercessors = greatest(stored.intercessors, excluded.intercessors)
-	`);
+	return database.transaction(async (tx) => {
+		await tx.execute(sql`
+			with short as (
+				select stored.intention_id
+				from intercession.commitment_counts as stored
+				where stored.intercessors < (
+					select count(distinct visitor_id)
+					from intercession.commitments
+					where intention_id = stored.intention_id
+				)
+				order by stored.intention_id
+				for update
+			)
+			update intercession.commitment_counts as stored
+			set intercessors = greatest(stored.intercessors, (
+				select count(distinct visitor_id)
+				from intercession.commitments
+				where intention_id = stored.intention_id
+			))
+			from short
+			where stored.intention_id = short.intention_id
+		`);
+		await tx.execute(sql`
+			insert into intercession.commitment_counts (intention_id, intercessors)
+			select intention_id, count(distinct visitor_id)
+			from intercession.commitments as committed
+			where not exists (
+				select 1 from intercession.commitment_counts as stored
+				where stored.intention_id = committed.intention_id
+			)
+			group by intention_id
+			order by intention_id
+			on conflict (intention_id) do nothing
+		`);
+	});
 };
 
 export const removeAgedCommitments = async (database: Database) => {
