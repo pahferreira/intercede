@@ -78,13 +78,13 @@ const copy = {
 			{
 				heading: "Em resumo",
 				text: [
-					"Não pedimos que você diga quem é. Não guardamos seu nome, e-mail ou endereço IP junto com o seu pedido de oração.",
+					"Não pedimos que você diga quem é. Não guardamos seu nome, e-mail ou endereço IP junto com a sua intenção.",
 				],
 			},
 			{
 				heading: "O que você escreve",
 				text: [
-					"Quando seu pedido de oração é aceito, ele é mostrado a quem vem rezar e pode ser traduzido automaticamente.",
+					"Quando sua intenção é aceita, ela é mostrada a quem vem rezar e pode ser traduzida automaticamente.",
 					"Por favor, não inclua nomes completos nem detalhes que identifiquem alguém.",
 				],
 			},

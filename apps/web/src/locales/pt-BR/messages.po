@@ -74,7 +74,7 @@ msgstr "um cookie de visitante, que dura um ano"
 
 #: src/routes/privacy.tsx:158
 msgid "Accepted intentions are shown to people who come to pray, and may be translated automatically."
-msgstr "Quando seu pedido de oração é aceito, ele é mostrado a quem vem rezar e pode ser traduzido automaticamente."
+msgstr "Quando sua intenção é aceita, ela é mostrada a quem vem rezar e pode ser traduzida automaticamente."
 
 #: src/routes/privacy.tsx:171
 msgid "After 90 days an intention is no longer shown to people praying. We keep its text, and its follow-up link keeps working."
@@ -517,7 +517,7 @@ msgstr "Contamos as visitas sem cookies para melhorar o Intercede. Podemos lembr
 
 #: src/routes/privacy.tsx:150
 msgid "We don’t ask who you are. We don’t store your name, email or IP address with your intention."
-msgstr "Não pedimos que você diga quem é. Não guardamos seu nome, e-mail ou endereço IP junto com o seu pedido de oração."
+msgstr "Não pedimos que você diga quem é. Não guardamos seu nome, e-mail ou endereço IP junto com a sua intenção."
 
 #: src/routes/privacy.tsx:211
 msgid "We keep, for 90 days, the history of which intentions this browser was shown and prayed for."
