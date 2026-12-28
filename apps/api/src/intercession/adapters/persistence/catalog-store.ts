@@ -5,13 +5,14 @@ import {
 	desc,
 	eq,
 	exists,
+	gte,
 	inArray,
 	lt,
 	not,
 	sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { Language } from "../../../intentions";
+import { archivedAfterDays, type Language } from "../../../intentions";
 import type { Database } from "../../../platform/database";
 import {
 	type FoundIntention,
@@ -36,6 +37,18 @@ export type CatalogEntry = {
 };
 
 export const isOriginal = eq(catalog.original, true);
+
+export const hasNotAgedOut = gte(
+	catalog.publishedAt,
+	sql`now() - make_interval(days => ${archivedAfterDays})`,
+);
+
+const hasNotAgedOutAt = (now: Date) => {
+	return gte(
+		catalog.publishedAt,
+		new Date(now.getTime() - archivedAfterDays * 24 * 60 * 60 * 1000),
+	);
+};
 
 export const putInCatalog = async (database: Database, entry: CatalogEntry) => {
 	const { intentionId, language, ...rest } = entry;
@@ -93,6 +106,7 @@ export const findUntranslatedInCatalog = (database: Database) => {
 			and(
 				eq(catalog.language, translated.from),
 				isOriginal,
+				hasNotAgedOut,
 				not(
 					exists(
 						database
@@ -193,7 +207,11 @@ export const findCandidatesInCatalog = async (
 		.from(catalog)
 		.leftJoin(originals, originalOfTranslation)
 		.where(
-			and(eq(catalog.language, language), eq(catalog.original, !translations)),
+			and(
+				eq(catalog.language, language),
+				eq(catalog.original, !translations),
+				hasNotAgedOut,
+			),
 		)
 		.orderBy(distance)
 		.limit(candidatesPerSearch);
@@ -232,6 +250,7 @@ const findByNeedInCatalog = async (
 		.where(
 			and(
 				eq(catalog.language, language),
+				hasNotAgedOut,
 				notCommittedBy === undefined
 					? undefined
 					: not(isCommitted(database, notCommittedBy)),
@@ -307,7 +326,11 @@ export const countUnattendedAmongPublishedMoreThan7DaysAgo = async (
 		})
 		.from(catalog)
 		.where(
-			and(lt(catalog.publishedAt, unattendedPublishedBefore(now)), isOriginal),
+			and(
+				lt(catalog.publishedAt, unattendedPublishedBefore(now)),
+				isOriginal,
+				hasNotAgedOutAt(now),
+			),
 		);
 	return {
 		publishedMoreThan7DaysAgo: row?.publishedMoreThan7DaysAgo ?? 0,

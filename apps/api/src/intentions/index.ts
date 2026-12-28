@@ -1,6 +1,7 @@
 export { intentionRoutes } from "./adapters/http/routes";
 export { createAnthropicModerator } from "./adapters/llm/anthropic-moderator";
 export { createNovaModerator } from "./adapters/llm/nova-moderator";
+export { createArchiveAgedOut } from "./application/archive-aged-out";
 export { createDrainOutbox } from "./application/drain-outbox";
 export {
 	createFindFollowUp,
@@ -11,7 +12,11 @@ export {
 	createSubmitIntention,
 	type SubmitIntention,
 } from "./application/submit-intention";
-export { type Language, languages } from "./domain/intention";
+export {
+	archivedAfterDays,
+	type Language,
+	languages,
+} from "./domain/intention";
 export type { IntentionEvent } from "./domain/intention-event";
 export {
 	type ModerationVerdict,

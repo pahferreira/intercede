@@ -1,4 +1,4 @@
-import { createDrainOutbox } from "./intentions";
+import { createArchiveAgedOut, createDrainOutbox } from "./intentions";
 import {
 	createKeepCatalogInStep,
 	type Embed,
@@ -20,6 +20,7 @@ export const createSweep = ({
 	translate,
 	openAnalytics,
 }: SweepDependencies) => {
+	const archiveAgedOut = createArchiveAgedOut(database);
 	const drainOutbox = createDrainOutbox(database);
 	const keepCatalogInStep = createKeepCatalogInStep({
 		database,
@@ -29,11 +30,12 @@ export const createSweep = ({
 	return async () => {
 		const analytics = openAnalytics();
 		try {
+			const archived = await archiveAgedOut();
 			const { dispatched, pending } = await drainOutbox((event) =>
 				keepCatalogInStep(event, analytics),
 			);
 			console.info(
-				`sweeper tick: ${dispatched} events dispatched, ${pending} left for the next tick`,
+				`sweeper tick: ${archived} ${archived === 1 ? "Intention" : "Intentions"} archived, ${dispatched} events dispatched, ${pending} left for the next tick`,
 			);
 			return { pending };
 		} catch (error) {

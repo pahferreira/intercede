@@ -17,7 +17,11 @@ const visitorCookie = (id: string) => `intercede_visitor=${id}`;
 const brotherJob = "0b6f6f8e-3c0e-4a8e-9a43-3f1c2d4b5a61";
 const motherSurgery = "1c7a8f9e-4d1f-4b9e-8b54-4a2d3e5c6b72";
 
-const inCatalog = async (intentionId: string, text: string) => {
+const inCatalog = async (
+	intentionId: string,
+	text: string,
+	publishedAt = new Date(),
+) => {
 	await putInCatalog(testDatabase(), {
 		intentionId,
 		text,
@@ -26,8 +30,12 @@ const inCatalog = async (intentionId: string, text: string) => {
 		embedding: Array.from({ length: embeddingDimensions }, (_, index) =>
 			index === 0 ? 1 : 0,
 		),
-		publishedAt: new Date(),
+		publishedAt,
 	});
+};
+
+const daysAgo = (days: number) => {
+	return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 };
 
 const suggestedTo = (visitorId: string, ...intentionIds: string[]) => {
@@ -145,6 +153,13 @@ test("an Intention archived after it was suggested is rejected", async () => {
 	await inCatalog(brotherJob, "For my brother's new job");
 	await suggestedTo(visitor, brotherJob);
 	await removeFromCatalog(testDatabase(), brotherJob);
+
+	await rejectsTheBatch([brotherJob], [brotherJob]);
+});
+
+test("an Intention published more than 90 days ago is rejected, even before it is archived", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", daysAgo(91));
+	await suggestedTo(visitor, brotherJob);
 
 	await rejectsTheBatch([brotherJob], [brotherJob]);
 });

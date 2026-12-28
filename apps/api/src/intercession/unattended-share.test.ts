@@ -92,3 +92,14 @@ test("with no Intention published more than 7 days ago, the Unattended share is 
 		share: 0,
 	});
 });
+
+test("Intentions published more than 90 days ago are left out of the Unattended share", async () => {
+	await published(daysBefore(91));
+	await published(daysBefore(89));
+
+	expect(await measure()).toEqual({
+		publishedMoreThan7DaysAgo: 1,
+		unattended: 1,
+		share: 1,
+	});
+});

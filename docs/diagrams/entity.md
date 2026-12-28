@@ -70,11 +70,11 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
 - **Visitor** (not a table): a random UUID stored in the httpOnly cookie `intercede_visitor`. The same Visitor can be a Requester and an Intercessor. Defined in `apps/api/src/platform/visitor.ts`.
 - **Intention** (`intentions.intentions`):
   - Created only after a publishable Moderation Verdict; rejected text is never stored.
-  - Lifecycle is `published` → `archived`, with no Pending state.
+  - Lifecycle is `published` → `archived`, with no Pending state. The sweep archives it 90 days after `published_at` (ADR-0018).
   - Carries a unique public Intention Code: `INT-` plus 5 characters.
   - Files: `apps/api/src/intentions/adapters/persistence/schema.ts`, `apps/api/src/intentions/domain/intention.ts`, migrations 0001 and 0003.
 - **Outbox event** (`intentions.outbox`):
-  - Transactional outbox. The `IntentionPublished` row is written in the same transaction as the Intention insert.
+  - Transactional outbox. The `IntentionPublished` row is written in the same transaction as the Intention insert, and the `IntentionArchived` row in the same transaction as the archive.
   - `processed_at` is set once the Catalog has caught up.
   - Files: `apps/api/src/intentions/domain/intention-event.ts`, `apps/api/src/intentions/adapters/persistence/intention-store.ts`.
 - **Catalog entry** (`intercession.catalog`):

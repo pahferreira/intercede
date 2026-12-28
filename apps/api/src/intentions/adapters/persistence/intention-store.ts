@@ -1,10 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import type { Database } from "../../../platform/database";
-import type { Language } from "../../domain/intention";
+import { archivedAfterDays, type Language } from "../../domain/intention";
 import type { IntentionEvent } from "../../domain/intention-event";
 import { intentions, outbox } from "./schema";
 
 const codeAttempts = 5;
+const outboxBatchSize = 1000;
 
 export type PublishIntention = (intention: {
 	text: string;
@@ -71,3 +72,33 @@ export const createPublishIntention =
 			}
 		}
 	};
+
+export const archiveAgedOutIntentions = (database: Database) => {
+	return database.transaction(async (tx) => {
+		const archived = await tx
+			.update(intentions)
+			.set({ status: "archived" })
+			.where(
+				and(
+					eq(intentions.status, "published"),
+					lt(
+						intentions.publishedAt,
+						sql`now() - make_interval(days => ${archivedAfterDays})`,
+					),
+				),
+			)
+			.returning({ intentionId: intentions.id });
+		for (let start = 0; start < archived.length; start += outboxBatchSize) {
+			await tx.insert(outbox).values(
+				archived.slice(start, start + outboxBatchSize).map(
+					(payload) =>
+						({
+							type: "IntentionArchived",
+							payload,
+						}) satisfies IntentionEvent,
+				),
+			);
+		}
+		return archived.length;
+	});
+};

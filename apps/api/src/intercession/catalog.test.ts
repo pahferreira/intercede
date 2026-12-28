@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { createTestApp } from "../../test/app";
 import { testDatabase } from "../../test/database";
 import { createTestSweep, createTestSweeperHandler } from "../../test/sweep";
-import type { Language } from "../intentions";
+import { createArchiveAgedOut, type Language } from "../intentions";
 import { catalog } from "./adapters/persistence/schema";
 import { type Embed, embeddingDimensions } from "./application/embed";
 import type { Translate } from "./application/translate";
@@ -233,7 +233,7 @@ test("one Intention's failed embedding does not hold back the others", async () 
 	).toEqual(["For my sister's exams"]);
 });
 
-test("each tick logs how many events it dispatched and how many are left", async () => {
+test("each tick logs how many Intentions it archived, how many events it dispatched and how many are left", async () => {
 	await publish("For my brother's new job");
 	await publish("For my sister's exams");
 	const info = spyOn(console, "info").mockImplementation(() => {});
@@ -242,7 +242,7 @@ test("each tick logs how many events it dispatched and how many are left", async
 		await createTestSweep({ embed: embeddingUnavailable })();
 
 		expect(info).toHaveBeenCalledWith(
-			"sweeper tick: 0 events dispatched, 2 left for the next tick",
+			"sweeper tick: 0 Intentions archived, 0 events dispatched, 2 left for the next tick",
 		);
 	} finally {
 		info.mockRestore();
@@ -302,4 +302,148 @@ test("two sweeps running at once leave one Catalog row per Intention and Languag
 		{ language: "en", text: "For the health of my dear mother" },
 		{ language: "pt", text: "Pela saúde da minha mãe" },
 	]);
+});
+
+const publishedDaysAgo = async (days: number) => {
+	await testDatabase().execute(
+		sql`update intentions.intentions set published_at = now() - make_interval(days => ${days})`,
+	);
+};
+
+const intentionStatuses = async () => {
+	return (
+		await testDatabase().execute<{ text: string; status: string }>(
+			sql`select text, status from intentions.intentions order by text`,
+		)
+	).map(({ text, status }) => ({ text, status }));
+};
+
+const archivedEvents = async () => {
+	return [
+		...(await testDatabase().execute<{
+			intention_id: string;
+			processed: boolean;
+		}>(
+			sql`select payload->>'intentionId' as intention_id, processed_at is not null as processed
+				from intentions.outbox where type = 'IntentionArchived'`,
+		)),
+	];
+};
+
+test("a sweep archives an Intention published more than 90 days ago, with one IntentionArchived event, and it leaves the Catalog", async () => {
+	await publish("For my brother's new job");
+	await quietly(createTestSweep({ embed: embeds }));
+	await publishedDaysAgo(91);
+
+	await quietly(createTestSweep());
+
+	const { intentionId } = await publishedIntention();
+	expect(await intentionStatuses()).toEqual([
+		{ text: "For my brother's new job", status: "archived" },
+	]);
+	expect(await archivedEvents()).toEqual([
+		{ intention_id: intentionId, processed: true },
+	]);
+	expect(await catalogIntentionIds()).toEqual([]);
+});
+
+test("a sweep leaves an Intention published 89 days ago published and in the Catalog", async () => {
+	await publish("For my brother's new job");
+	await quietly(createTestSweep({ embed: embeds }));
+	await publishedDaysAgo(89);
+
+	await quietly(createTestSweep());
+
+	expect(await intentionStatuses()).toEqual([
+		{ text: "For my brother's new job", status: "published" },
+	]);
+	expect(await archivedEvents()).toEqual([]);
+	expect(await catalogIntentionIds()).toHaveLength(1);
+});
+
+test("an archived Intention keeps its text and its follow-up still shows it with its count", async () => {
+	await publish("For my brother's new job");
+	await quietly(createTestSweep({ embed: embeds }));
+	const { intentionId } = await publishedIntention();
+	await testDatabase().execute(
+		sql`insert into intercession.commitments (visitor_id, intention_id) values (${crypto.randomUUID()}, ${intentionId})`,
+	);
+	await publishedDaysAgo(91);
+	await quietly(createTestSweep());
+	const [{ code } = { code: "" }] = await testDatabase().execute<{
+		code: string;
+	}>(sql`select code from intentions.intentions`);
+
+	const response = await createTestApp().request(`/api/intentions/${code}`);
+
+	expect(response.status).toBe(200);
+	expect(await response.json()).toMatchObject({
+		status: "archived",
+		text: "For my brother's new job",
+		commitments: 1,
+	});
+});
+
+test("a tick that archives one Intention logs it in the singular", async () => {
+	await publish("For my brother's new job");
+	await quietly(createTestSweep({ embed: embeds }));
+	await publishedDaysAgo(91);
+	const info = spyOn(console, "info").mockImplementation(() => {});
+
+	try {
+		await createTestSweep()();
+
+		expect(info).toHaveBeenCalledWith(
+			"sweeper tick: 1 Intention archived, 1 events dispatched, 0 left for the next tick",
+		);
+	} finally {
+		info.mockRestore();
+	}
+});
+
+test("sweeping again archives each Intention once, with one event", async () => {
+	await publish("For my brother's new job");
+	await publish("For my sister's exams");
+	await quietly(createTestSweep({ embed: embeds }));
+	await publishedDaysAgo(91);
+
+	await quietly(createTestSweep());
+	await quietly(createTestSweep());
+
+	expect(await archivedEvents()).toHaveLength(2);
+});
+
+test("a sweep archives a backlog of more than 32,767 Intentions, with one event each", async () => {
+	await testDatabase().execute(
+		sql`insert into intentions.intentions (code, text, language, status, published_at)
+			select 'backlog-' || n, 'For backlog ' || n, 'en', 'published', now() - make_interval(days => 91)
+			from generate_series(1, 33000) as n`,
+	);
+
+	const archived = await createArchiveAgedOut(testDatabase())();
+
+	const [counts] = await testDatabase().execute<{
+		archived: number;
+		events: number;
+	}>(
+		sql`select
+			(select count(*)::int from intentions.intentions where status = 'archived') as archived,
+			(select count(*)::int from intentions.outbox where type = 'IntentionArchived') as events`,
+	);
+	expect(archived).toBe(33000);
+	expect(counts).toEqual({ archived: 33000, events: 33000 });
+}, 30000);
+
+test("two sweeps running at once archive each Intention once, with one event", async () => {
+	await publish("For my brother's new job");
+	await quietly(createTestSweep({ embed: embeds }));
+	await publishedDaysAgo(91);
+	const overlapping = createTestSweeperHandler();
+
+	await quietly(() => Promise.all([overlapping(), overlapping()]));
+
+	expect(await intentionStatuses()).toEqual([
+		{ text: "For my brother's new job", status: "archived" },
+	]);
+	expect(await archivedEvents()).toHaveLength(1);
 });

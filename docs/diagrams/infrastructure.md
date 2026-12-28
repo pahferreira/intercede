@@ -119,11 +119,11 @@ flowchart LR
   - Files: `infra/envs/prod/api.tf`, `apps/api/src/handlers/api.ts`, `apps/api/src/app.ts`.
 - **Lambda `intercede-sweeper`**:
   - Same bundle, entry `sweeper.handler`.
-  - Drains the outbox, embeds with Titan, then upserts or deletes Catalog rows. Idempotent.
+  - Archives the Intentions published more than 90 days ago (ADR-0018), then drains the outbox, embeds with Titan, and upserts or deletes Catalog rows. Idempotent.
   - The API invokes it asynchronously right after an Intention is published, so a new Intention normally reaches the Catalog within seconds (ADR-0005).
   - It fails when any event is left pending, so Lambda retries it (two more attempts by default). After that, the event waits for the next publication or the daily run.
   - Files: `infra/envs/prod/sweeper.tf`, `apps/api/src/handlers/sweeper.ts`, `apps/api/src/sweep.ts`.
-- **EventBridge Scheduler**: runs the sweeper once a day as a safety net, without retrying an invocation Lambda refuses (`sweeper.tf`).
+- **EventBridge Scheduler**: runs the sweeper once a day as a safety net and the retention clock, without retrying an invocation Lambda refuses (`sweeper.tf`).
 - **Bedrock**:
   - Nova Lite handles moderation through a verdict tool, and the bounded search agent through the `find_intentions` and `present_suggestions` tools.
   - Titan v2 makes the embeddings.

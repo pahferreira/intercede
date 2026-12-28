@@ -154,14 +154,14 @@ stateDiagram-v2
     Discarded --> [*]
     Submitted --> Published : verdict publishable / Intention Code issued, IntentionPublished in outbox
     Published --> Published : sweep requested after commit projects it into the Catalog (normally suggestable within seconds)
-    Published --> Archived : aged out / IntentionArchived (not implemented yet)
+    Published --> Archived : 90 days after publication, by the sweep / IntentionArchived in outbox
     Archived --> [*] : kept and still counted, never suggested again
 ```
 
 Notes:
 
 - "Submitted" and "Discarded" describe the request; they are not persisted. The stored status has only two values, `published` and `archived` (`apps/api/src/intentions/domain/intention.ts`). There is no Pending state (ADR-0006).
-- `Published → Archived` exists in the model, but no code triggers it today. ADR-0006 describes archiving after 90 days.
+- Every sweep archives the Published Intentions older than 90 days (`archivedAfterDays` in `apps/api/src/intentions/domain/intention.ts`) before draining the outbox, and Catalog reads leave them out even before that sweep (ADR-0018).
 
 ## 4. Intercessor conversation
 
@@ -189,6 +189,7 @@ stateDiagram-v2
 | Intention text is 10..1000 chars. Its Language is `pt` or `en`, decided by the moderator.                                                                                                                       | Intentions                           | `apps/api/src/intentions/domain/intention.ts`, `nova-moderator.ts`                         |
 | The Intention Code is unique and public (`INT-` + 5 chars from a 32-char alphabet). It is reissued up to 5 times on a clash.                                                                                    | Intentions                           | `apps/api/src/intentions/application/intention-code.ts`, `intention-store.ts`              |
 | The state change and its event are written in one transaction (outbox). Events are delivered in order per Intention, and handlers are idempotent (upsert by id).                                                | Intentions to Intercession           | `intention-store.ts`, `drain-outbox.ts`, `catalog-store.ts`                                |
+| An Intention is archived by the first sweep more than 90 days after publication, with its `IntentionArchived` event in the same transaction. Until then, Catalog reads already leave it out (ADR-0018).         | Intentions to Intercession           | `intention-store.ts` `archiveAgedOutIntentions`, `catalog-store.ts` `hasNotAgedOut`        |
 | Intercession only suggests what is in its Catalog, in the Intercessor's Language. It never reads Intentions' data.                                                                                              | Intercession                         | `catalog-store.ts`, ADR-0001                                                               |
 | Ranking is domain policy: similarity must be at least 0.25, already-suggested ones lose 0.15 (not excluded), Unattended ones gain 0.10, and the top 10 per search are kept.                                     | Intercession                         | `apps/api/src/intercession/domain/ranking.ts`                                              |
 | Fairness fallback: when nothing fits, show Unattended Intentions first (oldest first), then the fewest Commitments (ties random), without a note. Empty Catalog: `empty_catalog`.                               | Intercession                         | `catalog-store.ts` `findFallbackInCatalog`, `search-event.ts` `toMatch`                    |

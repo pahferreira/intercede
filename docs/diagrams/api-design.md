@@ -457,19 +457,22 @@ sequenceDiagram
     end
 ```
 
-## 7. Sequence: sweeper keeps the Catalog in step
+## 7. Sequence: sweeper archives aged-out Intentions and keeps the Catalog in step
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant EB as API after publishing / EventBridge Scheduler (daily)
     participant SW as handlers/sweeper.ts + sweep.ts
+    participant AR as archive-aged-out.ts (Intentions)
     participant DO as drain-outbox.ts (Intentions)
     participant K as keep-catalog-in-step.ts (Intercession)
     participant E as TitanEmbedder
     participant DB as Postgres
 
     EB->>SW: invoke (async)
+    SW->>AR: archiveAgedOut()
+    AR->>DB: BEGIN; UPDATE intentions SET status = 'archived'<br/>WHERE status = 'published' AND published_at < now() - 90 days;<br/>INSERT one IntentionArchived outbox row each; COMMIT
     SW->>DO: drainOutbox(dispatch = K)
     DO->>DB: SELECT outbox WHERE processed_at IS NULL ORDER BY occurred_at
     loop each pending event
@@ -486,7 +489,7 @@ sequenceDiagram
             DO->>DB: UPDATE outbox SET processed_at = now()
         end
     end
-    SW->>SW: log "N dispatched, M left"
+    SW->>SW: log "A archived, N dispatched, M left"
     opt M > 0
         SW-->>EB: fail, so Lambda retries (two more attempts by default)
     end

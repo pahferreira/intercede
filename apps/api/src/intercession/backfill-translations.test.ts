@@ -37,9 +37,13 @@ const analytics = createPostHogAnalytics({
 	host: "http://posthog.invalid",
 })();
 
-const publishedAt = new Date("2026-03-01T12:00:00.000Z");
+const publishedAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-const inCatalog = async (text: string, language: Language) => {
+const inCatalog = async (
+	text: string,
+	language: Language,
+	published = publishedAt,
+) => {
 	const intentionId = crypto.randomUUID();
 	await testDatabase()
 		.insert(catalog)
@@ -49,7 +53,7 @@ const inCatalog = async (text: string, language: Language) => {
 			language,
 			original: true,
 			embedding: embeddingOf(text),
-			publishedAt,
+			publishedAt: published,
 		});
 	return intentionId;
 };
@@ -154,6 +158,19 @@ test("a failure partway through is fixed by running it again, skipping what was 
 				.orderBy(catalog.text)
 		).map((entry) => entry.text),
 	).toEqual(["For my brother's job", "For the health of my dear mother"]);
+});
+
+test("an Intention published more than 90 days ago is not translated, even before it is archived", async () => {
+	await inCatalog(
+		"Pela saúde da minha mãe",
+		"pt",
+		new Date(Date.now() - 91 * 24 * 60 * 60 * 1000),
+	);
+
+	expect(await backfill({ translate: translationNotExpected })).toEqual({
+		translated: 0,
+		failed: 0,
+	});
 });
 
 test("an archived Intention is not translated", async () => {

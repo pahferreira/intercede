@@ -1046,6 +1046,19 @@ test("find_intentions leaves out Intentions below the minimum similarity", async
 	expect(await foundBy(app, turns)).toEqual([brotherJob]);
 });
 
+test("find_intentions leaves out Intentions published more than 90 days ago", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.9, {
+		publishedAt: daysAgo(91),
+	});
+	await inCatalog(sisterExams, "For my sister's exams", 0.5, {
+		publishedAt: daysAgo(89),
+	});
+	const { agent, turns } = searchesOnce();
+	const app = createTestApp({ embed: embedsQuery, agent });
+
+	expect(await foundBy(app, turns)).toEqual([sisterExams]);
+});
+
 const inCatalogTranslated = async (
 	intentionId: string,
 	original: string,
@@ -1430,6 +1443,23 @@ test("Unattended Intentions lead the fallback, oldest first, before the fewest-c
 		brotherJob,
 		neighbourMove,
 	]);
+});
+
+test("the fallback leaves out Intentions published more than 90 days ago", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", 0.1, {
+		publishedAt: daysAgo(91),
+	});
+	await inCatalog(sisterExams, "For my sister's exams", 0.1, {
+		publishedAt: daysAgo(10),
+	});
+	const app = createTestApp({
+		embed: embedsQuery,
+		agent: searchesAndPresents([]),
+	});
+
+	const events = await eventsOf(await send(app, "Someone looking for work"));
+
+	expect(suggestionIdsOf(events)).toEqual([sisterExams]);
 });
 
 const unattendedOf = (events: SearchEvent[]) => {
