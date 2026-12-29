@@ -1,1 +1,1 @@
-export const visitorHistoryKeptDays = 90;
+export const visitorHistoryKeptDays = 180;

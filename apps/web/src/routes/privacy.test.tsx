@@ -25,7 +25,7 @@ const copy = {
 			{
 				heading: "How long it stays",
 				text: [
-					"After 90 days an intention is no longer shown to people praying. We keep its text, and its follow-up link keeps working.",
+					"After 180 days an intention is no longer shown to people praying. We keep its text, and its follow-up link keeps working.",
 					"Anyone who has the link can open it.",
 				],
 			},
@@ -44,7 +44,7 @@ const copy = {
 					"the intentions you are praying for",
 					"your analytics choice",
 					"a visitor cookie that lasts one year",
-					"We keep, for 90 days, the history of which intentions this browser was shown and prayed for.",
+					"We keep, for 180 days, the history of which intentions this browser was shown and prayed for.",
 				],
 			},
 			{
@@ -91,7 +91,7 @@ const copy = {
 			{
 				heading: "Por quanto tempo fica",
 				text: [
-					"Depois de 90 dias, a intenção deixa de ser mostrada a quem reza. Nós guardamos o texto, e o link de acompanhamento continua funcionando.",
+					"Depois de 180 dias, a intenção deixa de ser mostrada a quem reza. Nós guardamos o texto, e o link de acompanhamento continua funcionando.",
 					"Qualquer pessoa que tenha o link pode abri-lo.",
 				],
 			},
@@ -110,7 +110,7 @@ const copy = {
 					"as intenções pelas quais você está rezando",
 					"sua escolha sobre a análise de visitas",
 					"um cookie de visitante, que dura um ano",
-					"Guardamos por 90 dias o histórico de quais intenções este navegador mostrou e por quais você rezou.",
+					"Guardamos por 180 dias o histórico de quais intenções este navegador mostrou e por quais você rezou.",
 				],
 			},
 			{

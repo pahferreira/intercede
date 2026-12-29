@@ -77,8 +77,8 @@ msgid "Accepted intentions are shown to people who come to pray, and may be tran
 msgstr "Quando sua intenção é aceita, ela é mostrada a quem vem rezar e pode ser traduzida automaticamente."
 
 #: src/routes/privacy.tsx:170
-msgid "After 90 days an intention is no longer shown to people praying. We keep its text, and its follow-up link keeps working."
-msgstr "Depois de 90 dias, a intenção deixa de ser mostrada a quem reza. Nós guardamos o texto, e o link de acompanhamento continua funcionando."
+msgid "After 180 days an intention is no longer shown to people praying. We keep its text, and its follow-up link keeps working."
+msgstr "Depois de 180 dias, a intenção deixa de ser mostrada a quem reza. Nós guardamos o texto, e o link de acompanhamento continua funcionando."
 
 #: src/consent-banner.tsx:48
 msgid "Allow"
@@ -520,8 +520,8 @@ msgid "We don’t ask who you are. We don’t store your name, email or IP addre
 msgstr "Não pedimos que você diga quem é. Não guardamos seu nome, e-mail ou endereço IP junto com a sua intenção."
 
 #: src/routes/privacy.tsx:210
-msgid "We keep, for 90 days, the history of which intentions this browser was shown and prayed for."
-msgstr "Guardamos por 90 dias o histórico de quais intenções este navegador mostrou e por quais você rezou."
+msgid "We keep, for 180 days, the history of which intentions this browser was shown and prayed for."
+msgstr "Guardamos por 180 dias o histórico de quais intenções este navegador mostrou e por quais você rezou."
 
 #: src/routes/privacy.tsx:238
 msgid "We use services to host Intercede, block spam, count visits and receive email. The hosting and visit-counting ones are in the United States."

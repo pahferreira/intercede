@@ -111,11 +111,11 @@ test("Unattended Intentions come first, oldest first, then those with the fewest
 	]);
 });
 
-test("Intentions published more than 90 days ago are left out", async () => {
-	await published("Unattended for 91 days", { daysOld: 91 });
-	await published("Unattended for 89 days", { daysOld: 89 });
+test("Intentions published more than 180 days ago are left out", async () => {
+	await published("Unattended for 181 days", { daysOld: 181 });
+	await published("Unattended for 179 days", { daysOld: 179 });
 
-	expect(textsOf(await mostNeeded())).toEqual(["Unattended for 89 days"]);
+	expect(textsOf(await mostNeeded())).toEqual(["Unattended for 179 days"]);
 });
 
 test("only Unattended Intentions are marked, and no Commitment count is given", async () => {
