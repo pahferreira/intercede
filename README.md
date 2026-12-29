@@ -17,7 +17,7 @@ bun run --filter @intercede/api dev
 
 Locally, the API and migrations connect to `postgres://intercede:intercede@localhost:5432/intercede` unless `DATABASE_URL` is set.
 
-Publishing an Intention locally runs the sweep in the API process, in the background. If it leaves events pending, `bun run --cwd apps/api sweep` tries them again. Each sweep also archives the Intentions published more than 90 days ago and removes Suggestions and Commitments older than 90 days and rate limit windows older than 2 days, without lowering any prayer count (ADR-0018).
+Publishing an Intention locally runs the sweep in the API process, in the background. If it leaves events pending, `bun run --cwd apps/api sweep` tries them again. Each sweep also archives the Intentions published more than 180 days ago and removes Suggestions and Commitments older than 180 days and rate limit windows older than 2 days, without lowering any prayer count (ADR-0018).
 
 To reset the database, run `docker compose down -v`.
 
@@ -114,7 +114,7 @@ Run it once per environment, after the deploy that adds Translations and before 
 
 ![Infrastructure diagram](docs/diagrams/infrastructure.png)
 
-The web app is a static SPA in S3. CloudFront serves it and sends `/api/*` to the `intercede-api` Lambda, so the app and the API share one origin. The API moderates and searches with Nova Lite and embeds with Titan, both on Bedrock, stores everything in Neon Postgres with pgvector, and checks Cloudflare Turnstile tokens. When an Intention is published, the API asynchronously invokes the `intercede-sweeper` Lambda, which archives Intentions published more than 90 days ago, drains the outbox into the Catalog and removes old Suggestions, Commitments and rate limit windows; EventBridge also runs it once a day, which makes that daily run the retention clock and picks up anything left over. Details: [docs/diagrams/infrastructure.md](docs/diagrams/infrastructure.md).
+The web app is a static SPA in S3. CloudFront serves it and sends `/api/*` to the `intercede-api` Lambda, so the app and the API share one origin. The API moderates and searches with Nova Lite and embeds with Titan, both on Bedrock, stores everything in Neon Postgres with pgvector, and checks Cloudflare Turnstile tokens. When an Intention is published, the API asynchronously invokes the `intercede-sweeper` Lambda, which archives Intentions published more than 180 days ago, drains the outbox into the Catalog and removes old Suggestions, Commitments and rate limit windows; EventBridge also runs it once a day, which makes that daily run the retention clock and picks up anything left over. Details: [docs/diagrams/infrastructure.md](docs/diagrams/infrastructure.md).
 
 ### Entities
 

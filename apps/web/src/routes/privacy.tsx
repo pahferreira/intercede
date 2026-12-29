@@ -168,7 +168,7 @@ export function Privacy() {
 				<Section id="how-long-it-stays" title={titles["how-long-it-stays"]}>
 					<Paragraph>
 						<Trans>
-							After 90 days an intention is no longer shown to people praying.
+							After 180 days an intention is no longer shown to people praying.
 							We keep its text, and its follow-up link keeps working.
 						</Trans>
 					</Paragraph>
@@ -208,8 +208,8 @@ export function Privacy() {
 					</ul>
 					<Paragraph>
 						<Trans>
-							We keep, for 90 days, the history of which intentions this browser
-							was shown and prayed for.
+							We keep, for 180 days, the history of which intentions this
+							browser was shown and prayed for.
 						</Trans>
 					</Paragraph>
 				</Section>

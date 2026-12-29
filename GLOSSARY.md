@@ -32,7 +32,7 @@ _Avoid_: Review, approval
 The state of an Intention that may be suggested to Intercessors.
 
 **Archived**:
-The state of an Intention that has aged out, 90 days after publication: kept, still counted, but never suggested again.
+The state of an Intention that has aged out, 180 days after publication: kept, still counted, but never suggested again.
 _Avoid_: Deleted, expired
 
 **Intention Code**:

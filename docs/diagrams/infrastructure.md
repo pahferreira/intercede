@@ -119,7 +119,7 @@ flowchart LR
   - Files: `infra/envs/prod/api.tf`, `apps/api/src/handlers/api.ts`, `apps/api/src/app.ts`.
 - **Lambda `intercede-sweeper`**:
   - Same bundle, entry `sweeper.handler`.
-  - Archives the Intentions published more than 90 days ago (ADR-0018), then drains the outbox, embeds with Titan, and upserts or deletes Catalog rows. Then it recounts the prayer counts and removes Suggestions and Commitments older than 90 days and rate limit windows older than 2 days. Idempotent.
+  - Archives the Intentions published more than 180 days ago (ADR-0018), then drains the outbox, embeds with Titan, and upserts or deletes Catalog rows. Then it recounts the prayer counts and removes Suggestions and Commitments older than 180 days and rate limit windows older than 2 days. Idempotent.
   - The API invokes it asynchronously right after an Intention is published, so a new Intention normally reaches the Catalog within seconds (ADR-0005).
   - It fails when any event is left pending, so Lambda retries it (two more attempts by default). After that, the event waits for the next publication or the daily run.
   - Files: `infra/envs/prod/sweeper.tf`, `apps/api/src/handlers/sweeper.ts`, `apps/api/src/sweep.ts`.

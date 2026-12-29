@@ -473,7 +473,7 @@ sequenceDiagram
 
     EB->>SW: invoke (async)
     SW->>AR: archiveAgedOut()
-    AR->>DB: BEGIN; UPDATE intentions SET status = 'archived'<br/>WHERE status = 'published' AND published_at < now() - 90 days;<br/>INSERT one IntentionArchived outbox row each; COMMIT
+    AR->>DB: BEGIN; UPDATE intentions SET status = 'archived'<br/>WHERE status = 'published' AND published_at < now() - 180 days;<br/>INSERT one IntentionArchived outbox row each; COMMIT
     SW->>DO: drainOutbox(dispatch = K)
     DO->>DB: SELECT outbox WHERE processed_at IS NULL ORDER BY occurred_at
     loop each pending event
@@ -492,7 +492,7 @@ sequenceDiagram
     end
     SW->>RH: removeAgedVisitorHistory()
     RH->>DB: BEGIN; UPDATE commitment_counts that are short of count distinct visitors (locked in intention_id order);<br/>INSERT missing commitment_counts ON CONFLICT DO NOTHING; COMMIT
-    RH->>DB: BEGIN; DELETE commitments WHERE committed_at < now() - 90 days;<br/>DELETE suggestions WHERE suggested_at < now() - 90 days; COMMIT
+    RH->>DB: BEGIN; DELETE commitments WHERE committed_at < now() - 180 days;<br/>DELETE suggestions WHERE suggested_at < now() - 180 days; COMMIT
     SW->>DB: DELETE rate_limit_counters WHERE window_start < now() - 2 days
     SW->>SW: log "A archived, N dispatched, M left, S, C and W removed"
     opt M > 0

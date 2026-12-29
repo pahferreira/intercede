@@ -8,12 +8,12 @@ import { visitorHistoryKeptDays } from "./domain/visitor-history";
 
 const firstVisitor = "5d0c2a8e-7b1f-4c3e-9a6d-2f4b8c1e0a37";
 const secondVisitor = "9e1b7c3d-2a4f-4d6e-8b0c-1f3a5e7d9c24";
-const justPast = "90 days 1 minute";
-const justInside = "89 days 23 hours 59 minutes";
+const justPast = "180 days 1 minute";
+const justInside = "179 days 23 hours 59 minutes";
 
 const archivedIntention = async (code: string) => {
 	const [intention] = await testDatabase().execute<{ id: string }>(
-		sql`insert into intentions.intentions (code, text, language, status, published_at) values (${code}, 'For my brother''s new job', 'en', 'archived', now() - interval '120 days') returning id`,
+		sql`insert into intentions.intentions (code, text, language, status, published_at) values (${code}, 'For my brother''s new job', 'en', 'archived', now() - interval '200 days') returning id`,
 	);
 	if (!intention) throw new Error("the Intention was not inserted");
 	return intention.id;
@@ -78,7 +78,7 @@ const prayerCount = async (code: string) => {
 	return commitments;
 };
 
-test("a sweep removes Suggestions older than 90 days and keeps younger ones", async () => {
+test("a sweep removes Suggestions older than 180 days and keeps younger ones", async () => {
 	const brotherJob = await archivedIntention("INT-7K3QD");
 	await suggestedAgo(brotherJob, firstVisitor, justPast);
 	await suggestedAgo(brotherJob, secondVisitor, justInside);
@@ -88,7 +88,7 @@ test("a sweep removes Suggestions older than 90 days and keeps younger ones", as
 	expect(await keptSuggestions()).toEqual([secondVisitor]);
 });
 
-test("a sweep removes Commitments older than 90 days and keeps younger ones", async () => {
+test("a sweep removes Commitments older than 180 days and keeps younger ones", async () => {
 	const brotherJob = await archivedIntention("INT-7K3QD");
 	await committedAgo(brotherJob, firstVisitor, justPast);
 	await committedAgo(brotherJob, secondVisitor, justInside);

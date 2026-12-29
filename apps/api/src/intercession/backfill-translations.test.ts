@@ -160,11 +160,11 @@ test("a failure partway through is fixed by running it again, skipping what was 
 	).toEqual(["For my brother's job", "For the health of my dear mother"]);
 });
 
-test("an Intention published more than 90 days ago is not translated, even before it is archived", async () => {
+test("an Intention published more than 180 days ago is not translated, even before it is archived", async () => {
 	await inCatalog(
 		"Pela saúde da minha mãe",
 		"pt",
-		new Date(Date.now() - 91 * 24 * 60 * 60 * 1000),
+		new Date(Date.now() - 181 * 24 * 60 * 60 * 1000),
 	);
 
 	expect(await backfill({ translate: translationNotExpected })).toEqual({

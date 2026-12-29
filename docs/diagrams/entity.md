@@ -76,7 +76,7 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
 - **Visitor** (not a table): a random UUID stored in the httpOnly cookie `intercede_visitor`. The same Visitor can be a Requester and an Intercessor. Defined in `apps/api/src/platform/visitor.ts`.
 - **Intention** (`intentions.intentions`):
   - Created only after a publishable Moderation Verdict; rejected text is never stored.
-  - Lifecycle is `published` → `archived`, with no Pending state. The sweep archives it 90 days after `published_at` (ADR-0018).
+  - Lifecycle is `published` → `archived`, with no Pending state. The sweep archives it 180 days after `published_at` (ADR-0018).
   - Carries a unique public Intention Code: `INT-` plus 5 characters.
   - Files: `apps/api/src/intentions/adapters/persistence/schema.ts`, `apps/api/src/intentions/domain/intention.ts`, migrations 0001 and 0003.
 - **Outbox event** (`intentions.outbox`):
@@ -90,15 +90,15 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
 - **Suggestion** (`intercession.suggestions`):
   - A log of which Intention was shown to which Visitor and when, appended to as Suggestions are made. The server records it, never the client.
   - Used to penalise already-seen Intentions in ranking, and to allow a Commitment only within 24 hours of the Suggestion.
-  - The sweep removes it 90 days after `suggested_at` (`visitorHistoryKeptDays`, ADR-0018).
+  - The sweep removes it 180 days after `suggested_at` (`visitorHistoryKeptDays`, ADR-0018).
   - Files: `suggestion-store.ts`, `apps/api/src/intercession/domain/visitor-history.ts`, migrations 0005 and 0010.
 - **Commitment** (`intercession.commitments`):
   - The composite key allows one per Visitor per Intention per UTC day (insert with `ON CONFLICT DO NOTHING`). A batch holds up to 20 ids.
-  - The sweep removes it 90 days after `committed_at` (`visitorHistoryKeptDays`, ADR-0018), right after recounting the Commitment counts in their own transaction, so removing it never lowers a count.
+  - The sweep removes it 180 days after `committed_at` (`visitorHistoryKeptDays`, ADR-0018), right after recounting the Commitment counts in their own transaction, so removing it never lowers a count.
   - Files: `commitment-store.ts`, `apps/api/src/intercession/domain/commitment.ts`, migrations 0006 and 0010.
 - **Commitment count** (`intercession.commitment_counts`):
   - The prayer count on the follow-up page: the number of distinct Visitors who committed to the Intention. A missing row means 0. The follow-up shows the larger of this and the distinct Visitors in the Commitment rows still kept.
-  - Kept beside the Catalog, not in it, so it survives archiving (ADR-0005). Raised by one inside the Commit transaction when a Visitor commits to an Intention for the first time. Each sweep recounts it from the Commitments and keeps the larger number, before removing the Commitments older than 90 days. Rows are never deleted, not even when the Intention is archived or its Commitments are gone.
+  - Kept beside the Catalog, not in it, so it survives archiving (ADR-0005). Raised by one inside the Commit transaction when a Visitor commits to an Intention for the first time. Each sweep recounts it from the Commitments and keeps the larger number, before removing the Commitments older than 180 days. Rows are never deleted, not even when the Intention is archived or its Commitments are gone.
   - Migration 0009 filled it from the Commitments that existed then. Most Needed and ranking still count Commitment rows.
   - Files: `commitment-store.ts`, migration 0009.
 - **Rate limit counter** (`platform.rate_limit_counters`): a fixed-window counter with four actions.
@@ -118,6 +118,6 @@ Points worth knowing:
 
 - The Requester-to-Intention link is absent on purpose: `intentions` has no `visitor_id`. The browser keeps its own Intention Codes in `localStorage` (`apps/web/src/follow-ups.ts`).
 - The Intentions context never reads Intercession tables. It gets the Commitment count through `createCountCommitments`, exported from `apps/api/src/intercession/index.ts` and wired in `apps/api/src/handlers/api.ts`.
-- Suggestions and Commitments outlive their Catalog entry until the sweep removes them at 90 days, which is why the Catalog side of those links is zero-or-one (`|o`).
+- Suggestions and Commitments outlive their Catalog entry until the sweep removes them at 180 days, which is why the Catalog side of those links is zero-or-one (`|o`).
 - The Catalog has no counters. The follow-up count is stored in `commitment_counts`, with the live Commitment count as a floor; ranking and Most Needed count the `suggestions` and `commitments` tables at query time.
 - IDs are UUIDv4 (`gen_random_uuid()`, `randomUUID()`), not the UUIDv7 that ADR-0003 describes.

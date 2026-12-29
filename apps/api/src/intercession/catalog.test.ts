@@ -331,10 +331,10 @@ const archivedEvents = async () => {
 	];
 };
 
-test("a sweep archives an Intention published more than 90 days ago, with one IntentionArchived event, and it leaves the Catalog", async () => {
+test("a sweep archives an Intention published more than 180 days ago, with one IntentionArchived event, and it leaves the Catalog", async () => {
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
-	await publishedDaysAgo(91);
+	await publishedDaysAgo(181);
 
 	await quietly(createTestSweep());
 
@@ -348,10 +348,10 @@ test("a sweep archives an Intention published more than 90 days ago, with one In
 	expect(await catalogIntentionIds()).toEqual([]);
 });
 
-test("a sweep leaves an Intention published 89 days ago published and in the Catalog", async () => {
+test("a sweep leaves an Intention published 179 days ago published and in the Catalog", async () => {
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
-	await publishedDaysAgo(89);
+	await publishedDaysAgo(179);
 
 	await quietly(createTestSweep());
 
@@ -370,7 +370,7 @@ test("an archived Intention keeps its text and its follow-up still shows it with
 		visitorId: crypto.randomUUID(),
 		intentionIds: [intentionId],
 	});
-	await publishedDaysAgo(91);
+	await publishedDaysAgo(181);
 	await quietly(createTestSweep());
 	const [{ code } = { code: "" }] = await testDatabase().execute<{
 		code: string;
@@ -389,7 +389,7 @@ test("an archived Intention keeps its text and its follow-up still shows it with
 test("a tick that archives one Intention logs it in the singular", async () => {
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
-	await publishedDaysAgo(91);
+	await publishedDaysAgo(181);
 	const info = spyOn(console, "info").mockImplementation(() => {});
 
 	try {
@@ -407,7 +407,7 @@ test("sweeping again archives each Intention once, with one event", async () => 
 	await publish("For my brother's new job");
 	await publish("For my sister's exams");
 	await quietly(createTestSweep({ embed: embeds }));
-	await publishedDaysAgo(91);
+	await publishedDaysAgo(181);
 
 	await quietly(createTestSweep());
 	await quietly(createTestSweep());
@@ -418,7 +418,7 @@ test("sweeping again archives each Intention once, with one event", async () => 
 test("a sweep archives a backlog of more than 32,767 Intentions, with one event each", async () => {
 	await testDatabase().execute(
 		sql`insert into intentions.intentions (code, text, language, status, published_at)
-			select 'backlog-' || n, 'For backlog ' || n, 'en', 'published', now() - make_interval(days => 91)
+			select 'backlog-' || n, 'For backlog ' || n, 'en', 'published', now() - make_interval(days => 181)
 			from generate_series(1, 33000) as n`,
 	);
 
@@ -439,7 +439,7 @@ test("a sweep archives a backlog of more than 32,767 Intentions, with one event 
 test("two sweeps running at once archive each Intention once, with one event", async () => {
 	await publish("For my brother's new job");
 	await quietly(createTestSweep({ embed: embeds }));
-	await publishedDaysAgo(91);
+	await publishedDaysAgo(181);
 	const overlapping = createTestSweeperHandler();
 
 	await quietly(() => Promise.all([overlapping(), overlapping()]));

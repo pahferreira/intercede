@@ -202,8 +202,8 @@ test("an Intention archived after it was suggested is rejected", async () => {
 	await rejectsTheBatch([brotherJob], [brotherJob]);
 });
 
-test("an Intention published more than 90 days ago is rejected, even before it is archived", async () => {
-	await inCatalog(brotherJob, "For my brother's new job", daysAgo(91));
+test("an Intention published more than 180 days ago is rejected, even before it is archived", async () => {
+	await inCatalog(brotherJob, "For my brother's new job", daysAgo(181));
 	await suggestedTo(visitor, brotherJob);
 
 	await rejectsTheBatch([brotherJob], [brotherJob]);
