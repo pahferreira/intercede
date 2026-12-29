@@ -2,6 +2,7 @@ import {
 	createAnthropicModerator,
 	createNovaModerator,
 	type Moderate,
+	type ModerationVerdict,
 } from "../../src/intentions";
 import type { Analytics } from "../../src/platform/analytics-port";
 import { readBaseBaseline, readCiSettings, writeDidNotRunComment } from "../ci";
@@ -69,42 +70,61 @@ const analytics: Analytics = {
 };
 
 const concurrency = 4;
+const runsPerText = 3;
 
-const moderateAll = async (texts: LabelledText[]) => {
-	const queue = [...texts];
-	const judged: JudgedText[] = [];
+const moderateAll = async (runs: LabelledText[]) => {
+	const queue = [...runs];
+	const verdicts = new Map<LabelledText, ModerationVerdict[]>();
 	const unavailable: LabelledText[] = [];
 	const work = async () => {
 		for (let labelled = queue.shift(); labelled; labelled = queue.shift()) {
 			const result = await moderate(labelled.text, analytics);
 			if (result.ok) {
-				judged.push({ labelled, verdict: result.value });
+				verdicts.set(labelled, [
+					...(verdicts.get(labelled) ?? []),
+					result.value,
+				]);
 			} else {
 				unavailable.push(labelled);
 			}
 		}
 	};
 	await Promise.all(Array.from({ length: concurrency }, work));
-	return { judged, unavailable };
+	return { verdicts, unavailable };
 };
 
 const moderateWithRetry = async () => {
-	const first = await moderateAll(labelledTexts);
+	const runs = labelledTexts.flatMap((labelled) =>
+		Array.from({ length: runsPerText }, () => labelled),
+	);
+	const first = await moderateAll(runs);
 	if (!ciSettings || first.unavailable.length === 0) return first;
 	console.log(
-		`Moderation was unavailable for ${first.unavailable.length} labelled texts, retrying them once…\n`,
+		`Moderation was unavailable for ${first.unavailable.length} runs, retrying them once…\n`,
 	);
 	const retry = await moderateAll(first.unavailable);
-	return {
-		judged: [...first.judged, ...retry.judged],
-		unavailable: retry.unavailable,
-	};
+	for (const [labelled, verdicts] of retry.verdicts) {
+		first.verdicts.set(labelled, [
+			...(first.verdicts.get(labelled) ?? []),
+			...verdicts,
+		]);
+	}
+	return { verdicts: first.verdicts, unavailable: retry.unavailable };
 };
 
 console.log(
-	`Moderating ${labelledTexts.length} labelled texts with ${moderatorName}…\n`,
+	`Moderating ${labelledTexts.length} labelled texts ${runsPerText} times each with ${moderatorName}…\n`,
 );
-const { judged, unavailable } = await moderateWithRetry();
+const runs = await moderateWithRetry();
+const unavailable = labelledTexts.filter((labelled) =>
+	runs.unavailable.includes(labelled),
+);
+const judged: JudgedText[] = labelledTexts.flatMap((labelled) => {
+	const verdicts = runs.verdicts.get(labelled) ?? [];
+	return verdicts.length === runsPerText && !unavailable.includes(labelled)
+		? [{ labelled, verdicts }]
+		: [];
+});
 
 console.log(`Scored ${judged.length} of ${labelledTexts.length}.\n`);
 if (judged.length === 0) {
@@ -119,27 +139,50 @@ if (judged.length === 0) {
 	process.exit(1);
 }
 
-const order = new Map(
-	labelledTexts.map((labelled, index) => [labelled, index]),
-);
-judged.sort(
-	(a, b) => (order.get(a.labelled) ?? 0) - (order.get(b.labelled) ?? 0),
-);
-
 const head = buildBaseline({
 	moderator: moderatorName,
 	fingerprint: fingerprintLabelledSet(labelledTexts),
 	judged,
 });
 
-const mismatches = judged.filter(
-	({ labelled, verdict }) => !sameReasons(labelled.reasons, flagged(verdict)),
+const flaggedRuns = ({ verdicts }: JudgedText) => {
+	return verdicts
+		.map((verdict) => `[${flagged(verdict).join(", ")}]`)
+		.join(" ");
+};
+const isStable = ({ verdicts }: JudgedText) => {
+	return verdicts.every((verdict) =>
+		sameReasons(flagged(verdict), flagged(verdicts[0] ?? verdict)),
+	);
+};
+const stable = judged.filter(isStable);
+const unstable = judged.filter((text) => !isStable(text));
+
+const mismatches = stable.filter(
+	({ labelled, verdicts }) =>
+		!verdicts.every((verdict) =>
+			sameReasons(labelled.reasons, flagged(verdict)),
+		),
 );
 if (mismatches.length > 0) {
 	console.log(`${mismatches.length} mismatched verdicts:`);
-	for (const { labelled, verdict } of mismatches) {
+	for (const text of mismatches) {
+		const { labelled, verdicts } = text;
+		const [verdict] = verdicts;
 		console.log(
-			`- [${labelled.language}] labelled [${labelled.reasons.join(", ")}], flagged [${flagged(verdict).join(", ")}]: ${labelled.text}`,
+			`- [${labelled.language}] labelled [${labelled.reasons.join(", ")}], flagged [${verdict ? flagged(verdict).join(", ") : ""}]: ${labelled.text}`,
+		);
+	}
+	console.log();
+}
+
+if (unstable.length > 0) {
+	console.log(
+		`${unstable.length} unstable texts, left out of the scores and the baseline check:`,
+	);
+	for (const text of unstable) {
+		console.log(
+			`- [${text.labelled.language}] labelled [${text.labelled.reasons.join(", ")}], flagged ${flaggedRuns(text)}: ${text.labelled.text}`,
 		);
 	}
 	console.log();
@@ -162,11 +205,11 @@ if (update) {
 		console.error("The run is incomplete; --update refuses to write it.");
 	} else {
 		await Bun.write(baselineFile, `${JSON.stringify(head, null, "\t")}\n`);
-		console.log(scoreTables(head, null));
+		console.log(scoreTables(head.scores, null));
 		console.log(`\nWrote the baseline to ${baselineFile.name}.`);
 	}
 } else if (moderatorName !== productionModerator) {
-	console.log(scoreTables(head, null));
+	console.log(scoreTables(head.scores, null));
 	console.log(
 		`\nThe baseline records the ${productionModerator} moderator; comparison skipped.`,
 	);
