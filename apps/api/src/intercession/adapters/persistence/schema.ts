@@ -65,6 +65,10 @@ export const commitments = intercessionSchema.table(
 			columns: [table.visitorId, table.intentionId, table.committedOn],
 		}),
 		index("commitments_committed_at_idx").on(table.committedAt),
+		index("commitments_intention_visitor_idx").on(
+			table.intentionId,
+			table.visitorId,
+		),
 	],
 );
 

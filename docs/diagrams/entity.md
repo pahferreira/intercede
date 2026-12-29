@@ -42,7 +42,7 @@ erDiagram
 
     COMMITMENT {
         uuid visitor_id PK "Intercessor"
-        uuid intention_id PK
+        uuid intention_id PK "indexed (intention, visitor)"
         date committed_on PK "UTC day; 1 per Visitor per Intention per day"
         timestamptz committed_at "indexed"
     }
