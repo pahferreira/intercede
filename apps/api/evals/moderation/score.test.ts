@@ -5,11 +5,11 @@ test("a reason flagged on exactly the texts labelled with it scores full precisi
 	const scores = score([
 		{
 			labelled: ["spam"],
-			verdict: { publishable: false, reasons: ["spam"] },
+			flagged: ["spam"],
 		},
 		{
 			labelled: [],
-			verdict: { publishable: true, language: "en" },
+			flagged: [],
 		},
 	]);
 
@@ -20,19 +20,19 @@ test("a reason that misses labelled texts and flags allowed ones loses recall an
 	const scores = score([
 		{
 			labelled: ["abuse"],
-			verdict: { publishable: false, reasons: ["abuse"] },
+			flagged: ["abuse"],
 		},
 		{
 			labelled: ["abuse"],
-			verdict: { publishable: true, language: "pt" },
+			flagged: [],
 		},
 		{
 			labelled: [],
-			verdict: { publishable: false, reasons: ["abuse"] },
+			flagged: ["abuse"],
 		},
 		{
 			labelled: ["spam"],
-			verdict: { publishable: false, reasons: ["spam", "abuse"] },
+			flagged: ["spam", "abuse"],
 		},
 	]);
 
@@ -44,7 +44,7 @@ test("a reason never flagged has no precision and a reason never labelled has no
 	const scores = score([
 		{
 			labelled: ["personal_data"],
-			verdict: { publishable: false, reasons: ["off_topic"] },
+			flagged: ["off_topic"],
 		},
 	]);
 

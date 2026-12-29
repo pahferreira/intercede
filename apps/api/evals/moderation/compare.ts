@@ -51,7 +51,7 @@ export const fingerprintLabelledSet = (labelledSet: LabelledText[]) => {
 	return createHash("sha256").update(canonical).digest("hex");
 };
 
-const textKey = ({ language, text }: LabelledText) => {
+export const textKey = ({ language, text }: LabelledText) => {
 	return `${language}: ${text}`;
 };
 
@@ -62,8 +62,12 @@ export type JudgedText = {
 
 type TextResult = Baseline["texts"][string];
 
-const stableReasons = (result: TextResult | undefined) => {
+export const stableReasons = (result: TextResult | undefined) => {
 	return Array.isArray(result) ? result : null;
+};
+
+export const reasonsSeen = (result: TextResult) => {
+	return Array.isArray(result) ? [result] : result.unstable;
 };
 
 const resultOf = (verdicts: ModerationVerdict[]): TextResult => {
@@ -87,12 +91,6 @@ type BaselineInput = {
 
 type StableText = { labelled: LabelledText; reasons: RejectionReason[] };
 
-const verdictFor = ({ labelled, reasons }: StableText): ModerationVerdict => {
-	return reasons.length === 0
-		? { publishable: true, language: labelled.language }
-		: { publishable: false, reasons };
-};
-
 const scoresFor = (texts: StableText[]) => {
 	return Object.fromEntries(
 		scopes.map((scope) => [
@@ -103,9 +101,9 @@ const scoresFor = (texts: StableText[]) => {
 						({ labelled }) =>
 							scope === "overall" || labelled.language === scope,
 					)
-					.map((text) => ({
-						labelled: text.labelled.reasons,
-						verdict: verdictFor(text),
+					.map(({ labelled, reasons }) => ({
+						labelled: labelled.reasons,
+						flagged: reasons,
 					})),
 			),
 		]),
@@ -307,10 +305,7 @@ const changeSection = (title: string, changes: ComparedText[]) => {
 	return [`#### ${title} (${changes.length})\n\n${items.join("\n")}`];
 };
 
-const textSections = (compared: ComparedText[]) => {
-	const changes = compared.filter(
-		({ before, after }) => !sameReasons(before, after),
-	);
+const textSections = (changes: ComparedText[]) => {
 	const isRight = ({ labelled, after }: ComparedText) => {
 		return sameReasons(labelled.reasons, after);
 	};
@@ -333,13 +328,12 @@ const unstableSection = (
 		const now = head.texts[key];
 		const before = base?.texts[key];
 		const unstableBefore = before !== undefined && !stableReasons(before);
-		if (!now || (Array.isArray(now) && !unstableBefore)) return [];
-		const flaggedNow = Array.isArray(now) ? [now] : now.unstable;
+		if (!now || (stableReasons(now) && !unstableBefore)) return [];
 		return [
 			[
 				`- ${labelled.language} · ${labelled.text}`,
 				`  - labelled: ${reasonList(labelled.reasons)}`,
-				`  - flagged in this run: ${flaggedNow.map(reasonList).join(" | ")}`,
+				`  - flagged in this run: ${reasonsSeen(now).map(reasonList).join(" | ")}`,
 				...(unstableBefore ? ["  - unstable in the baseline"] : []),
 			].join("\n"),
 		];
@@ -394,17 +388,17 @@ export const compareWithBaseline = (input: ComparisonInput) => {
 		? stableInBoth(head, comparable, input.labelledSet)
 		: null;
 	const scores = compared ? comparedScores(compared) : null;
-	const unchanged = compared?.filter(({ before, after }) =>
-		sameReasons(before, after),
-	).length;
+	const changes = compared?.filter(
+		({ before, after }) => !sameReasons(before, after),
+	);
 	const sections = [
 		"### Moderation",
 		scoreTables(scores?.after ?? head.scores, scores?.before ?? null),
-		...(compared ? textSections(compared) : []),
+		...(changes ? textSections(changes) : []),
 		...unstableSection(head, comparable, input.labelledSet),
-		...(unchanged === undefined
-			? []
-			: [`${labelledTextCount(unchanged)} unchanged.`]),
+		...(compared && changes
+			? [`${labelledTextCount(compared.length - changes.length)} unchanged.`]
+			: []),
 		...(input.mixedChange
 			? [
 					"Mixed change: this PR changes the labelled set and moderation code together. Split it into two PRs.",
