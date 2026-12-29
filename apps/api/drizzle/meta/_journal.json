@@ -78,6 +78,13 @@
       "when": 1798456723857,
       "tag": "0010_intercession_history_age_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798556099244,
+      "tag": "0011_outbox_claims",
+      "breakpoints": true
     }
   ]
 }

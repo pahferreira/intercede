@@ -6,8 +6,10 @@ export type LlmGeneration = {
 	costUsd: number;
 };
 
+export type ExceptionProperties = Record<string, string | number | string[]>;
+
 export type Analytics = {
-	captureException: (error: unknown) => void;
+	captureException: (error: unknown, properties?: ExceptionProperties) => void;
 	captureLlmGeneration: (generation: LlmGeneration) => void;
 	shutdown: () => Promise<void>;
 };

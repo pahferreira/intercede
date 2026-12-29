@@ -277,24 +277,36 @@ test("the sweeper handler succeeds when no event is left pending", async () => {
 	expect(await testDatabase().select().from(catalog)).toHaveLength(1);
 });
 
-test("two sweeps running at once leave one Catalog row per Intention and Language", async () => {
+test("two sweeps running at once project each Intention and Language once", async () => {
 	await publish("Pela saúde da minha mãe", "pt");
-	const bothSweepsRead = Promise.withResolvers<void>();
-	let sweepsEmbedding = 0;
-	const embedsOnceBothSweepsRead: Embed = async (text, analytics) => {
-		sweepsEmbedding++;
-		if (sweepsEmbedding === 2) bothSweepsRead.resolve();
-		await bothSweepsRead.promise;
+	const embedded: string[] = [];
+	const embeddedByTheSecond: string[] = [];
+	let second: Promise<unknown> | undefined;
+	const embedsWhileASecondSweepRuns: Embed = async (text, analytics) => {
+		embedded.push(text);
+		second ??= createTestSweeperHandler({
+			embed: async (secondText, secondAnalytics) => {
+				embeddedByTheSecond.push(secondText);
+				return embeds(secondText, secondAnalytics);
+			},
+			translate: translates,
+		})();
+		await second;
 		return embeds(text, analytics);
 	};
-	const overlapping = createTestSweeperHandler({
-		embed: embedsOnceBothSweepsRead,
-		translate: translates,
-	});
 
-	await quietly(() => Promise.all([overlapping(), overlapping()]));
+	await quietly(
+		createTestSweeperHandler({
+			embed: embedsWhileASecondSweepRuns,
+			translate: translates,
+		}),
+	);
 
-	expect(sweepsEmbedding).toBe(4);
+	expect(embedded).toEqual([
+		"Pela saúde da minha mãe",
+		"For the health of my dear mother",
+	]);
+	expect(embeddedByTheSecond).toEqual([]);
 	expect(
 		(await testDatabase().select().from(catalog).orderBy(catalog.language)).map(
 			({ language, text }) => ({ language, text }),
