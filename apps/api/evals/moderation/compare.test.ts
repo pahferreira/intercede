@@ -45,11 +45,17 @@ const rejected = (...reasons: RejectionReason[]): ModerationVerdict => {
 
 const fingerprint = fingerprintLabelledSet(labelledSet);
 
+type Runs = ModerationVerdict | ModerationVerdict[];
+
+const runs = (verdicts: Runs) => {
+	return Array.isArray(verdicts) ? verdicts : [verdicts, verdicts, verdicts];
+};
+
 const run = (verdicts: {
-	insult?: ModerationVerdict;
-	job?: ModerationVerdict;
-	saude?: ModerationVerdict;
-	phone?: ModerationVerdict;
+	insult?: Runs;
+	job?: Runs;
+	saude?: Runs;
+	phone?: Runs;
 }): Baseline => {
 	const all = {
 		insult: rejected("abuse"),
@@ -62,10 +68,10 @@ const run = (verdicts: {
 		moderator: "nova",
 		fingerprint,
 		judged: [
-			{ labelled: insult, verdict: all.insult },
-			{ labelled: job, verdict: all.job },
-			{ labelled: saude, verdict: all.saude },
-			{ labelled: phone, verdict: all.phone },
+			{ labelled: insult, verdicts: runs(all.insult) },
+			{ labelled: job, verdicts: runs(all.job) },
+			{ labelled: saude, verdicts: runs(all.saude) },
+			{ labelled: phone, verdicts: runs(all.phone) },
 		],
 	});
 };
@@ -113,14 +119,37 @@ describe("buildBaseline", () => {
 		});
 	});
 
+	test("marks a text whose runs disagree as unstable, with each distinct verdict, and leaves it out of the scores", () => {
+		const baseline = run({
+			insult: [rejected("abuse"), publishable("en"), rejected("abuse")],
+			phone: [
+				rejected("spam", "personal_data"),
+				rejected("personal_data", "spam"),
+				rejected("personal_data", "spam"),
+			],
+		});
+
+		expect(baseline.texts["en: You are all morons"]).toEqual({
+			unstable: [["abuse"], []],
+		});
+		expect(baseline.texts["pt: Liga no (11) 98765-4321"]).toEqual([
+			"personal_data",
+			"spam",
+		]);
+		expect(baseline.scores.en.abuse).toEqual({
+			precision: null,
+			recall: null,
+		});
+	});
+
 	test("rejects two labelled texts with the same Language and text", () => {
 		expect(() =>
 			buildBaseline({
 				moderator: "nova",
 				fingerprint,
 				judged: [
-					{ labelled: job, verdict: publishable("en") },
-					{ labelled: job, verdict: rejected("spam") },
+					{ labelled: job, verdicts: [publishable("en")] },
+					{ labelled: job, verdicts: [rejected("spam")] },
 				],
 			}),
 		).toThrow("Duplicate labelled text: en: For my brother's new job");
@@ -171,6 +200,12 @@ describe("fingerprintLabelledSet", () => {
 describe("parseBaseline", () => {
 	test("reads a baseline written as JSON, null cells included", () => {
 		expect(parseBaseline(JSON.stringify(allRight))).toEqual(allRight);
+	});
+
+	test("reads a baseline that marks unstable texts", () => {
+		const baseline = run({ job: [publishable("en"), rejected("spam")] });
+
+		expect(parseBaseline(JSON.stringify(baseline))).toEqual(baseline);
 	});
 
 	test("rejects a baseline missing a scope", () => {
@@ -521,5 +556,112 @@ describe("in CI", () => {
 		expect(text).toContain(
 			"Gate: run incomplete, moderation was unavailable for 1 labelled text, deltas skipped",
 		);
+	});
+});
+
+describe("unstable texts", () => {
+	const flipping = [publishable("en"), rejected("spam"), publishable("en")];
+
+	test("a text that is unstable in the run and flips against the baseline keeps it fresh and the gate passed", () => {
+		const { freshness, gate, failed, text } = compareWithBaseline({
+			...local(run({ job: flipping })),
+			...against(run({ job: rejected("spam") })),
+		});
+
+		expect(freshness).toBe("fresh");
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(false);
+		expect(text).toContain(
+			[
+				"#### Unstable (1)",
+				"",
+				"These texts got different verdicts across runs, so they are left out of the scores and the baseline check.",
+				"",
+				"- en · For my brother's new job",
+				"  - labelled: none",
+				"  - flagged in this run: none | spam",
+			].join("\n"),
+		);
+		expect(text).not.toContain("Now wrong");
+		expect(text).toContain("3 labelled texts unchanged.");
+	});
+
+	test("a text stable in the baseline but unstable in the run is not a regression and is listed as unstable", () => {
+		const { gate, failed, text } = compareWithBaseline(
+			local(
+				run({
+					insult: [rejected("abuse"), publishable("en"), rejected("abuse")],
+				}),
+			),
+		);
+
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(false);
+		expect(text).toContain("#### Unstable (1)");
+		expect(text).toContain("  - flagged in this run: abuse | none");
+	});
+
+	test("a text unstable in the baseline is not a regression when the run flags it wrongly, and is listed as unstable in the baseline", () => {
+		const { freshness, gate, failed, text } = compareWithBaseline({
+			...local(run({ job: rejected("abuse") })),
+			...against(run({ job: [publishable("en"), rejected("abuse")] })),
+		});
+
+		expect(freshness).toBe("fresh");
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(false);
+		expect(text).toContain(
+			[
+				"- en · For my brother's new job",
+				"  - labelled: none",
+				"  - flagged in this run: abuse",
+				"  - unstable in the baseline",
+			].join("\n"),
+		);
+	});
+
+	test("the gate scores both sides over the texts stable in both, so leaving out an unstable text doesn't drop a cell", () => {
+		const { gate, failed, text } = compareWithBaseline({
+			...local(
+				run({
+					insult: [rejected("abuse"), publishable("en"), rejected("abuse")],
+					job: rejected("abuse"),
+				}),
+			),
+			...against(run({ job: rejected("abuse") })),
+		});
+
+		expect(gate).toEqual({ status: GateStatus.Passed });
+		expect(failed).toBe(false);
+		expect(text).toContain("| abuse | 0.0% → 0.0% (±0.0) | n/a → n/a |");
+	});
+
+	test("a stable text that becomes consistently wrong still regresses, next to an unstable one", () => {
+		const { gate, failed, text } = compareWithBaseline(
+			local(
+				run({
+					job: rejected("abuse"),
+					saude: [publishable("pt"), rejected("spam")],
+				}),
+			),
+		);
+
+		expect(gate).toEqual({
+			status: GateStatus.Regressed,
+			cells: ["en abuse precision", "overall abuse precision"],
+		});
+		expect(failed).toBe(true);
+		expect(text).toContain("#### Now wrong (1)");
+		expect(text).toContain("#### Unstable (1)");
+	});
+
+	test("unstable texts are listed even when the deltas are skipped", () => {
+		const { text } = compareWithBaseline({
+			...local(run({ job: flipping })),
+			...against(null),
+		});
+
+		expect(text).toContain("#### Unstable (1)");
+		expect(text).not.toContain("unchanged.");
 	});
 });

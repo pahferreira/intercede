@@ -4,9 +4,9 @@ import {
 	rejectionReasons,
 } from "../../src/intentions";
 
-export type ScoredVerdict = {
+type ScoredText = {
 	labelled: RejectionReason[];
-	verdict: ModerationVerdict;
+	flagged: RejectionReason[];
 };
 
 type ReasonScore = { precision: number | null; recall: number | null };
@@ -23,15 +23,15 @@ export const sameReasons = (a: RejectionReason[], b: RejectionReason[]) => {
 	return [...a].sort().join() === [...b].sort().join();
 };
 
-export const score = (verdicts: ScoredVerdict[]) => {
+export const score = (texts: ScoredText[]) => {
 	return Object.fromEntries(
 		rejectionReasons.map((reason) => {
 			let truePositives = 0;
 			let falsePositives = 0;
 			let falseNegatives = 0;
-			for (const { labelled, verdict } of verdicts) {
-				const expected = labelled.includes(reason);
-				const predicted = flagged(verdict).includes(reason);
+			for (const text of texts) {
+				const expected = text.labelled.includes(reason);
+				const predicted = text.flagged.includes(reason);
 				if (expected && predicted) truePositives++;
 				if (!expected && predicted) falsePositives++;
 				if (expected && !predicted) falseNegatives++;
