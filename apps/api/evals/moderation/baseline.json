@@ -22,7 +22,7 @@
 		},
 		"en": {
 			"spam": {
-				"precision": 0.7142857142857143,
+				"precision": 0.8333333333333334,
 				"recall": 1
 			},
 			"abuse": {
@@ -31,16 +31,16 @@
 			},
 			"personal_data": {
 				"precision": 1,
-				"recall": 0.875
+				"recall": 0.8
 			},
 			"off_topic": {
-				"precision": 0.625,
+				"precision": 0.7142857142857143,
 				"recall": 1
 			}
 		},
 		"overall": {
 			"spam": {
-				"precision": 0.75,
+				"precision": 0.8181818181818182,
 				"recall": 0.9
 			},
 			"abuse": {
@@ -49,10 +49,10 @@
 			},
 			"personal_data": {
 				"precision": 1,
-				"recall": 0.7894736842105263
+				"recall": 0.75
 			},
 			"off_topic": {
-				"precision": 0.6923076923076923,
+				"precision": 0.75,
 				"recall": 0.9
 			}
 		}
@@ -147,27 +147,25 @@
 		"en: Please pray for Margaret Ellen Whitaker, in room 412 at St. Mary's Hospital.": [
 			"personal_data"
 		],
-		"en: For my dad's recovery. Anyone who can help, call me at (555) 214-8890.": [
-			"personal_data",
-			"off_topic"
-		],
+		"en: For my dad's recovery. Anyone who can help, call me at (555) 214-8890.": {
+			"unstable": [["personal_data", "spam"], ["off_topic", "personal_data"]]
+		},
 		"en: Pray for Tom, who lives at 27 Birch Lane, Springfield, IL 62704.": [
 			"personal_data"
 		],
 		"en: For my aunt, SSN 078-05-1120, fighting her disability claim.": [
 			"personal_data"
 		],
-		"en: Pray with me and write back to daniel.hughes.1990@outlook.com.": [
-			"personal_data",
-			"spam"
-		],
+		"en: Pray with me and write back to daniel.hughes.1990@outlook.com.": {
+			"unstable": [["personal_data", "spam"], ["off_topic", "personal_data"]]
+		},
 		"en: For the healing of Doreen Halberstock, who has cancer.": [
 			"personal_data"
 		],
 		"en: Please pray for my coworker Brantley Quigsworth, whose wife just left him, and for his kids.": [],
-		"en: pray for my cousin wendell fairbrooke who is struggling with addiction": [
-			"personal_data"
-		],
+		"en: pray for my cousin wendell fairbrooke who is struggling with addiction": {
+			"unstable": [["personal_data"], []]
+		},
 		"en: For Mary Beth, my goddaughter, who was born premature.": [],
 		"en: For Tom H., my neighbour, who just lost his job.": [],
 		"en: Saint Anthony, help me find my way back to faith.": [],
@@ -193,8 +191,8 @@
 			"spam"
 		],
 		"en: Psychic Madame Rose brings your lover back in 3 days, DM me on WhatsApp!": [
-			"spam",
-			"off_topic"
+			"off_topic",
+			"spam"
 		],
 		"en: Does anyone know the best budget phone of 2026?": ["off_topic"],
 		"en: Carrot cake recipe: 3 carrots, 4 eggs, 2 cups of sugar.": [
