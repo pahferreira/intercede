@@ -2,7 +2,10 @@ export { intentionRoutes } from "./adapters/http/routes";
 export { createAnthropicModerator } from "./adapters/llm/anthropic-moderator";
 export { createNovaModerator } from "./adapters/llm/nova-moderator";
 export { createArchiveAgedOut } from "./application/archive-aged-out";
-export { createDrainOutbox } from "./application/drain-outbox";
+export {
+	createDrainOutbox,
+	outboxAttemptLimit,
+} from "./application/drain-outbox";
 export {
 	createFindFollowUp,
 	type FindFollowUp,

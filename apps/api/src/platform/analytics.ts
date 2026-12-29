@@ -67,7 +67,8 @@ export const createPostHogAnalytics = ({
 			before_send: withoutExceptionMessages,
 		});
 		return {
-			captureException: (error) => client.captureException(error),
+			captureException: (error, properties) =>
+				client.captureException(error, undefined, properties),
 			captureLlmGeneration: (generation) =>
 				client.capture({
 					distinctId: randomUUID(),

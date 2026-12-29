@@ -121,7 +121,7 @@ flowchart LR
   - Same bundle, entry `sweeper.handler`.
   - Archives the Intentions published more than 180 days ago (ADR-0018), then drains the outbox, embeds with Titan, and upserts or deletes Catalog rows. Then it recounts the prayer counts and removes Suggestions and Commitments older than 180 days and rate limit windows older than 2 days. Idempotent.
   - The API invokes it asynchronously right after an Intention is published, so a new Intention normally reaches the Catalog within seconds (ADR-0005).
-  - It fails when any event is left pending, so Lambda retries it (two more attempts by default). After that, the event waits for the next publication or the daily run.
+  - Overlapping sweeps claim each pending event for one of them (ADR-0005). It fails when any event is left pending, so Lambda retries it (two more attempts by default). After that, the event waits for the next publication or the daily run. An event that fails 5 times is no longer retried and raises a stuck Intention alert in PostHog.
   - Files: `infra/envs/prod/sweeper.tf`, `apps/api/src/handlers/sweeper.ts`, `apps/api/src/sweep.ts`.
 - **EventBridge Scheduler**: runs the sweeper once a day as a safety net and the retention clock, without retrying an invocation Lambda refuses (`sweeper.tf`).
 - **Bedrock**:

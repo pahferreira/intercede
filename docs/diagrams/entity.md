@@ -23,6 +23,8 @@ erDiagram
         jsonb payload "intentionId, text, language, publishedAt"
         timestamptz occurred_at
         timestamptz processed_at "null = pending"
+        timestamptz claimed_until "lease of the sweep dispatching it"
+        int attempts "failed after 5 = stuck"
     }
 
     CATALOG_ENTRY {
@@ -82,6 +84,7 @@ There are no foreign keys anywhere (ADR-0001: no cross-schema joins or FKs). Eve
 - **Outbox event** (`intentions.outbox`):
   - Transactional outbox. The `IntentionPublished` row is written in the same transaction as the Intention insert, and the `IntentionArchived` row in the same transaction as the archive.
   - `processed_at` is set once the Catalog has caught up.
+  - `claimed_until` is the lease of the sweep dispatching the event, and `attempts` counts its dispatches. An event that fails 5 times is no longer claimed (ADR-0005). Migration 0011.
   - Files: `apps/api/src/intentions/domain/intention-event.ts`, `apps/api/src/intentions/adapters/persistence/intention-store.ts`.
 - **Catalog entry** (`intercession.catalog`):
   - Intercession's own copy of a Published Intention: text, language and a 512-dimension embedding.

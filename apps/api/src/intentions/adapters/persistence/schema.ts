@@ -1,4 +1,11 @@
-import { jsonb, pgSchema, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+	integer,
+	jsonb,
+	pgSchema,
+	text,
+	timestamp,
+	uuid,
+} from "drizzle-orm/pg-core";
 import { intentionStatuses, languages } from "../../domain/intention";
 import { intentionEventTypes } from "../../domain/intention-event";
 
@@ -23,4 +30,6 @@ export const outbox = intentionsSchema.table("outbox", {
 		.notNull()
 		.defaultNow(),
 	processedAt: timestamp("processed_at", { withTimezone: true }),
+	claimedUntil: timestamp("claimed_until", { withTimezone: true }),
+	attempts: integer().notNull().default(0),
 });

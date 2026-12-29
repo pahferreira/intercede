@@ -5,7 +5,7 @@ The production stack, in `us-east-1` (ADR-0009). It creates:
 - `intercede` on Neon: Postgres 18 (ADR-0003) in `aws-us-east-1`, with the `main` branch, the `intercede` role and the `intercede` database. Its primary compute is fixed at 0.25 CU so a spike can't drain the free plan's 100 CU-hours. It has `prevent_destroy`.
 - `intercede-api`: the API Lambda on `nodejs24.x` ARM64 (ADR-0002) with an IAM-only Function URL that streams responses. Terraform creates it with placeholder code and ignores `filename` and `environment`; the deploy job ships the code and the secrets (ADR-0010). Its role, `intercede-api`, carries the workload boundary from bootstrap and may invoke `intercede-sweeper`, and no other function. `api_reserved_concurrency` can reserve concurrency to cap how many requests run at once (ADR-0012).
 - `/aws/lambda/intercede-api`: the API's log group, kept for 7 days.
-- `intercede-sweeper`: the outbox and retention sweeper Lambda (ADR-0005, ADR-0018), same runtime and bundle as the API, created and released the same way. The API invokes it asynchronously after each publication, and it fails when it leaves events pending, so Lambda retries it (two more attempts by default). Its role, `intercede-sweeper`, carries the workload boundary and may call Titan Text Embeddings v2 on Bedrock (ADR-0004). It reaches Neon through the `DATABASE_URL` the deploy job injects, so it needs no AWS permission for the database. Its log group, `/aws/lambda/intercede-sweeper`, is kept for 7 days.
+- `intercede-sweeper`: the outbox and retention sweeper Lambda (ADR-0005, ADR-0018), same runtime and bundle as the API, created and released the same way. The API invokes it asynchronously after each publication, and it fails when it leaves events pending, so Lambda retries it (two more attempts by default). An event that fails 5 times is no longer retried and raises a `StuckIntentionError` in PostHog (ADR-0005); see [Releasing a stuck event](#releasing-a-stuck-event). Its role, `intercede-sweeper`, carries the workload boundary and may call Titan Text Embeddings v2 on Bedrock (ADR-0004). It reaches Neon through the `DATABASE_URL` the deploy job injects, so it needs no AWS permission for the database. Its log group, `/aws/lambda/intercede-sweeper`, is kept for 7 days.
 - `intercede-sweeper` on EventBridge Scheduler: invokes the sweeper through the `intercede-sweeper-scheduler` role, which may invoke only that function. It runs on `var.sweeper_schedule_expression`, `rate(1 day)` by default, as a safety net for events left when the API's call or its retries failed, and as the retention clock: each sweep archives the Intentions published more than 180 days ago and removes Suggestions, Commitments and rate limit windows past their age (ADR-0018), so a slower schedule delays both. The schedule itself doesn't retry an invocation Lambda refuses: the next publication or daily run picks up whatever is left.
 - `intercede-monthly`: an AWS Budgets cost budget over the whole AWS account's spend, not just this stack's, that emails when the month's actual spend passes each alert threshold (ADR-0012).
 - `intercede-web-<account-id>`: the private S3 bucket the SPA is served from.
@@ -88,6 +88,18 @@ Every step is safe to re-run. A new run waits for the one in progress, and only 
 Some releases need a one-off command run by hand after their deploy. The deploy that adds Translations needs `bun run backfill:translations` against Neon once, before tiered search ships; see "Backfilling Translations" in the root README.
 
 After a deploy, `terraform plan -detailed-exitcode` must still exit `0`: the new code and environment don't show up as changes.
+
+## Releasing a stuck event
+
+A `StuckIntentionError` in PostHog names an outbox event that failed 5 times and is no longer retried, with its Intention's later events held behind it (ADR-0005). Once the cause is fixed, reset the event against Neon so the next sweep claims it again, with the event id from PostHog:
+
+```sql
+update intentions.outbox
+set attempts = 0, claimed_until = null
+where id = '<event id>' and processed_at is null;
+```
+
+The next publication or daily run picks it up; to run it sooner, invoke `intercede-sweeper` once with `aws lambda invoke --function-name intercede-sweeper --invocation-type Event /dev/null`.
 
 ## Drift
 
