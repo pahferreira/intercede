@@ -9,7 +9,8 @@
 		"extract": "lingui extract --clean",
 		"lint": "biome check . && bun run lint:classes",
 		"lint:classes": "bun scripts/check-classes.ts",
-		"typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+		"typecheck": "bun check --no-script -p tsconfig.json && bun check --no-script -p tsconfig.test.json",
+		"typecheck:incremental": "bun check -i --no-script -p tsconfig.json && bun check -i --no-script -p tsconfig.test.json",
 		"test": "bun test"
 	},
 	"dependencies": {

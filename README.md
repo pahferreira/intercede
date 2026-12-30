@@ -35,6 +35,8 @@ bun run typecheck
 bun run test
 ```
 
+`bun run typecheck` runs `bun check` on each workspace's tsconfigs, which reports the same errors as `tsc`. The pre-push hook runs `bun run typecheck:incremental`, which saves its results in `*.bun-check.tsbuildinfo` (ignored by git) and checks only what changed; CI always runs the full check. Your editor keeps using the `typescript` package, which stays on the TypeScript version that `bun check` bundles, so the two agree. When you move to a new Bun, check `bun -e 'console.log(process.versions.typescript)'` and keep `typescript` on that version.
+
 Tests need the local Postgres (`docker compose up -d --wait`). They create and migrate a separate `intercede_test` database on it, so the dev `intercede` database is never touched, and roll back each test's writes. The Compose project is named `intercede`, so every worktree shares one container; stop it with `docker compose down` when you are done.
 
 ```sh
