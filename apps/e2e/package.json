@@ -3,7 +3,8 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"typecheck": "bun check --no-script -p tsconfig.json",
+		"typecheck:incremental": "bun check -i --no-script -p tsconfig.json",
 		"test:e2e": "playwright install --only-shell chromium && playwright test"
 	},
 	"devDependencies": {

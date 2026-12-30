@@ -10,6 +10,7 @@
 		"lint": "biome check . && bun run --filter @intercede/web lint:classes",
 		"lint:deps": "depcruise apps/api/src apps/api/evals --config .dependency-cruiser.cjs",
 		"typecheck": "bun run --filter '*' typecheck",
+		"typecheck:incremental": "bun run --filter '*' typecheck:incremental",
 		"test": "bun run --filter '*' test",
 		"test:e2e": "bun run --cwd apps/e2e test:e2e",
 		"format": "bun fmt",
@@ -30,6 +31,6 @@
 		"dependency-cruiser": "^18.7.2",
 		"husky": "^9.1.7",
 		"lint-staged": "^17.6.1",
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	}
 }
