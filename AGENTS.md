@@ -24,6 +24,10 @@ Before writing tests, read `docs/agents/testing.md` for the agreed test seams.
 
 Reviewers enforce `CODING_STANDARDS.md`.
 
+### Formatting
+
+`bun fmt` formats, not Biome. Run `bun run format` before committing if the pre-commit hook did not run; CI fails on an unformatted file.
+
 ### Worktrees
 
 A fresh worktree has no `node_modules`: run `bun install` first.

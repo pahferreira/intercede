@@ -49,6 +49,8 @@ jobs:
               - package.json
               - bun.lock
               - biome.json
+              - .prettierrc
+              - .prettierignore
               - biome-plugins/**
               - tsconfig.base.json
             infra:
@@ -123,6 +125,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-bun
       - run: bun run lint
+      - run: bun run format:check
 
   dependency-cruiser:
     needs: changes
