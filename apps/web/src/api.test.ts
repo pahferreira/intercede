@@ -33,8 +33,7 @@ test("a body that cannot be hashed is refused instead of sent unsigned", async (
 		{ init: { body: new FormData() } },
 	);
 
-	expect(sending).rejects.toThrow();
-	await sending.catch(() => {});
+	await expect(sending).rejects.toThrow();
 	expect(requests).toHaveLength(0);
 });
 
