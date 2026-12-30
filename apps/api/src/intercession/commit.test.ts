@@ -185,11 +185,13 @@ test("an Intention that was never suggested to this Visitor rejects the whole ba
 
 test("an Intention suggested more than 24 hours ago is rejected", async () => {
 	await inCatalog(brotherJob, "For my brother's new job");
-	await testDatabase().insert(suggestions).values({
-		visitorId: visitor,
-		intentionId: brotherJob,
-		suggestedAt: sql`now() - interval '25 hours'`,
-	});
+	await testDatabase()
+		.insert(suggestions)
+		.values({
+			visitorId: visitor,
+			intentionId: brotherJob,
+			suggestedAt: sql`now() - interval '25 hours'`,
+		});
 
 	await rejectsTheBatch([brotherJob], [brotherJob]);
 });

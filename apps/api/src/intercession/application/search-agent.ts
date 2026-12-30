@@ -27,8 +27,7 @@ export type FindIntentionsCall = {
 };
 
 export type FindIntentionsOutcome =
-	| { kind: "found"; intentions: FoundIntention[] }
-	| { kind: "limit_reached" };
+	{ kind: "found"; intentions: FoundIntention[] } | { kind: "limit_reached" };
 
 export type FindIntentionsResult = {
 	call: FindIntentionsCall;
