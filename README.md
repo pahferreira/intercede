@@ -45,6 +45,8 @@ bun run test:e2e
 
 Runs the end-to-end journeys in `apps/e2e` with Playwright: Chromium, the production web build, the API with fake AI, and a new database on the local Postgres that is dropped at the end. The first run downloads Playwright's Chromium. It needs no AWS credentials, and neither `bun run test` nor the pre-push hook runs it. In CI, the `e2e` job runs on PRs that touch the apps, the workspace config, `docker-compose.yml` or the CI files; `ci-passed`, the required check, fails if `e2e` fails, is cancelled or times out. The job uploads the Playwright trace when a journey fails.
 
+`bun fmt` formats the repo (TypeScript, JSON, CSS, HTML, Markdown and YAML) with the style in `.prettierrc`, and skips the generated files listed in `.prettierignore`. Biome lints and sorts imports but no longer formats. `bun run format` formats everything, `bun run format:check` is what CI runs, and the pre-commit hook formats staged files. For format-on-save, use the Prettier extension in your editor: it reads the same `.prettierrc` and `.prettierignore`.
+
 ## Evals
 
 ```sh

@@ -6,10 +6,7 @@ export {
 	createDrainOutbox,
 	outboxAttemptLimit,
 } from "./application/drain-outbox";
-export {
-	createFindFollowUp,
-	type FindFollowUp,
-} from "./application/follow-up";
+export { createFindFollowUp, type FindFollowUp } from "./application/follow-up";
 export type { Moderate } from "./application/moderate";
 export {
 	createSubmitIntention,

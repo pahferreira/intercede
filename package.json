@@ -13,6 +13,8 @@
 		"typecheck:incremental": "bun run --filter '*' typecheck:incremental",
 		"test": "bun run --filter '*' test",
 		"test:e2e": "bun run --cwd apps/e2e test:e2e",
+		"format": "bun fmt",
+		"format:check": "bun fmt --check",
 		"eval:search": "bun run --cwd apps/api eval:search",
 		"eval:moderation": "bun run --cwd apps/api eval:moderation",
 		"db:migrate": "bun run --filter @intercede/api db:migrate",
