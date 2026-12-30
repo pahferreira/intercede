@@ -1,6 +1,6 @@
 # Coding standards
 
-Judgement rules for review. Biome, tsc and dependency-cruiser enforce the mechanical ones; they are not repeated here.
+Judgement rules for review. Biome, `bun check` and dependency-cruiser enforce the mechanical ones; they are not repeated here.
 
 ## Failures
 

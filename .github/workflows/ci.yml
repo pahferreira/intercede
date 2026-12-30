@@ -142,7 +142,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-bun
-      - run: bun run --filter @intercede/api typecheck
+      - run: bun run --cwd apps/api typecheck
 
   typecheck-web:
     needs: changes
@@ -152,7 +152,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-bun
-      - run: bun run --filter @intercede/web typecheck
+      - run: bun run --cwd apps/web typecheck
 
   test-api:
     needs: changes
@@ -204,7 +204,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - run: docker compose up -d --wait
       - uses: ./.github/actions/setup-bun
-      - run: bun run --filter @intercede/e2e typecheck
+      - run: bun run --cwd apps/e2e typecheck
       - name: Install Chromium
         working-directory: apps/e2e
         run: bunx playwright install --with-deps --only-shell chromium
