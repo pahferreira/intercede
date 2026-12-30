@@ -2,7 +2,7 @@
 
 ## Running locally
 
-Requirements: [Bun](https://bun.sh) 1.4 and Docker.
+Requirements: [Bun](https://bun.sh) 1.5 and Docker.
 
 ```sh
 bun install
